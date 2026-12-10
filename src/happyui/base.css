@@ -1,0 +1,88 @@
+/* HappyUI base: a reset inside .hv-root, the focus ring and text utilities. */
+
+.hv-root,
+.hv-root *,
+.hv-root *::before,
+.hv-root *::after {
+  box-sizing: border-box;
+}
+
+.hv-root {
+  min-height: 100vh;
+  background: var(--hv-bg);
+  color: var(--hv-fg);
+  font-family: var(--hv-font-sans);
+  font-size: var(--hv-text-sm);
+  line-height: 1.4;
+  accent-color: var(--hv-accent);
+  -webkit-font-smoothing: antialiased;
+}
+
+.hv-root :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: normal;
+}
+.hv-root :where(h1, h2, h3, h4, p, dl, dd, figure, ul, ol) {
+  margin: 0;
+}
+.hv-root :where(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+
+.hv-root ::selection {
+  background: var(--hv-accent-surface);
+  color: var(--hv-accent-surface-fg);
+}
+
+/* Zero specificity, so a page's own link styles still win. */
+:where(.hv-root) :where(a) {
+  color: var(--hv-accent);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+:where(.hv-root) :where(a):hover {
+  text-decoration: underline;
+}
+
+.hv-root :focus-visible {
+  outline: 2px solid var(--hv-focus);
+  outline-offset: 2px;
+}
+.hv-root :focus:not(:focus-visible) {
+  outline: none;
+}
+
+.hv-visually-hidden {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.hv-mono {
+  font-family: var(--hv-font-mono);
+}
+.hv-num {
+  font-variant-numeric: tabular-nums;
+}
+.hv-muted {
+  color: var(--hv-muted);
+}
+.hv-danger-text {
+  color: var(--hv-danger-text);
+}
+.hv-success-text {
+  color: var(--hv-success-text);
+}
+.hv-break {
+  overflow-wrap: anywhere;
+}

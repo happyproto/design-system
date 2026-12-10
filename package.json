@@ -18,6 +18,12 @@
     },
     "./tokens.css": "./src/tokens.css",
     "./components.css": "./src/components.css",
+    "./happyui.css": "./src/happyui.css",
+    "./happyui/tokens.css": "./src/happyui/tokens.css",
+    "./happyui/fonts.css": "./src/happyui/fonts.css",
+    "./happyui/base.css": "./src/happyui/base.css",
+    "./happyui/components.css": "./src/happyui/components.css",
+    "./happyui/dist/*": "./dist/happyui/*",
     "./logotype.light.svg": "./src/assets/logotype.light.svg",
     "./logotype.dark.svg": "./src/assets/logotype.dark.svg",
     "./package.json": "./package.json"
@@ -26,6 +32,8 @@
     "dist",
     "src/tokens.css",
     "src/components.css",
+    "src/happyui.css",
+    "src/happyui",
     "src/assets"
   ],
   "publishConfig": {
@@ -34,10 +42,14 @@
   "scripts": {
     "test": "bun test",
     "typecheck": "tsc --noEmit",
-    "build": "tsc -p tsconfig.build.json",
-    "prepack": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && bun scripts/build-happyui.ts",
+    "prepack": "tsc -p tsconfig.build.json && bun scripts/build-happyui.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
+  },
+  "dependencies": {
+    "@fontsource/space-grotesk": "5.2.10",
+    "@fontsource/space-mono": "5.2.9"
   },
   "devDependencies": {
     "@semantic-release/changelog": "^7.0.0",
