@@ -93,6 +93,7 @@
    */
   --hv-control-h: 38px;
   --hv-control-h-sm: 28px;
+  --hv-control-h-lg: 44px; /* off-Figma: the site's hero actions */
 
   --hv-duration: 120ms;
   --hv-shadow-pop: 0 8px 24px rgb(0 0 0 / 0.6);
