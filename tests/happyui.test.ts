@@ -32,7 +32,7 @@ function declared(body: string): Theme {
   return out;
 }
 
-const dark = declared(block(tokens, ".hv-root"));
+const dark = declared(block(tokens, ".hv-root,\n.hv-theme-dark"));
 const lightOverrides = declared(block(tokens, ':root[data-theme="light"] .hv-root'));
 const lightSystem = declared(block(tokens, ':root:not([data-theme="dark"]) .hv-root', "  "));
 const themes: Record<string, Theme> = { dark, light: { ...dark, ...lightOverrides } };
@@ -101,6 +101,10 @@ describe("HappyUI contrast (AA)", () => {
 describe("HappyUI tokens", () => {
   test("the light theme reads the same whether it's picked or followed from the system", () => {
     expect(lightSystem).toEqual(lightOverrides);
+  });
+
+  test(".hv-theme-dark stays out of the light theme", () => {
+    expect(tokens).not.toMatch(/light[^{]*\.hv-theme-dark/);
   });
 
   test("every --hv-* the styles use is declared", () => {

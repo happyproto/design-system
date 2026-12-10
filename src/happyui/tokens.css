@@ -6,8 +6,9 @@
  * side. dist/happyui/happyui.css has the same tokens on :root.
  */
 
-/* Dark: Figma's own values. */
-.hv-root {
+/* Dark: Figma's own values. .hv-theme-dark holds them in either theme. */
+.hv-root,
+.hv-theme-dark {
   color-scheme: dark;
 
   /* Figma colour variables (color/*). */

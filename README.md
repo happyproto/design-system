@@ -151,6 +151,7 @@ exported alone, as `happyui/fonts.css`, `happyui/tokens.css`,
 `happyui/base.css` and `happyui/components.css`. Put `hv-root` on the element
 HappyUI should style, usually `<body>`. HappyUI is dark by default and follows
 the same `prefers-color-scheme` and `data-theme` rules as the tokens above.
+`hv-theme-dark` holds the dark tokens on an element in either theme.
 
 For a page with no bundler, `happyui/dist/happyui.css` is one file with the
 tokens on `:root` instead of `.hv-root`, beside a `fonts/` folder holding the
