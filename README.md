@@ -136,6 +136,48 @@ Class names are public API on the same terms as token names (below). A test
 fails the build if `components.css` writes a literal colour or names a token
 that does not exist.
 
+## HappyUI
+
+HappyUI is the dashboard's design language, built to the HappyUI Figma file:
+`--hv-*` tokens, Space Grotesk and Space Mono, and `hv-*` components. The
+dashboard, happyproto.at and the PDS theme all draw it.
+
+```ts
+import "@happyview/design-system/happyui.css";
+```
+
+That loads the fonts, the tokens, the base and the components. Each is also
+exported alone, as `happyui/fonts.css`, `happyui/tokens.css`,
+`happyui/base.css` and `happyui/components.css`. Put `hv-root` on the element
+HappyUI should style, usually `<body>`. HappyUI is dark by default and follows
+the same `prefers-color-scheme` and `data-theme` rules as the tokens above.
+`hv-theme-dark` holds the dark tokens on an element in either theme.
+
+For a page with no bundler, `happyui/dist/happyui.css` is one file with the
+tokens on `:root` instead of `.hv-root`, beside a `fonts/` folder holding the
+Latin and Latin Extended woff2 files it names. Copy both from a pinned version.
+
+| Class | What it is |
+| --- | --- |
+| `hv-button` | A button holding an `hv-button-body`, secondary by default; `hv-button--primary`, `--danger`, `--ghost` and `--sm` |
+| `hv-icon-button` | A button that is an icon alone; `--ghost`, `--danger`, `--well` and `--sm` |
+| `hv-field` | A label (`hv-field-label`), an `hv-input`, `hv-select` or `hv-textarea`, and `hv-field-helper` or `hv-field-error` |
+| `hv-check` | A checkbox and its label |
+| `hv-badge` | A pill; `--accent`, `--success`, `--warning` and `--danger` |
+| `hv-notice` | A one-line note; `--danger` |
+| `hv-row` / `hv-card` | A ruled row or card: `hv-row-main`, `hv-row-head`, `hv-row-title`, `hv-row-foot`, and `hv-row-link` or `hv-row-button` to open it |
+| `hv-facts` / `hv-stats` | Labelled values (`hv-fact`) and stat tiles (`hv-stat`) |
+| `hv-table` | A grid table in an `hv-table-wrap` |
+| `hv-checklist` | Checks that pass or say what's wrong: `hv-checklist-ok`, `-warn` or `-failed` |
+| `hv-timeline` | Steps down a rail: `hv-timeline-step` with `data-status` of `done`, `running` or `failed` |
+| `hv-gate` | A page before the app: `hv-gate-column`, `-logo`, `-title`, `-purpose`, `-form`, `-label`, `-field` with an `-affix`, `-status`, `-consent` and `-note` |
+| `hv-state` | Empty, error and loading states, and the `hv-skeleton` |
+| `hv-logotype` | The logotype; pair `hv-logotype-on-light` and `hv-logotype-on-dark` |
+
+HappyUI is gated at **WCAG AA**: text at 4.5:1 on every ground in both themes,
+and control edges and the focus ring at 3:1 (`tests/happyui.test.ts`). The
+`--hp-*` tokens keep their AAA gate.
+
 ## Theming
 
 Both themes are first class and independently gated. The system follows the
