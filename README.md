@@ -159,7 +159,7 @@ Latin and Latin Extended woff2 files it names. Copy both from a pinned version.
 
 | Class | What it is |
 | --- | --- |
-| `hv-button` | A button holding an `hv-button-body`, secondary by default; `hv-button--primary`, `--danger`, `--ghost` and `--sm` |
+| `hv-button` | A button holding an `hv-button-body`, secondary by default; `hv-button--primary`, `--danger`, `--ghost`, `--sm` and `--lg` (44px, off-Figma, for the site's hero actions) |
 | `hv-icon-button` | A button that is an icon alone; `--ghost`, `--danger`, `--well` and `--sm` |
 | `hv-field` | A label (`hv-field-label`), an `hv-input`, `hv-select` or `hv-textarea`, and `hv-field-helper` or `hv-field-error` |
 | `hv-check` | A checkbox and its label |

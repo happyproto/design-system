@@ -117,6 +117,10 @@ describe("HappyUI tokens", () => {
     expect(styles.match(/#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab)\(/gi)).toBeNull();
   });
 
+  test("the large button is a 44px target", () => {
+    expect(dark["--hv-control-h-lg"]).toBe("44px");
+  });
+
 });
 
 describe("the root-scoped bundle", () => {

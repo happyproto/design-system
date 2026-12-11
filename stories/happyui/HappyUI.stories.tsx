@@ -28,7 +28,7 @@ const Check = () => <Glyph d="M3 8.5l3 3 7-7" />;
 const Close = () => <Glyph d="M4 4l8 8M12 4l-8 8" />;
 const Alert = () => <Glyph d="M8 2l6.5 12h-13zM8 6.5v3.5M8 12v.5" />;
 
-const Button = ({ variant = "secondary", size, children }: { variant?: "primary" | "secondary" | "danger" | "ghost"; size?: "sm"; children: ReactNode }) => (
+const Button = ({ variant = "secondary", size, children }: { variant?: "primary" | "secondary" | "danger" | "ghost"; size?: "sm" | "lg"; children: ReactNode }) => (
   <button type="button" className={`hv-button hv-button--${variant}${size ? ` hv-button--${size}` : ""}`}>
     <span className="hv-button-body">{children}</span>
   </button>
@@ -43,6 +43,7 @@ export const Buttons: StoryObj = {
         <Button variant="danger">Delete project</Button>
         <Button variant="ghost">Retry</Button>
         <Button size="sm">Small</Button>
+        <Button variant="primary" size="lg">Join the beta</Button>
       </div>
       <div style={row}>
         <button type="button" className="hv-icon-button hv-icon-button--secondary" aria-label="Close">

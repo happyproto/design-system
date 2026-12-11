@@ -821,6 +821,15 @@ select.hv-select,
 .hv-button--sm .hv-button-split {
   padding-block: var(--hv-space-1);
 }
+/* Extension, off-Figma: the site's hero actions. */
+.hv-button.hv-button--lg {
+  min-height: var(--hv-control-h-lg);
+  font-size: var(--hv-text-md);
+  line-height: 20px;
+}
+.hv-button--lg .hv-button-body {
+  padding-inline: var(--hv-space-4);
+}
 .hv-icon-button.hv-icon-button--sm:not(.hv-icon-button--ghost) {
   width: var(--hv-control-h-sm);
   height: var(--hv-control-h-sm);
