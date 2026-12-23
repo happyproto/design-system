@@ -1,0 +1,10 @@
+---
+/** Holds Back and Forward while a save bar has unsaved changes. Put it in `<head>`, before `<ClientRouter />`. */
+---
+
+<script>
+  import { guardHistory, unsavedGuard } from "../behaviors/index.js";
+
+  guardHistory();
+  unsavedGuard();
+</script>

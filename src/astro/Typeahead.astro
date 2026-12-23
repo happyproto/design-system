@@ -1,0 +1,41 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Field from "./Field.astro";
+import Input from "./Input.astro";
+import { uid } from "./uid.js";
+
+interface Props extends Omit<HTMLAttributes<"input">, "role" | "type"> {
+  label: string;
+  /** A fact the label doesn't already say. */
+  helper?: string;
+  error?: string;
+  hideLabel?: boolean;
+}
+
+const { label, helper, error, hideLabel = false, id = uid("typeahead"), class: extra, ...rest } = Astro.props;
+const listId = `${id}-list`;
+---
+
+<Field label={label} helper={helper} error={error} hideLabel={hideLabel} class:list={["hv-typeahead", extra]} data-hv-typeahead="">
+  <div class="hv-typeahead-box">
+    <Input
+      id={id}
+      role="combobox"
+      aria-expanded="false"
+      aria-controls={listId}
+      aria-autocomplete="list"
+      autocomplete="off"
+      spellcheck="false"
+      autocapitalize="off"
+      {...rest}
+    />
+    <ul id={listId} role="listbox" class="hv-typeahead-list" aria-label={`${label} suggestions`} hidden></ul>
+  </div>
+  <p class="hv-visually-hidden" role="status" aria-live="polite" data-hv-typeahead-count></p>
+  <template data-hv-typeahead-option>
+    <li role="option" class="hv-typeahead-option" aria-selected="false">
+      <span class="hv-typeahead-label" data-hv-slot="label"></span>
+      <span class="hv-typeahead-detail" data-hv-slot="detail"></span>
+    </li>
+  </template>
+</Field>

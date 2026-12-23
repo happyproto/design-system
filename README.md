@@ -194,6 +194,9 @@ Latin and Latin Extended woff2 files it names. Copy both from a pinned version.
 | `hv-sidebar` | `hv-sidebar-head`, `hv-sidebar-context`, `hv-sidebar-nav`, and `hv-sidebar-foot` |
 | `hv-nav-group` | A sidebar group: an `hv-nav-group-heading` holding an `hv-nav-group-toggle` or an `hv-nav-group-label`, then an `hv-nav-list` of `hv-nav-item`s (`hv-nav-soon`, `hv-nav-trailing`); `hv-nav-list--top` comes before the groups |
 | `hv-topbar` | The app's top bar: `hv-menu-toggle`, `hv-breadcrumb-slot` holding an `hv-breadcrumb`, and `hv-topbar-end` |
+| `hv-save-bar` | A bar that sticks to the foot of the screen while its form has changes: `hv-save-bar-status` and `hv-save-bar-actions`, in an `hv-save-bar-slot` |
+| `hv-list-input` | A fieldset of `hv-list-input-row`s in an `hv-list-input-rows` list, each an `hv-input` and its remove button |
+| `hv-typeahead` | An `hv-field` whose `hv-typeahead-box` holds the input and an `hv-typeahead-list` of `hv-typeahead-option`s, each an `hv-typeahead-label` and an optional `hv-typeahead-detail` |
 
 HappyUI is gated at **WCAG AA**: text at 4.5:1 on every ground in both themes,
 and control edges and the focus ring at 3:1 (`tests/happyui.test.ts`). The
@@ -257,13 +260,17 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 | `State` | `loading`, `skeleton`, `empty`, `error` or `refused` (an error or refusal is an alert), with an `action` slot |
 | `Pager` | Previous and Next: links with `href`, otherwise buttons marked `data-hv-page` |
 | `Dialog` | A native `<dialog>`: `variant="dialog"` asks a question with Cancel and `confirm`; `variant="sheet"` holds content and an `actions` slot. `dismiss` is `any`, `escape` or `none`. |
-| `Menu` | A menu button (`appearance` is `button`, `primary`, `well` or `icon`) and its items, with links, radio items, details and separators |
+| `Menu` | A menu button (`appearance` is `button`, `primary`, `well` or `icon`) and its items, with links, radio items, details and separators. A disabled link item has no `href`. |
 | `Toaster` | Where `toast()` shows its notes and failures, and the live regions that read them out |
 | `AppShell` | The dashboard's frame. Slots: `switcher` and `context` at the head of the sidebar, `sidebar` for its nav, `brand` at its foot, `crumbs` and `end` in the top bar, `banner` above the page, the page itself, and `overlay` for pieces outside the main column, such as the `Toaster`. `storageKey` (default `hv.sidebar.hidden`) keeps a wide screen's choice to hide the sidebar. Up to 960px the sidebar is a drawer with its own close button. `skipLabel`, `menuLabel`, `hideSidebarLabel`, `showSidebarLabel`, and `closeLabel` name the skip link and the buttons. |
 | `Sidebar` | The sidebar's nav: `top` links, then `groups`, then its slot. `current` is the page's path; the group item it sits on or under is marked `aria-current`. `storageKey` (default `hv-nav-collapsed`) keeps the collapsed groups. Its icons come from `icons24`. `soonLabel` and `newTabLabel` pass to its items. |
 | `NavGroup` | A group of `NavItem`s, named by `name`: `collapsible`, plain, or `headless` (its label for screen readers only) |
 | `NavItem` | A sidebar link with an icon: `current`, `external` (a new tab, said so with `newTabLabel`), or without `href`, a page not built yet (marked with `soonLabel`) |
 | `AccountMenu` | The top bar's `Menu` for who is signed in: `identity` and its `items` |
+| `SaveBar` | Discard and Save for a form, shown while it has changes, and the "Discard unsaved changes?" dialog the guard asks with. Inside a form, or naming one with `form`, it counts the form's changes itself. `isNew` shows it from the start; an `actions` slot goes before Save. |
+| `UnsavedGuard` | The script that holds Back and Forward over unsaved changes. With `ClientRouter`, it goes in `<head>` before `<ClientRouter />`. |
+| `ListInput` | An editable list of strings, one `name`d input a row, with an empty row last to type the next into. `items`, `itemLabel`, `placeholder`, `type`, `split`, `helper` and `error`. |
+| `Typeahead` | A labelled combobox; the `typeahead()` behaviour fills its list from the page's own `suggest` |
 
 The frame classes go on the page itself: `hv-site` on `<body>` makes a
 full-height column, `hv-site-main` is the content between the header and the
@@ -327,6 +334,12 @@ components, and a git dependency needs no build step.
 | `tooltips(root?)` | Shows `[data-tooltip]` on hover and keyboard focus. It stays while the pointer is over the control or the tooltip, and goes `TOOLTIP_HIDE_MS` after it leaves both; Escape hides it. |
 | `appShell(root?)` | The `[data-hv-shell-toggle]` button hides and shows the sidebar on a wide screen, stores the choice under the shell's `data-key`, and fires `hv-sidebar-change` with `{ hidden }`. Up to `DRAWER_QUERY` it opens a drawer: focus moves in, the main column and the skip link go inert, the page stops scrolling, and Escape, a press on `[data-hv-shell-close]`, or a wider screen closes it. Focus goes back to the toggle without scrolling. Fires `hv-drawer-change` with `{ open }`. |
 | `navGroups(root?)` | A `[data-hv-nav-group]` button collapses its list and stores the collapsed names under its `[data-hv-nav]`'s `data-key`. Fires `hv-nav-group-change` with `{ name, expanded }`. |
+| `saveBars(root?)` | Shows each `[data-hv-save-bar]` while its form differs from its saved values, says "Unsaved changes" once, and resets the form on Discard, leaving focus at the bar's place in the page. Without a form, Save fires `hv-save` and Discard fires `hv-discard`. Sets `--hv-save-bar-h` on the root while a bar shows, so toasts sit above it. |
+| `setSaveState(target, state)` | Tells a bar, or its form, where its changes stand: `clean`, `dirty` (with a `problem` that holds Save back, describes it, and is announced), `saving`, `saved` or `failed` (with its `error`). `clean` and `saved` make the form's values the saved ones and fire `hv-saved` on it. Leaving `saving` toasts how it went, unless the bar is `quiet`. |
+| `unsavedGuard()`, `guardHistory()` | Ask before unsaved changes are left: a link out, a `ClientRouter` navigation, and the browser's own prompt on close or reload; `guardHistory` holds Back and Forward. A form saving itself leaves without asking. Both last as long as the document. |
+| `confirmDiscard()`, `unsavedBars()` | `confirmDiscard` asks "Discard unsaved changes?" and resolves `true` once they're discarded, or straight away when there are none; call it before navigating from code. `unsavedBars` lists the bars holding changes. |
+| `listInputs(root?)` | Typing in the last row opens another, × removes a row, Backspace in an empty row goes to the one above, and a pasted list becomes rows. The list fires `input` when rows come or go, and a form reset puts its saved rows back. `listItems(list)` reads it; `splitItems(text, separators?)` splits a paste. |
+| `typeahead(root, options)` | Asks `suggest(query, signal)` as the field is typed in, after `delay` (`TYPEAHEAD_DELAY`) and from `minLength` characters, and lists the answer through `describe(item)`. Arrows move, Enter or a click picks, Escape closes. A pick fills the field with `value(item)` (its label by default), fires `input` and calls `onPick(item)`. |
 | `fill(template, values)`, `icon(ref)`, `glyph(ref)` | Browser rendering, above. `glyph()` gives an icon's `<svg>` attributes and path; `iconProps(ref)` gives the `Icon` props for an `IconRef`. |
 
 The components work with or without Astro's `ClientRouter`. A behaviour
@@ -335,10 +348,49 @@ delegates its events from `root` (the document by default) and keys on
 Each returns a cleanup function, and binding one twice to the same root is a
 no-op, even through two different wrapper functions or two copies of the
 module. Nothing outlives its page: listeners, observers and timers go on
-`astro:before-swap`.
+`astro:before-swap`. The unsaved-changes guard is the exception: it stays for
+the life of the document, so it keeps hearing `popstate` before the router.
 
 A setup registered on one page runs on every page after it, so a setup for one
 page's markup should return early when that markup isn't there.
+
+### Forms
+
+A `SaveBar` inside a form counts its changes, `ListInput` rows included, and
+holds every way off the page while they're unsaved. The page saves the form on
+`submit` and says how it went; the bar does the rest. A `Typeahead` asks the
+page for its suggestions, so lookups like handle search stay in the app.
+
+```astro
+<form id="client">
+  <ListInput label="Redirect URIs" itemLabel="Redirect URI" name="redirect_uris" items={uris} type="url" />
+  <Typeahead id="owner" label="Owner" name="owner" />
+  <SaveBar />
+</form>
+
+<script>
+  import { onPage, setSaveState, typeahead } from "@happyview/design-system/behaviors";
+
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>("#client");
+    const owner = document.querySelector<HTMLInputElement>("#owner");
+    if (!form || !owner) return;
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      setSaveState(form, { status: "saving" });
+      const response = await fetch("/api/client", { method: "POST", body: new FormData(form) });
+      setSaveState(form, response.ok ? { status: "saved" } : { status: "failed", error: "The client wasn't saved." });
+    });
+    return typeahead(owner, {
+      suggest: (query, signal) => searchAccounts(query, signal),
+      describe: (account) => ({ label: account.handle, detail: account.displayName }),
+    });
+  });
+</script>
+```
+
+With `ClientRouter`, put `UnsavedGuard` in `<head>` before `<ClientRouter />`
+so Back and Forward ask too.
 
 ### Working on a linked checkout
 
@@ -397,9 +449,10 @@ The dashboard's plan (HAP-803) asked nine questions. In short:
    dashboard's primitives (button, field, switch, segmented, tabs, state,
    pager, dialog and sheet, menu, toast, and tooltip), the app shell (frame,
    sidebar, nav groups, top bar, crumbs, and account menu), and the
-   dashboard's icons, all with their current class names. The save bar, list
-   input, typeahead, code block, and chart tokens come next. Pieces only one
-   product needs stay in that product, in the shell's slots.
+   dashboard's icons, all with their current class names, then the save bar,
+   its unsaved-changes guard, the list input, and the typeahead. The code
+   block and chart tokens come next. Pieces only one product needs stay in
+   that product, in the shell's slots.
 5. **CSP**: external modules; set `assetsInlineLimit` to `0`.
 6. **Theme**: yes, `ThemeScript` and `ThemeSwitch`.
 7. **Charts**: they stay in each app for now; their colours become tokens.

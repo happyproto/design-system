@@ -1,0 +1,62 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Button from "./Button.astro";
+import Dialog from "./Dialog.astro";
+import { uid } from "./uid.js";
+
+interface Props extends HTMLAttributes<"div"> {
+  /** The id of the form it saves, when it sits outside it. With no form at all, it fires `hv-save` and `hv-discard`. */
+  form?: string;
+  /** The bar's name as a region. */
+  label?: string;
+  saveLabel?: string;
+  /** What the toast says once saved. */
+  savedText?: string;
+  /** Nothing is saved yet: it shows from the start, with Save and no Discard. */
+  isNew?: boolean;
+  /** The page says how a save went itself, so the bar doesn't toast. */
+  quiet?: boolean;
+}
+
+const {
+  form,
+  label = "Save changes",
+  saveLabel = "Save",
+  savedText = "Saved",
+  isNew = false,
+  quiet = false,
+  id = uid("save"),
+  class: extra,
+  ...rest
+} = Astro.props;
+---
+
+<div
+  id={id}
+  class:list={["hv-save-bar-slot", extra]}
+  data-hv-save-bar
+  data-hv-form={form}
+  data-new={isNew ? "" : undefined}
+  data-quiet={quiet ? "" : undefined}
+  data-saved-text={savedText}
+  {...rest}
+>
+  <p class="hv-visually-hidden" role="status" aria-live="polite" data-hv-save-said></p>
+  <div class="hv-save-bar" role="region" aria-label={label} hidden={!isNew}>
+    <p id={`${id}-status`} class="hv-save-bar-status" data-hv-save-status>{isNew ? "Not saved yet" : "Unsaved changes"}</p>
+    <div class="hv-save-bar-actions">
+      <Button data-hv-discard="" hidden>Discard</Button>
+      <slot name="actions" />
+      <Button variant="primary" type="submit" form={form} data-hv-save="">{saveLabel}</Button>
+    </div>
+  </div>
+  <p class="hv-visually-hidden" tabindex="-1" data-hv-save-settled></p>
+  <Dialog id={`${id}-discard`} title="Discard unsaved changes?" cancel="Keep editing" confirm="Discard" tone="danger" data-hv-unsaved="" />
+</div>
+
+<script>
+  import { onPage, saveBars, unsavedGuard } from "../behaviors/index.js";
+
+  onPage(saveBars);
+  unsavedGuard();
+</script>

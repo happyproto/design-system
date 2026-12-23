@@ -1,0 +1,93 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import IconButton from "./IconButton.astro";
+import { uid } from "./uid.js";
+import type { ListSeparator } from "../behaviors/list-input.js";
+
+interface Props extends Omit<HTMLAttributes<"fieldset">, "name"> {
+  label: string;
+  /** The form field each item is sent as. */
+  name: string;
+  items?: readonly string[];
+  /** Each row's name, numbered: "Redirect URI 2". */
+  itemLabel?: string;
+  /** Shown in the empty row at the end. */
+  placeholder?: string;
+  /** A fact the label doesn't already say. */
+  helper?: string;
+  error?: string;
+  type?: "text" | "url" | "email";
+  /** Where a pasted list breaks into items. */
+  split?: readonly ListSeparator[];
+  disabled?: boolean;
+}
+
+const {
+  label,
+  name,
+  items = [],
+  itemLabel = label,
+  placeholder,
+  helper,
+  error,
+  type = "text",
+  split = ["newline", "comma", "space"],
+  disabled = false,
+  id = uid("list"),
+  class: extra,
+  ...rest
+} = Astro.props;
+const rows = [...items, ""];
+const errorId = error ? `${id}-error` : undefined;
+const helperId = helper ? `${id}-helper` : undefined;
+const describedBy = [errorId, helperId].filter(Boolean).join(" ") || undefined;
+---
+
+<fieldset
+  id={id}
+  class:list={["hv-list-input", { "hv-field--invalid": error }, extra]}
+  aria-describedby={describedBy}
+  disabled={disabled}
+  data-hv-list-input
+  data-name={name}
+  data-item-label={itemLabel}
+  data-placeholder={placeholder}
+  data-split={split.join(" ")}
+  {...rest}
+>
+  <legend class="hv-field-label">{label}</legend>
+  <ul class="hv-list-input-rows">
+    {
+      rows.map((value, i) => (
+        <li class="hv-list-input-row">
+          <input
+            class="hv-input"
+            type={type}
+            name={value ? name : undefined}
+            value={value || undefined}
+            aria-label={`${itemLabel} ${i + 1}`}
+            placeholder={i === rows.length - 1 ? placeholder : undefined}
+            autocomplete="off"
+            spellcheck="false"
+            autocapitalize="off"
+          />
+          <IconButton variant="ghost" icon="close" label={value ? `Remove ${value}` : "Remove"} data-hv-list-remove="" hidden={!value} />
+        </li>
+      ))
+    }
+  </ul>
+  {error && <p id={errorId} class="hv-field-error">{error}</p>}
+  {helper && <p id={helperId} class="hv-field-helper">{helper}</p>}
+  <template data-hv-list-input-row>
+    <li class="hv-list-input-row">
+      <input class="hv-input" type={type} autocomplete="off" spellcheck="false" autocapitalize="off" />
+      <IconButton variant="ghost" icon="close" label="Remove" data-hv-list-remove="" hidden />
+    </li>
+  </template>
+</fieldset>
+
+<script>
+  import { listInputs, onPage } from "../behaviors/index.js";
+
+  onPage(listInputs);
+</script>
