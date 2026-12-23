@@ -67,8 +67,8 @@ const DISMISS = "[data-hv-toast-dismiss]";
 
 /**
  * Renders the toasts into the `[data-hv-toaster]` under `root` from its
- * `<template>`, and keeps them in step. Done-notes leave after
- * `TOAST_MS`. Escape or Dismiss takes one away and moves focus to the next,
+ * `<template>`, and keeps them in step. Done-notes leave after `TOAST_MS`,
+ * not counting time the pointer or focus spends in the toaster. Escape or Dismiss takes one away and moves focus to the next,
  * or back to where it was before. While a dialog is open the toaster sits
  * inside the last one, above its footer. Its two live regions are filled a
  * frame after each change, so every new toast is read.
@@ -78,7 +78,11 @@ export function toaster(root: Document | HTMLElement = document): Cleanup {
     const state = store();
     const doc = root.ownerDocument ?? (root as Document);
     const timers = new Map<number, ReturnType<typeof setTimeout>>();
+    const ends = new Map<number, number>();
     const frames = new Set<number>();
+    let heldAt: number | null = null;
+    let hovered = false;
+    let focused = false;
     let home: Comment | null = null;
     let cameFrom: HTMLElement | null = null;
 
@@ -132,23 +136,38 @@ export function toaster(root: Document | HTMLElement = document): Cleanup {
       );
     };
 
-    const render = () => {
-      for (const [id, timer] of timers) {
-        if (state.items.some((i) => i.id === id)) continue;
-        clearTimeout(timer);
-        timers.delete(id);
-      }
+    const time = () => {
+      for (const timer of timers.values()) clearTimeout(timer);
+      timers.clear();
+      for (const id of ends.keys()) if (!state.items.some((i) => i.id === id)) ends.delete(id);
       for (const item of state.items) {
-        if (item.tone !== "done" || timers.has(item.id)) continue;
-        const left = Math.max(0, item.at + TOAST_MS - Date.now());
+        if (item.tone !== "done") continue;
+        if (!ends.has(item.id)) ends.set(item.id, Math.min(item.at, heldAt ?? item.at) + TOAST_MS);
+        if (heldAt !== null) continue;
         timers.set(
           item.id,
           setTimeout(() => {
             timers.delete(item.id);
             dismissToast(item.id);
-          }, left),
+          }, Math.max(0, ends.get(item.id)! - Date.now())),
         );
       }
+    };
+    const hold = () => {
+      const on = hovered || focused;
+      if (on === (heldAt !== null)) return;
+      if (on) heldAt = Date.now();
+      else {
+        const paused = Date.now() - heldAt!;
+        for (const [id, end] of ends) ends.set(id, end + paused);
+        heldAt = null;
+      }
+      time();
+    };
+    const inside = (target: EventTarget | null) => target instanceof Element && target.closest(HOST) !== null;
+
+    const render = () => {
+      time();
       const host = root.querySelector<HTMLElement>(HOST);
       const template = host?.querySelector("template");
       if (!host || !template) return;
@@ -213,6 +232,23 @@ export function toaster(root: Document | HTMLElement = document): Cleanup {
           const host = (event.target as Element).closest(HOST);
           const from = event.relatedTarget;
           if (host && from instanceof HTMLElement && !host.contains(from)) cameFrom = from;
+          focused = host !== null;
+          hold();
+        },
+        focusout(event) {
+          if (inside(event.relatedTarget)) return;
+          focused = false;
+          hold();
+        },
+        pointerover(event) {
+          if (!inside(event.target)) return;
+          hovered = true;
+          hold();
+        },
+        pointerout(event) {
+          if (!inside(event.target) || inside(event.relatedTarget)) return;
+          hovered = false;
+          hold();
         },
       }),
       () => {

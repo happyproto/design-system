@@ -455,6 +455,31 @@ describe("toaster", () => {
     cleanup();
   });
 
+  test("a done-note waits while the pointer or focus is in the toaster", () => {
+    const cleanup = bind(toaster());
+    toast("Saved");
+    const [note] = shown();
+    vi.advanceTimersByTime(TOAST_MS - 1000);
+    note!.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+    vi.advanceTimersByTime(TOAST_MS * 2);
+    toast("Published.");
+    expect(shown().length).toBe(2);
+    note!.dispatchEvent(new PointerEvent("pointerout", { bubbles: true, relatedTarget: $("outside") }));
+    vi.advanceTimersByTime(999);
+    expect(shown().length).toBe(2);
+    vi.advanceTimersByTime(1);
+    expect(shown().length).toBe(1);
+    shown()[0]!.querySelector("button")!.focus();
+    vi.advanceTimersByTime(TOAST_MS * 2);
+    expect(shown().length).toBe(1);
+    $("outside").focus();
+    vi.advanceTimersByTime(TOAST_MS - 1001);
+    expect(shown().length).toBe(1);
+    vi.advanceTimersByTime(1);
+    expect(shown().length).toBe(0);
+    cleanup();
+  });
+
   test("the live regions are filled two frames later, polite for notes and assertive for failures", () => {
     const cleanup = bind(toaster());
     toast("Saved");
