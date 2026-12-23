@@ -88,7 +88,7 @@ export function dialogs(root: Document | HTMLElement = document): Cleanup {
         // A link that opens a dialog doesn't navigate, even for a router that listens before this.
         click(event) {
           const link = event.target instanceof Element ? event.target.closest<HTMLElement>("a[data-hv-open], area[data-hv-open]") : null;
-          if (link && managed(link.ownerDocument.getElementById(link.dataset["hvOpen"] ?? ""))) event.preventDefault();
+          if (link && link.ownerDocument.getElementById(link.dataset["hvOpen"] ?? "") instanceof HTMLDialogElement) event.preventDefault();
         },
         cancel(event) {
           if (managed(event.target) && locked(event.target)) event.preventDefault();

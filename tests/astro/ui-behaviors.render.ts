@@ -178,6 +178,19 @@ describe("dialogs", () => {
     cleanup();
   });
 
+  test("a link to a hand-written dialog opens it without navigating too", () => {
+    const seen: boolean[] = [];
+    const router = (event: Event) => seen.push(event.defaultPrevented);
+    document.addEventListener("click", router);
+    const cleanup = bind(dialogs());
+    document.body.insertAdjacentHTML("beforeend", '<dialog id="plain"></dialog><a id="link" href="/plain/" data-hv-open="plain">Open</a>');
+    $("link").click();
+    expect(seen).toEqual([true]);
+    expect($<HTMLDialogElement>("plain").open).toBe(true);
+    document.removeEventListener("click", router);
+    cleanup();
+  });
+
   test("a press that starts and ends on the backdrop closes a sheet; inside it doesn't", () => {
     const cleanup = bind(dialogs());
     const dialog = render("sheet");
