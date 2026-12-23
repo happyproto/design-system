@@ -255,7 +255,11 @@ export function saveBars(root: Document | HTMLElement = document): Cleanup {
       {
         pointerdown(event) {
           // A disabled control takes no focus, and sends no click to end the press.
-          pressing = !(event.target instanceof Element && event.target.closest(":disabled"));
+          const off = event.target instanceof Element ? event.target.closest(":disabled") : null;
+          pressing = !off || off instanceof HTMLFieldSetElement;
+        },
+        pointermove(event) {
+          if (event.buttons === 0) pressing = false;
         },
         click: unpress,
         auxclick: unpress,

@@ -257,14 +257,21 @@ test.describe("with the bar showing", () => {
     ["a click a handler stops", "left", ""],
     ["a right-click", "right", ""],
     ["a right-click whose menu takes the release", "menu", ""],
+    ["a drag released outside the window", "outside", ""],
     ["a middle-click", "middle", ""],
     ["a press on a disabled button", "left", " disabled"],
+    ["a press on a button in a disabled fieldset", "left", "fieldset"],
   ] as const) {
     test(`${press} leaves no press behind, so a field focused later behind the bar still scrolls clear`, async ({ page }) => {
       const [x, y] = await page.evaluate((attrs) => {
         document
           .querySelector("#client [data-hv-save-bar]")
-          ?.insertAdjacentHTML("beforebegin", `<button type="button" id="row"${attrs}>Row</button><div style="height: 240px"></div><input id="sliver" aria-label="Sliver">`);
+          ?.insertAdjacentHTML(
+            "beforebegin",
+            attrs === "fieldset"
+              ? '<fieldset disabled><button type="button" id="row">Row</button></fieldset><div style="height: 240px"></div><input id="sliver" aria-label="Sliver">'
+              : `<button type="button" id="row"${attrs}>Row</button><div style="height: 240px"></div><input id="sliver" aria-label="Sliver">`,
+          );
         document.querySelector("#row")?.addEventListener("click", (event) => event.stopPropagation());
         const input = document.querySelector("#sliver");
         const bar = document.querySelector(".hv-save-bar")?.getBoundingClientRect().top ?? NaN;
@@ -276,8 +283,15 @@ test.describe("with the bar showing", () => {
         // A native menu keeps the release, so only the press and the menu reach the page.
         await page.evaluate(() => {
           const row = document.querySelector("#row");
-          row?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 2 }));
-          row?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, button: 2 }));
+          row?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 2, buttons: 2 }));
+          row?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, button: 2, buttons: 2 }));
+        });
+      } else if (button === "outside") {
+        await page.evaluate(() => {
+          const row = document.querySelector("#row");
+          row?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, buttons: 1 }));
+          row?.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, buttons: 1 }));
+          document.body.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, buttons: 0 }));
         });
       } else await page.mouse.click(x!, y!, { button });
       await page.evaluate(() => new Promise((done) => setTimeout(done, 50)));
@@ -292,6 +306,23 @@ test.describe("with the bar showing", () => {
       expect(field).toBeLessThanOrEqual(bar!);
     });
   }
+
+  test("pressing a tall editor in a disabled fieldset leaves the page where it was", async ({ page }) => {
+    const [y, x, at] = await page.evaluate(() => {
+      document
+        .querySelector("#client [data-hv-save-bar]")
+        ?.insertAdjacentHTML("beforebegin", '<fieldset disabled><div id="source" contenteditable="true" aria-label="Source" style="block-size: 648px"></div></fieldset>');
+      const editor = document.querySelector("#source");
+      if (editor) window.scrollTo(0, editor.getBoundingClientRect().top + window.scrollY - 100);
+      const box = editor?.getBoundingClientRect();
+      const bar = document.querySelector(".hv-save-bar")?.getBoundingClientRect().top ?? NaN;
+      return [Math.round(window.scrollY), Math.round((box?.left ?? NaN) + 40), Math.round(bar - 20)];
+    });
+    await page.mouse.click(x!, at!);
+    await expect(page.locator("#source")).toBeFocused();
+    await frames(page);
+    expect(await scrollY(page)).toBe(y);
+  });
 
   test("a field in a dialog keeps its place, and gets no room for the bar", async ({ page }) => {
     await page.click('[data-hv-open="record"]');
