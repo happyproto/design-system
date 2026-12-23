@@ -2352,6 +2352,7 @@ a.hv-nav-item[aria-current="page"]:hover {
 }
 .hv-breadcrumb li + li::before {
   content: "//";
+  content: "//" / "";
 }
 .hv-breadcrumb li:last-child,
 .hv-breadcrumb li:last-child::before {
