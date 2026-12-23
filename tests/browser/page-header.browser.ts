@@ -50,10 +50,10 @@ test.describe("on a wide screen", () => {
     expect(m.actions).toMatchObject({ top: m.header!.top, right: m.header!.right });
   });
 
-  test("a detail page's header: a 40px mono title, 10px over a 30px mono subtitle, 80px in all", async ({ page }) => {
+  test("a detail page's header with a title in words: a 40px semibold title, 10px over a 30px mono subtitle, 80px in all", async ({ page }) => {
     await page.goto("/shell/lexicons/games.example.score/");
     const m = await measure(page);
-    expect(m.title).toMatchObject({ fontSize: "40px", fontWeight: "400", lineHeight: "40px", height: 40, color: "rgb(244, 245, 246)", mono: true });
+    expect(m.title).toMatchObject({ fontSize: "40px", fontWeight: "600", lineHeight: "40px", height: 40, color: "rgb(244, 245, 246)", mono: false });
     expect(m.subtitle).toMatchObject({ fontSize: "30px", fontWeight: "400", lineHeight: "30px", height: 30, color: "rgb(188, 190, 192)", mono: true });
     expect(m.subtitle.top! - m.title.bottom!).toBe(10);
     expect(m.heading!.height).toBe(80);

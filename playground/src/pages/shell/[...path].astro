@@ -122,7 +122,7 @@ return { game = game, players = #game.players }
       <a slot="brand" class="brand" href="/" aria-label="Playground">
         <Logotype svg={logotype} alt="" />
       </a>
-      <Crumbs slot="crumbs" variant="bar" crumbs={detail ? [{ label: "Lexicons", href: at("lexicons") }, { label: "games.example.score" }] : [{ label: page.label }]} />
+      <Crumbs slot="crumbs" variant="bar" crumbs={detail ? [{ label: "Lexicons", href: at("lexicons") }, { label: "games.example.score", mono: true }] : [{ label: page.label }]} />
       <Fragment slot="end">
         <IconButton variant="well" icon={{ grid: 24, name: "info" }} label="Docs" href="https://happyview.dev" target="_blank" rel="noreferrer" />
         <AccountMenu
@@ -138,7 +138,7 @@ return { game = game, players = #game.players }
       <p slot="banner" class="hv-notice">This instance is read-only while it upgrades.</p>
       {
         detail ? (
-          <PageHeader class="title" variant="detail" title="Score" subtitle="games.example.score">
+          <PageHeader class="title" variant="detail" title="Score" mono={false} subtitle="games.example.score">
             <CopyButton slot="subtitle" value="games.example.score" label="Copy the NSID" />
             <Button slot="actions" variant="danger" icon={{ grid: 24, name: "trash" }}>
               Delete lexicon

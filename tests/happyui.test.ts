@@ -97,6 +97,7 @@ const CHART = ["--hv-chart-1", "--hv-chart-2", "--hv-chart-3", "--hv-chart-4", "
 const BOUNDARIES: [string, string][] = [
   ["--hv-input-border", "--hv-bg"],
   ["--hv-input-border", "--hv-surface"],
+  ["--hv-input-border", "--hv-raised"],
   ["--hv-focus", "--hv-bg"],
   ["--hv-focus", "--hv-surface"],
   ["--hv-primary", "--hv-bg"],
