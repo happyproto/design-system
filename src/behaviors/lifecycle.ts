@@ -35,6 +35,7 @@ function attempt<T>(fn: () => T): T | undefined {
     return fn();
   } catch (error) {
     reportError(error);
+    return undefined;
   }
 }
 

@@ -36,6 +36,9 @@ jobs:
       - name: Astro check
         run: bunx astro check
 
+      - name: Typecheck under Astro's strictest
+        run: bunx tsc -p tsconfig.strictest.json
+
       - name: Build
         run: bun run build
 

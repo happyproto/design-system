@@ -21,8 +21,8 @@ export function setTheme(choice: ThemeChoice, key: string = DEFAULT_THEME_KEY): 
     if (choice === "system") localStorage.removeItem(key);
     else localStorage.setItem(key, choice);
   } catch {}
-  if (choice === "system") delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme = choice;
+  if (choice === "system") delete document.documentElement.dataset["theme"];
+  else document.documentElement.dataset["theme"] = choice;
 }
 
 const SWITCH = "[data-hv-theme-switch]";
@@ -35,7 +35,7 @@ export function themeSwitch(root: Document | HTMLElement = document): Cleanup {
   return once(root, "theme-switch", () => {
     const sync = () => {
       for (const group of root.querySelectorAll<HTMLElement>(SWITCH)) {
-        const choice = getTheme(group.dataset.key);
+        const choice = getTheme(group.dataset["key"]);
         for (const radio of group.querySelectorAll<HTMLInputElement>('input[type="radio"]')) {
           radio.checked = radio.value === choice;
         }
@@ -48,7 +48,7 @@ export function themeSwitch(root: Document | HTMLElement = document): Cleanup {
         if (!(radio instanceof HTMLInputElement) || !isChoice(radio.value)) return;
         const group = radio.closest<HTMLElement>(SWITCH);
         if (!group) return;
-        setTheme(radio.value, group.dataset.key);
+        setTheme(radio.value, group.dataset["key"]);
         sync();
       },
     });

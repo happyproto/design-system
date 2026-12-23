@@ -173,15 +173,15 @@ export function toaster(root: Document | HTMLElement = document): Cleanup {
       if (!host || !template) return;
       const dialog = openDialog();
       place(host, dialog);
-      const shown = new Map([...host.querySelectorAll<HTMLElement>(TOAST)].map((el) => [Number(el.dataset.hvToast), el]));
+      const shown = new Map([...host.querySelectorAll<HTMLElement>(TOAST)].map((el) => [Number(el.dataset["hvToast"]), el]));
       for (const [id, el] of shown) if (!state.items.some((i) => i.id === id)) el.remove();
       const before = regions(host)[0];
       for (const item of state.items) {
         if (shown.has(item.id)) continue;
         const fragment = fill(template, { text: item.text, done: item.tone === "done", error: item.tone === "error" });
         const el = fragment.firstElementChild as HTMLElement;
-        el.dataset.hvToast = String(item.id);
-        el.dataset.tone = item.tone;
+        el.dataset["hvToast"] = String(item.id);
+        el.dataset["tone"] = item.tone;
         host.insertBefore(fragment, before);
       }
       const foot = dialog?.querySelector(":scope > .hv-dialog-actions:not(:empty)");
@@ -192,7 +192,7 @@ export function toaster(root: Document | HTMLElement = document): Cleanup {
     const dismiss = (el: HTMLElement) => {
       const host = el.closest<HTMLElement>(HOST)!;
       const index = [...host.querySelectorAll(TOAST)].indexOf(el);
-      dismissToast(Number(el.dataset.hvToast));
+      dismissToast(Number(el.dataset["hvToast"]));
       frame(() => {
         const buttons = host.querySelectorAll<HTMLElement>(`${TOAST} ${DISMISS}`);
         const next = buttons.length ? buttons[Math.min(index, buttons.length - 1)] : cameFrom?.isConnected ? cameFrom : null;

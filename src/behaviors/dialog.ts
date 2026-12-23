@@ -33,7 +33,7 @@ export function openDialog(dialog: HTMLDialogElement, opener: Element | null = d
   dialog.setAttribute("data-opening", "");
   dialog.showModal();
   requestAnimationFrame(() => dialog.removeAttribute("data-opening"));
-  if (dialog.dataset.hvDialog === "dialog" && !dialog.querySelector("[autofocus]")) {
+  if (dialog.dataset["hvDialog"] === "dialog" && !dialog.querySelector("[autofocus]")) {
     dialog.querySelector<HTMLElement>(FIELD)?.focus();
   }
 }
@@ -62,7 +62,7 @@ export function dialogs(root: Document | HTMLElement = document): Cleanup {
         const opener = target.closest<HTMLElement>("[data-hv-open]");
         const closer = target.closest<HTMLElement>("[data-hv-close]");
         if (opener) {
-          const dialog = (root.ownerDocument ?? (root as Document)).getElementById(opener.dataset.hvOpen ?? "");
+          const dialog = (root.ownerDocument ?? (root as Document)).getElementById(opener.dataset["hvOpen"] ?? "");
           if (!(dialog instanceof HTMLDialogElement)) return;
           event.preventDefault();
           openDialog(dialog, opener);
@@ -70,7 +70,7 @@ export function dialogs(root: Document | HTMLElement = document): Cleanup {
           const dialog = closer.closest("dialog");
           if (!dialog?.open || busy(dialog) || closer.getAttribute("aria-disabled") === "true") return;
           event.preventDefault();
-          dialog.close(closer.dataset.hvClose ?? "");
+          dialog.close(closer.dataset["hvClose"] ?? "");
         } else if (managed(target) && pressedOutside && outside(target, event)) {
           if (!target.hasAttribute("data-hv-static") && !locked(target)) target.close();
         }
