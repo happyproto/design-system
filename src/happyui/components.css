@@ -2601,10 +2601,13 @@ a.hv-nav-item[aria-current="page"]:hover {
   flex-wrap: wrap;
   gap: var(--hv-space-2-5);
 }
-/* A control focused near the bottom of the page's main scrolls clear of the
- * bar; the bar's own buttons and the shell's sticky parts don't move it. */
-:where(:root:has(.hv-save-bar:not([hidden])) :is(.hv-main, .hv-site-main))
-  :where(input, select, textarea, button, a[href], [tabindex], [contenteditable]):not(.hv-save-bar *) {
+/* While a SaveBar shows, a control focused near the bottom of the page's main
+ * scrolls clear of it; the bar's own buttons and the shell's sticky parts
+ * don't move the page. */
+:where(
+    :root:has([data-hv-save-bar] > .hv-save-bar:not([hidden])) :is(.hv-main, .hv-site-main)
+      :is(input, select, textarea, button, a[href], [tabindex], [contenteditable]):not([data-hv-save-bar] *)
+  ) {
   scroll-margin-bottom: calc(var(--hv-save-bar-h, 0px) + 32px);
 }
 

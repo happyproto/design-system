@@ -208,7 +208,7 @@ styles its own elements with them.
 | `hv-sidebar` | `hv-sidebar-head`, `hv-sidebar-context`, `hv-sidebar-nav`, and `hv-sidebar-foot` |
 | `hv-nav-group` | A sidebar group: an `hv-nav-group-heading` holding an `hv-nav-group-toggle` or an `hv-nav-group-label`, then an `hv-nav-list` of `hv-nav-item`s (`hv-nav-soon`, `hv-nav-trailing`); `hv-nav-list--top` comes before the groups |
 | `hv-topbar` | The app's top bar: `hv-menu-toggle`, `hv-breadcrumb-slot` holding an `hv-breadcrumb`, and `hv-topbar-end` |
-| `hv-save-bar` | A bar that sticks to the foot of the screen while its form has changes: `hv-save-bar-status` and `hv-save-bar-actions`, in an `hv-save-bar-slot`. While it shows, a control focused in `hv-main` or `hv-site-main` scrolls clear of it. |
+| `hv-save-bar` | A bar that sticks to the foot of the screen while its form has changes: `hv-save-bar-status` and `hv-save-bar-actions`, in an `hv-save-bar-slot`. While a `SaveBar` shows, a control focused in `hv-main` or `hv-site-main` scrolls clear of it; another bar with the class doesn't do this. |
 | `hv-list-input` | A fieldset of `hv-list-input-row`s in an `hv-list-input-rows` list, each an `hv-input` and its remove button |
 | `hv-typeahead` | An `hv-field` whose `hv-typeahead-box` holds the input and an `hv-typeahead-list` of `hv-typeahead-option`s, each an `hv-typeahead-label` and an optional `hv-typeahead-detail` |
 | `hv-search` | An `hv-field` whose `hv-search-box` holds a search input and its `hv-search-clear`; 215px, or its row with `hv-search--wide` |

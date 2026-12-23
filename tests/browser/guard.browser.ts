@@ -95,3 +95,18 @@ test("focusing the shell's sticky parts with the bar showing leaves the page whe
   await page.focus(".hv-sidebar a.brand");
   expect(await scrollY(page)).toBe(600);
 });
+
+test("a bar that only shares the class leaves the page's controls alone, and a SaveBar's doesn't", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto("/shell/general/");
+  const margin = () => page.evaluate(() => getComputedStyle(document.querySelector('#general input[name="domain"]') ?? document.body).scrollMarginBottom);
+  await page.evaluate(() => {
+    const bar = document.createElement("div");
+    bar.className = "hv-save-bar";
+    document.querySelector("#hv-main")?.append(bar);
+  });
+  expect(await margin()).toBe("0px");
+  await page.fill('#general input[name="name"]', "renamed-instance");
+  await expect(unsaved(page)).toHaveCount(1);
+  expect(await margin()).not.toBe("0px");
+});
