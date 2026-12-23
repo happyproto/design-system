@@ -44,8 +44,9 @@ function keeps(bar: HTMLElement, to: URL): boolean {
   const path = trimmed(to.pathname);
   return (bar.dataset["hvKeep"] ?? "").split(/\s+/).some((kept) => {
     if (!kept.startsWith("/")) return false;
-    const below = kept.endsWith("/*");
-    const at = trimmed(new URL(below ? kept.slice(0, -2) || "/" : kept, origin).pathname);
+    const plain = kept.replace(/\/{2,}/g, "/");
+    const below = plain.endsWith("/*");
+    const at = trimmed(new URL(below ? plain.slice(0, -2) || "/" : plain, origin).pathname);
     return path === at || (below && path.startsWith(at === "/" ? "/" : `${at}/`));
   });
 }

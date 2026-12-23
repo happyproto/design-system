@@ -413,6 +413,15 @@ describe("unsaved guard, with paths a bar keeps", () => {
     expect(unsavedBars()).toHaveLength(1);
   });
 
+  test("reads a keep path with doubled slashes as a path, not as another host", async () => {
+    $("bar").dataset["hvKeep"] = "//lexicons/*";
+    expect(await confirmDiscard(document, "/lexicons/abc")).toBe(true);
+    const answer = confirmDiscard(document, "/other/");
+    expect($<HTMLDialogElement>("bar-discard").open).toBe(true);
+    $("keep").click();
+    expect(await answer).toBe(false);
+  });
+
   test("lets a link to a kept path through, and holds one out", () => {
     const seen: boolean[] = [];
     const record = (event: Event) => {
