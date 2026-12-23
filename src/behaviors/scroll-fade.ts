@@ -11,7 +11,7 @@ const SLACK = 8;
 export function scrollFade(root: Document | HTMLElement = document): Cleanup {
   return once(root, "scroll-fade", () => {
     const update = (el: HTMLElement) => {
-      const down = el.dataset.hvScrollFade === "block";
+      const down = el.dataset["hvScrollFade"] === "block";
       const at = down ? el.scrollTop : el.scrollLeft;
       const max = down ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth;
       el.toggleAttribute("data-start", at > SLACK);

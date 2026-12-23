@@ -63,16 +63,16 @@ function parts(shell: HTMLElement) {
 function label(shell: HTMLElement, narrow: boolean): void {
   const toggle = shell.querySelector<HTMLElement>(TOGGLE);
   if (!toggle) return;
-  const hidden = shell.dataset.sidebar === "hidden";
+  const hidden = shell.dataset["sidebar"] === "hidden";
   toggle.setAttribute("aria-label", narrow ? LABELS.menu : hidden ? LABELS.show : LABELS.hide);
-  toggle.setAttribute("aria-expanded", String(narrow ? shell.dataset.drawer === "open" : !hidden));
+  toggle.setAttribute("aria-expanded", String(narrow ? shell.dataset["drawer"] === "open" : !hidden));
 }
 
 function drawer(shell: HTMLElement, open: boolean, refocus: boolean): void {
   const found = parts(shell);
-  if (!found || (shell.dataset.drawer === "open") === open) return;
-  if (open) shell.dataset.drawer = "open";
-  else delete shell.dataset.drawer;
+  if (!found || (shell.dataset["drawer"] === "open") === open) return;
+  if (open) shell.dataset["drawer"] = "open";
+  else delete shell.dataset["drawer"];
   found.main.toggleAttribute("inert", open);
   found.toggle.setAttribute("aria-expanded", String(open));
   if (open) found.sidebar.querySelector<HTMLElement>(FOCUSABLE)?.focus();
@@ -81,9 +81,9 @@ function drawer(shell: HTMLElement, open: boolean, refocus: boolean): void {
 }
 
 function hide(shell: HTMLElement, hidden: boolean): void {
-  if (hidden) shell.dataset.sidebar = "hidden";
-  else delete shell.dataset.sidebar;
-  store(shell.dataset.key ?? DEFAULT_SIDEBAR_KEY, hidden ? "1" : "0");
+  if (hidden) shell.dataset["sidebar"] = "hidden";
+  else delete shell.dataset["sidebar"];
+  store(shell.dataset["key"] ?? DEFAULT_SIDEBAR_KEY, hidden ? "1" : "0");
   label(shell, false);
   shell.dispatchEvent(new CustomEvent<SidebarChange>("hv-sidebar-change", { bubbles: true, detail: { hidden } }));
 }
@@ -129,8 +129,8 @@ export function appShell(root: Document | HTMLElement = document): Cleanup {
           const shell = target.closest<HTMLElement>(SHELL);
           if (!shell) return;
           if (target.closest(TOGGLE)) {
-            if (narrow.matches) drawer(shell, shell.dataset.drawer !== "open", false);
-            else hide(shell, shell.dataset.sidebar !== "hidden");
+            if (narrow.matches) drawer(shell, shell.dataset["drawer"] !== "open", false);
+            else hide(shell, shell.dataset["sidebar"] !== "hidden");
           } else if (target.closest("[data-hv-shell-close]")) {
             const sidebar = parts(shell)?.sidebar;
             drawer(shell, false, !!sidebar?.contains(doc.activeElement));
@@ -163,12 +163,12 @@ export function navGroups(root: Document | HTMLElement = document): Cleanup {
       click(event) {
         const button = (event.target as Element).closest<HTMLElement>(GROUP);
         if (!button) return;
-        const name = button.dataset.hvNavGroup ?? "";
+        const name = button.dataset["hvNavGroup"] ?? "";
         const expanded = button.getAttribute("aria-expanded") === "false";
         button.setAttribute("aria-expanded", String(expanded));
         const list = button.ownerDocument.getElementById(button.getAttribute("aria-controls") ?? "");
         if (list) list.hidden = !expanded;
-        const key = button.closest<HTMLElement>("[data-hv-nav]")?.dataset.key ?? DEFAULT_NAV_KEY;
+        const key = button.closest<HTMLElement>("[data-hv-nav]")?.dataset["key"] ?? DEFAULT_NAV_KEY;
         const others = collapsed(key).filter((other) => other !== name);
         store(key, JSON.stringify(expanded ? others : [...others, name]));
         button.dispatchEvent(new CustomEvent<NavGroupChange>("hv-nav-group-change", { bubbles: true, detail: { name, expanded } }));
