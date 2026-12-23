@@ -233,8 +233,9 @@ HappyUI is gated at **WCAG AA**: text at 4.5:1 on every ground in both themes,
 and control edges and the focus ring at 3:1 (`tests/happyui.test.ts`). Its
 reading colours (`--hv-fg`, `--hv-fg-secondary`, `--hv-muted`, and
 `--hv-accent`) also clear **APCA Lc 60** on every ground, since WCAG 2
-overstates contrast on dark grounds. In the light theme a link is 3:1 from the
-text around it. No text is under 12px, and only the components above set Space
+overstates contrast on dark grounds. Links in running text, such as a paragraph,
+helper text, a callout, or a notice, are underlined, and in the light theme a
+link is 3:1 from the text around it. No text is under 12px, and only the components above set Space
 Mono. The `--hp-*` tokens keep their AAA gate.
 
 `--hv-chart-1` to `--hv-chart-6` colour chart series. They are the `--hp-*`

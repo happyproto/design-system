@@ -50,6 +50,10 @@
 :where(.hv-root) :where(a):hover {
   text-decoration: underline;
 }
+/* In dark, the accent is too close to the text around it to mark a link alone (WCAG 1.4.1). */
+:where(.hv-root) :where(p, .hv-field-helper, .hv-callout-body, .hv-notice, .hv-inline-notice) :where(a) {
+  text-decoration: underline;
+}
 
 .hv-root :focus-visible {
   outline: 2px solid var(--hv-focus);
