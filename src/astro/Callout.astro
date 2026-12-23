@@ -1,0 +1,15 @@
+---
+export type CalloutTone = "note" | "tip" | "caution" | "danger";
+
+interface Props {
+  title: string;
+  tone?: CalloutTone;
+}
+
+const { title, tone = "note" } = Astro.props;
+---
+
+<aside class="hv-callout" data-tone={tone} aria-label={title}>
+  <p class="hv-callout-title">{title}</p>
+  <div class="hv-callout-body"><slot /></div>
+</aside>

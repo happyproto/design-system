@@ -1,0 +1,14 @@
+---
+interface Props {
+  split?: boolean;
+  labelledby?: string;
+  id?: string;
+  class?: string;
+}
+
+const { split = false, labelledby, id, class: extra } = Astro.props;
+---
+
+<section class:list={["hv-site-section", { "hv-site-section--split": split }, extra]} id={id} aria-labelledby={labelledby}>
+  <slot />
+</section>

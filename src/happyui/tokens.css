@@ -87,6 +87,8 @@
 
   --hv-sidebar-w: 200px; /* Figma 17:1449: the assembled chrome's sidebar */
   --hv-topbar-h: 57px;
+  --hv-site-width: 68rem; /* the sites' content column */
+  --hv-site-gutter: var(--hv-space-4);
   /*
    * One height per control size (Trezy, Dec 3): buttons, icon buttons,
    * dropdown and select triggers, and inputs of a size line up anywhere.

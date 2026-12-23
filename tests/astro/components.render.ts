@@ -1,0 +1,106 @@
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { beforeAll, describe, expect, test } from "vitest";
+import Callout from "../../src/astro/Callout.astro";
+import Crumbs from "../../src/astro/Crumbs.astro";
+import Icon from "../../src/astro/Icon.astro";
+import Logotype from "../../src/astro/Logotype.astro";
+import PageIntro from "../../src/astro/PageIntro.astro";
+import ScrollFade from "../../src/astro/ScrollFade.astro";
+import SectionIntro from "../../src/astro/SectionIntro.astro";
+import SiteFooter from "../../src/astro/SiteFooter.astro";
+import SiteHeader from "../../src/astro/SiteHeader.astro";
+import ThemeSwitch from "../../src/astro/ThemeSwitch.astro";
+
+let container: AstroContainer;
+beforeAll(async () => {
+  container = await AstroContainer.create();
+});
+
+const render = (component: Parameters<AstroContainer["renderToString"]>[0], options?: Parameters<AstroContainer["renderToString"]>[1]) =>
+  container.renderToString(component, options);
+
+describe("SiteHeader", () => {
+  const links = [
+    { key: "a", href: "/a/", label: "A" },
+    { key: "b", href: "/b/", label: "B" },
+  ];
+
+  test("marks the current link and fills the brand and actions slots", async () => {
+    const html = await render(SiteHeader, {
+      props: { links, current: "b", tag: "docs" },
+      slots: { brand: "<b>Brand</b>", actions: "<a>Go</a>" },
+    });
+    expect(html).toContain('<a class="hv-site-skip" href="#main">');
+    expect(html).toContain('<a class="hv-site-link" href="/b/" aria-current="page">');
+    expect(html).not.toContain('href="/a/" aria-current');
+    expect(html).toContain('<span class="hv-site-tag">docs</span>');
+    expect(html).toContain('<div class="hv-site-actions"><a>Go</a></div>');
+    expect(html).toContain('<nav class="hv-site-nav" aria-label="Site">');
+  });
+
+  test("leaves out the nav and the actions when it has none", async () => {
+    const html = await render(SiteHeader, { slots: { brand: "Brand" } });
+    expect(html).not.toContain("hv-site-nav");
+    expect(html).not.toContain("hv-site-actions");
+  });
+});
+
+test("SiteFooter renders columns, notes and the base row", async () => {
+  const html = await render(SiteFooter, {
+    props: { columns: [{ label: "Docs", links: [{ href: "/x/", label: "x", note: "new", mono: true }] }] },
+    slots: { default: "<p>Base</p>" },
+  });
+  expect(html).toContain('<p class="hv-site-footer-label">Docs</p>');
+  expect(html).toContain('<span class="hv-mono">x</span>');
+  expect(html).toContain('<span class="hv-site-footer-note">new</span>');
+  expect(html).toContain('<div class="hv-site-footer-base"><p>Base</p></div>');
+});
+
+test("Crumbs marks only a trailing crumb without a link as the page", async () => {
+  const html = await render(Crumbs, { props: { crumbs: [{ label: "home", href: "/" }, { label: "here" }] } });
+  expect(html).toContain('<li><a href="/">home</a></li>');
+  expect(html).toContain('<span aria-current="page">here</span>');
+});
+
+test("PageIntro renders crumbs, a mono title and a lede", async () => {
+  const html = await render(PageIntro, { props: { title: "com.example.thing", mono: true, lede: "Lede", crumbs: [{ label: "a" }] } });
+  expect(html).toContain('class="hv-page-intro-title hv-page-intro-title--mono"');
+  expect(html).toContain('<p class="hv-page-intro-lede">Lede</p>');
+  expect(html).toContain('class="hv-crumbs"');
+});
+
+test("SectionIntro renders an h3 with the sub class at level 3", async () => {
+  const html = await render(SectionIntro, { props: { id: "s", title: "Sub", level: 3 }, slots: { default: "Line" } });
+  expect(html).toContain('<h3 id="s" class="hv-section-intro-title hv-section-intro-title--sub">');
+  expect(html).toContain('<p class="hv-section-intro-line">Line</p>');
+});
+
+test("Callout carries its tone and its title as its name", async () => {
+  const html = await render(Callout, { props: { title: "Careful", tone: "caution" }, slots: { default: "<p>Body</p>" } });
+  expect(html).toContain('<aside class="hv-callout" data-tone="caution" aria-label="Careful">');
+});
+
+test("Icon is a hidden 16px stroke glyph", async () => {
+  const html = await render(Icon, { props: { name: "check" } });
+  expect(html).toContain('class="hv-icon"');
+  expect(html).toContain('viewBox="0 0 16 16"');
+  expect(html).toContain('aria-hidden="true"');
+  expect(html).toContain('<path d="M3 8.5l3 3 7-7">');
+});
+
+test("Logotype draws one mark per ground", async () => {
+  const html = await render(Logotype, { props: { onDark: "/d.svg", onLight: "/l.svg", alt: "Brand" } });
+  expect(html).toContain('class="hv-logotype hv-logotype-on-dark" src="/d.svg" alt="Brand"');
+  expect(html).toContain('class="hv-logotype hv-logotype-on-light" src="/l.svg" alt="Brand"');
+});
+
+test("ThemeSwitch offers System, Light and Dark under its storage key", async () => {
+  const html = await render(ThemeSwitch, { props: { storageKey: "hp-theme" } });
+  expect(html).toContain('data-hv-theme-switch data-key="hp-theme"');
+  for (const value of ["system", "light", "dark"]) expect(html).toContain(`name="hp-theme" value="${value}"`);
+});
+
+test("ScrollFade is a focusable named region when it has a label", async () => {
+  const html = await render(ScrollFade, { props: { label: "Results" }, slots: { default: "<table></table>" } });
+  expect(html).toContain('data-hv-scroll-fade role="region" aria-label="Results" tabindex="0"');
+});

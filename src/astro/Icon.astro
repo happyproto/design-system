@@ -1,0 +1,12 @@
+---
+import { icons, ICON_ATTRS, type IconName } from "../behaviors/icons.ts";
+
+interface Props {
+  name: IconName;
+  class?: string;
+}
+
+const { name, class: extra } = Astro.props;
+---
+
+<svg class:list={["hv-icon", extra]} {...ICON_ATTRS}><path d={icons[name]} /></svg>

@@ -1,0 +1,40 @@
+---
+export interface SiteLink<K extends string = string> {
+  key: K;
+  href: string;
+  label: string;
+}
+
+interface Props {
+  links?: SiteLink[];
+  current?: string;
+  home?: string;
+  tag?: string;
+  label?: string;
+  skipTo?: string;
+}
+
+const { links = [], current, home = "/", tag, label = "Site", skipTo = "#main" } = Astro.props;
+---
+
+<header class="hv-site-header">
+  <a class="hv-site-skip" href={skipTo}>Skip to content</a>
+  <div class="hv-site-header-inner">
+    <a class="hv-site-home" href={home}>
+      <slot name="brand" />
+      {tag && <span class="hv-site-tag">{tag}</span>}
+    </a>
+    {
+      links.length > 0 && (
+        <nav class="hv-site-nav" aria-label={label}>
+          {links.map((link) => (
+            <a class="hv-site-link" href={link.href} aria-current={link.key === current ? "page" : undefined}>
+              {link.label}
+            </a>
+          ))}
+        </nav>
+      )
+    }
+    {Astro.slots.has("actions") && <div class="hv-site-actions"><slot name="actions" /></div>}
+  </div>
+</header>

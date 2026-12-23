@@ -178,6 +178,151 @@ HappyUI is gated at **WCAG AA**: text at 4.5:1 on every ground in both themes,
 and control edges and the focus ring at 3:1 (`tests/happyui.test.ts`). The
 `--hp-*` tokens keep their AAA gate.
 
+## Astro components
+
+HappyUI also ships as Astro components, for the HappyView dashboard, the
+HappyProto dashboard, happyproto.at, the docs and the conformance site. They
+need Astro 7 or later, and they assume HappyUI's stylesheet is already on the
+page with `hv-root` on `<body>`. Nothing in them is specific to one product:
+logos, links and names come in through props and slots.
+
+```astro
+---
+import "@happyview/design-system/happyui.css";
+import { ClientRouter } from "astro:transitions";
+import SiteHeader from "@happyview/design-system/astro/SiteHeader.astro";
+import Logotype from "@happyview/design-system/astro/Logotype.astro";
+import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
+---
+
+<html lang="en">
+  <head>
+    <ThemeScript />
+    <ClientRouter />
+  </head>
+  <body class="hv-root hv-site">
+    <SiteHeader links={links} current="docs" tag="docs">
+      <Logotype slot="brand" onDark="/logo.light.svg" onLight="/logo.dark.svg" alt="HappyView" />
+    </SiteHeader>
+    <main id="main" class="hv-site-main" tabindex="-1"><slot /></main>
+  </body>
+</html>
+```
+
+| Component | What it renders |
+| --- | --- |
+| `SiteHeader` | The sticky site bar: skip link, a `brand` slot, an optional tag, nav links with `aria-current`, and an `actions` slot. Below 640px the links wrap to a scrolling row. |
+| `SiteFooter` | Labelled columns of links (each with an optional `note`, or `mono`), then the default slot as the base row |
+| `SiteSection` | A ruled band of a page; `split` puts the heading beside the content from 1120px |
+| `PageIntro` | `Crumbs`, the page's `h1` (`mono` for identifiers) and a lede |
+| `SectionIntro` | A section's `h2` (or `h3` with `level={3}`) with an optional icon, and a line from the default slot |
+| `Crumbs` | A breadcrumb `nav` with `//` between crumbs; a trailing crumb without a link is the current page |
+| `Callout` | A note beside the content; `tone` is `note`, `tip`, `caution` or `danger` |
+| `Icon` | A 16px line glyph from the typed set in `behaviors/icons.ts` |
+| `Logotype` | A product's mark for dark grounds (`onDark`) and for light ones (`onLight`), swapped by theme |
+| `ScrollFade` | A horizontal scroller whose edges fade while there's more to see; give it a `label` to make it a focusable region |
+| `ThemeScript` | The script that paints a stored theme before first paint; goes in `<head>` |
+| `ThemeSwitch` | System, Light and Dark |
+
+The frame classes go on the page itself: `hv-site` on `<body>` makes a
+full-height column, `hv-site-main` is the content between the header and the
+footer, and both follow `--hv-site-width` and `--hv-site-gutter`.
+`hv-display` and `hv-display-accent` set a hero title.
+
+### The markup contract
+
+Each component's classes, `data-hv-*` hooks and ARIA are its public API, just
+as token names are. A script that renders markup in the browser writes the
+same markup, so it looks and behaves the same as the component would:
+
+- **Primitives** are a few classes. A script sets them directly, such as
+  `hv-button` with an `hv-button-body` inside it, or `hv-badge hv-badge--warning`.
+- **Composites** are rendered once on the page by the component, inside a
+  `<template>`, and cloned with `fill()`. It fills each `data-hv-slot` element:
+  a string sets its text, a node replaces its children, and `null` removes it.
+
+  ```astro
+  <template id="row"><li class="hv-row"><span data-hv-slot="name"></span><Badge data-hv-slot="state" /></li></template>
+  ```
+
+  ```ts
+  import { fill } from "@happyview/design-system/behaviors";
+  list.append(fill(row, { name: item.name, state: item.state }));
+  ```
+
+- **Icons** come from `icon(name)`, which builds the same `<svg>` the `Icon`
+  component renders.
+
+There are no per-component render functions: they would hold a second copy of
+each component's markup, and the two would drift.
+
+Renaming or removing a class, a `data-hv-*` hook, a prop or an export is a
+breaking change and ships as `feat!:` (see Releases). Adding one is a `feat:`.
+Today's `hv-*` classes keep working: the components only add to them.
+
+### Behaviour
+
+Interactive components carry their behaviour as plain TypeScript in
+`@happyview/design-system/behaviors`. Each component's own `<script>` only
+registers it; a page that renders the markup itself calls the same functions.
+
+| Function | What it does |
+| --- | --- |
+| `onPage(setup)` | Runs `setup` on every `astro:page-load` and the cleanup it returns on the next `astro:before-swap`. Registering a function twice runs it once. |
+| `tabs(root?)` | ARIA tabs for every `[data-hv-tabs]`: click, arrow keys, Home and End. Fires `hv-tab-change`. `selectTab(tab)` selects one from code. |
+| `scrollFade(root?)` | Sets `data-start` and `data-end` on `[data-hv-scroll-fade]` while there's more to scroll |
+| `themeSwitch(root?)` | Keeps `[data-hv-theme-switch]` radios in step with the stored theme |
+| `getTheme(key?)`, `setTheme(choice, key?)` | Read and change the stored theme: `system`, `light` or `dark` |
+| `fill(template, values)`, `icon(name)` | Browser rendering, above |
+
+The components are written for Astro's `ClientRouter`. A behaviour delegates
+its events from `root` (the document by default) and keys on `data-hv-*`
+attributes, so markup rendered later works without another call. Each returns
+a cleanup function, and binding one twice to the same root is a no-op, even if
+a page loads two copies of the module. Nothing outlives its page: listeners,
+observers and timers go on `astro:before-swap`.
+
+### Content Security Policy
+
+Every component script is a module that Vite emits as its own file, and the
+theme script is an external classic script. Astro inlines a processed script
+smaller than `vite.build.assetsInlineLimit`, so an app served with
+`script-src 'self'` sets that limit to `0`:
+
+```js
+export default defineConfig({ vite: { build: { assetsInlineLimit: 0 } } });
+```
+
+### Theme
+
+`ThemeScript` paints the stored choice before first paint and again after each
+`ClientRouter` swap. `ThemeSwitch` stores it. Both take a `storageKey` (default
+`hv-theme`), so an app can keep the key it already uses. With nothing stored,
+`data-theme` stays off and HappyUI follows the operating system.
+
+### For the dashboard
+
+The dashboard's plan (HAP-803) asked nine questions. In short:
+
+1. **Browser rendering**: the markup contract, with `<template>` and `fill()`
+   for composites. No render functions.
+2. **Behaviour**: modules a page attaches to its own markup, delegated from a
+   root, as well as inside each component's `<script>`.
+3. **The interim**: today's `hv-*` classes keep working; a rename or removal
+   is a major version.
+4. **Scope and order**: this release has the site pieces and the theme. The
+   dashboard's primitives (button, field, switch, segmented, tabs, state,
+   pager, dialog and sheet, menu, toast, tooltip) follow, with their current
+   class names. The app shell and the dashboard's icons come next, then the
+   save bar, list input, typeahead, code block and chart tokens. Pieces only
+   one product needs stay in that product.
+5. **CSP**: external modules; set `assetsInlineLimit` to `0`.
+6. **Theme**: yes, `ThemeScript` and `ThemeSwitch`.
+7. **Charts**: they stay in each app for now; their colours become tokens.
+8. **Testing**: Vitest, with Astro's container API for components and
+   happy-dom for behaviours (`tests/astro`).
+9. **Releases**: every `feat:` or `fix:` merged to `main` publishes a version.
+
 ## Theming
 
 Both themes are first class and independently gated. The system follows the
@@ -263,6 +408,8 @@ releases until the publisher is updated to match.
 ```bash
 bun install
 bun test          # the gates
+bun run test:astro # the Astro components and behaviours
+bun run playground # http://localhost:5292, every component
 bun run typecheck
 bun run storybook # http://localhost:6006
 bun run build     # emits dist/

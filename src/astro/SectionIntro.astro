@@ -1,0 +1,21 @@
+---
+import Icon from "./Icon.astro";
+import type { IconName } from "../behaviors/icons.ts";
+
+interface Props {
+  id: string;
+  title: string;
+  icon?: IconName;
+  level?: 2 | 3;
+}
+
+const { id, title, icon, level = 2 } = Astro.props;
+const Heading = level === 2 ? "h2" : "h3";
+---
+
+<header class="hv-section-intro">
+  <Heading class:list={["hv-section-intro-title", { "hv-section-intro-title--sub": level === 3 }]} id={id}>
+    {icon && <Icon name={icon} />}{title}
+  </Heading>
+  {Astro.slots.has("default") && <p class="hv-section-intro-line"><slot /></p>}
+</header>

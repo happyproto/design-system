@@ -1,0 +1,17 @@
+---
+interface Props {
+  /** The mark drawn for dark grounds. */
+  onDark: string;
+  /** The mark drawn for light grounds. */
+  onLight: string;
+  alt: string;
+  width?: number;
+  height?: number;
+  class?: string;
+}
+
+const { onDark, onLight, alt, width, height, class: extra } = Astro.props;
+---
+
+<img class:list={["hv-logotype hv-logotype-on-dark", extra]} src={onDark} alt={alt} width={width} height={height} />
+<img class:list={["hv-logotype hv-logotype-on-light", extra]} src={onLight} alt={alt} width={width} height={height} />

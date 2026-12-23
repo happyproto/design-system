@@ -1,0 +1,44 @@
+---
+export interface FooterLink {
+  href: string;
+  label: string;
+  note?: string;
+  mono?: boolean;
+}
+
+export interface FooterColumn {
+  label: string;
+  links: FooterLink[];
+}
+
+interface Props {
+  columns: FooterColumn[];
+}
+
+const { columns } = Astro.props;
+---
+
+<footer class="hv-site-footer">
+  <div class="hv-site-footer-inner">
+    <div class="hv-site-footer-columns">
+      {
+        columns.map((column) => (
+          <div>
+            <p class="hv-site-footer-label">{column.label}</p>
+            <ul>
+              {column.links.map((link) => (
+                <li>
+                  <a href={link.href}>
+                    <span class:list={[{ "hv-mono": link.mono }]}>{link.label}</span>
+                    {link.note && <span class="hv-site-footer-note">{link.note}</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+    {Astro.slots.has("default") && <div class="hv-site-footer-base"><slot /></div>}
+  </div>
+</footer>

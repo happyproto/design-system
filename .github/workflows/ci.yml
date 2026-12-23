@@ -38,3 +38,9 @@ jobs:
 
       - name: Build Storybook
         run: bun run build-storybook
+
+      - name: Astro components
+        run: bunx vitest run
+
+      - name: Build the playground
+        run: bun run build-playground

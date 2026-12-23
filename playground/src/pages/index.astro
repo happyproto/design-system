@@ -1,0 +1,60 @@
+---
+import Page from "../layouts/Page.astro";
+import PageIntro from "../../../src/astro/PageIntro.astro";
+import SiteSection from "../../../src/astro/SiteSection.astro";
+import SectionIntro from "../../../src/astro/SectionIntro.astro";
+import Callout from "../../../src/astro/Callout.astro";
+import Icon from "../../../src/astro/Icon.astro";
+import ScrollFade from "../../../src/astro/ScrollFade.astro";
+import { icons, type IconName } from "../../../src/behaviors/icons.ts";
+
+const names = Object.keys(icons) as IconName[];
+---
+
+<Page title="Site components" current="site">
+  <PageIntro title="Site components" crumbs={[{ label: "playground", href: "/" }, { label: "site" }]} lede="The pieces happyproto.at, the docs and conformance share." />
+  <SiteSection split labelledby="callouts">
+    <SectionIntro id="callouts" title="Callouts" icon="docs">Four tones.</SectionIntro>
+    <div class="hv-stack">
+      <Callout title="Note"><p>Something worth knowing.</p></Callout>
+      <Callout title="Tip" tone="tip"><p>A better way to do it.</p></Callout>
+      <Callout title="Caution" tone="caution"><p>Read this with care.</p></Callout>
+      <Callout title="Danger" tone="danger"><p>This can't be undone.</p></Callout>
+    </div>
+  </SiteSection>
+  <SiteSection labelledby="icons">
+    <SectionIntro id="icons" title="Icons" icon="grid" />
+    <ul class="icons">
+      {names.map((name) => <li><Icon name={name} /><span class="hv-mono">{name}</span></li>)}
+    </ul>
+  </SiteSection>
+  <SiteSection labelledby="fade">
+    <SectionIntro id="fade" title="Scroll fade" icon="arrow" />
+    <ScrollFade label="Wide table">
+      <table class="hv-table wide">
+        <thead><tr>{Array.from({ length: 12 }, (_, i) => <th>Column {i + 1}</th>)}</tr></thead>
+        <tbody><tr>{Array.from({ length: 12 }, (_, i) => <td>Value {i + 1}</td>)}</tr></tbody>
+      </table>
+    </ScrollFade>
+  </SiteSection>
+</Page>
+
+<style>
+  .icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: var(--hv-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .icons li {
+    display: flex;
+    align-items: center;
+    gap: var(--hv-space-2);
+    font-size: var(--hv-text-xs);
+  }
+  .wide {
+    min-width: 90rem;
+  }
+</style>

@@ -1,7 +1,11 @@
 {
   "name": "@happyview/design-system",
   "version": "1.1.1",
-  "description": "Design tokens and shared components for HappyProto, gated on WCAG AAA and colour-vision separation.",
+  "description": "Design tokens, styles and Astro components for HappyView and HappyProto, gated on WCAG contrast and colour-vision separation.",
+  "keywords": [
+    "astro-component",
+    "happyui"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -26,6 +30,13 @@
     "./happyui/dist/*": "./dist/happyui/*",
     "./logotype.light.svg": "./src/assets/logotype.light.svg",
     "./logotype.dark.svg": "./src/assets/logotype.dark.svg",
+    "./astro/*": "./src/astro/*",
+    "./behaviors": {
+      "types": "./dist/behaviors/index.d.ts",
+      "import": "./dist/behaviors/index.js",
+      "default": "./dist/behaviors/index.js"
+    },
+    "./behaviors/theme-init.js": "./src/behaviors/theme-init.js",
     "./package.json": "./package.json"
   },
   "files": [
@@ -34,18 +45,31 @@
     "src/components.css",
     "src/happyui.css",
     "src/happyui",
-    "src/assets"
+    "src/assets",
+    "src/astro",
+    "src/behaviors"
   ],
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "test": "bun test",
+    "test": "bun test && vitest run",
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json && bun scripts/build-happyui.ts",
     "prepack": "tsc -p tsconfig.build.json && bun scripts/build-happyui.ts",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "test:astro": "vitest run",
+    "playground": "astro dev --root playground --port 5292",
+    "build-playground": "astro build --root playground"
+  },
+  "peerDependencies": {
+    "astro": ">=7"
+  },
+  "peerDependenciesMeta": {
+    "astro": {
+      "optional": true
+    }
   },
   "dependencies": {
     "@fontsource/space-grotesk": "5.2.10",
@@ -61,12 +85,15 @@
     "@types/bun": "^1.4.0",
     "@types/culori": "^4.0.1",
     "@types/react": "^19.2.18",
+    "astro": "^7.3.6",
     "culori": "^4.0.2",
     "echarts": "^6.1.0",
+    "happy-dom": "^21.0.4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "semantic-release": "^25.0.9",
     "storybook": "^10.6.0",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }
