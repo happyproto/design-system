@@ -101,8 +101,8 @@
   --hv-duration: 120ms;
   --hv-shadow-pop: 0 8px 24px rgb(0 0 0 / 0.6);
   --hv-backdrop: rgb(0 0 0 / 0.6); /* behind a modal dialog, in both themes */
-  /* Room a docked bar takes at the foot of the screen, which toasts sit
-   * above. An app sets --hv-save-bar-h on the root while one shows. */
+  /* Room a save bar takes at the foot of the screen, which toasts sit
+   * above. The save bar sets --hv-save-bar-h on the root while it shows. */
   --hv-toasts-offset: var(--hv-save-bar-h, 0px);
 }
 

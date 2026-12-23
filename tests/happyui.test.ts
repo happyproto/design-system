@@ -107,9 +107,10 @@ describe("HappyUI tokens", () => {
     expect(tokens).not.toMatch(/light[^{]*\.hv-theme-dark/);
   });
 
-  test("every --hv-* the styles use is declared", () => {
+  test("every --hv-* the styles use is declared, or set by a behaviour", () => {
+    const set = new Set(["--hv-save-bar-h"]);
     const used = new Set([...styles.matchAll(/var\((--hv-[\w-]+)/g)].map((m) => m[1]!));
-    const missing = [...used].filter((name) => !(name in dark));
+    const missing = [...used].filter((name) => !(name in dark) && !set.has(name));
     expect(missing).toEqual([]);
   });
 

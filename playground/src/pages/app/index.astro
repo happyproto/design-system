@@ -19,6 +19,9 @@ import Pager from "../../../../src/astro/Pager.astro";
 import Menu from "../../../../src/astro/Menu.astro";
 import Dialog from "../../../../src/astro/Dialog.astro";
 import Toaster from "../../../../src/astro/Toaster.astro";
+import SaveBar from "../../../../src/astro/SaveBar.astro";
+import ListInput from "../../../../src/astro/ListInput.astro";
+import Typeahead from "../../../../src/astro/Typeahead.astro";
 
 const actions = [
   { label: "Edit", value: "edit", icon: "code" as const },
@@ -90,6 +93,18 @@ const triggers = ["record.index", "record.delete", "account.create"].map((value,
         <Menu id="trigger" label="record.index" fill labelledby="trigger-label" items={triggers} />
       </div>
     </div>
+  </SiteSection>
+
+  <SiteSection split labelledby="forms">
+    <SectionIntro id="forms" title="Forms" icon="data" />
+    <form id="client" class="hv-stack">
+      <Field label="Client name" helper="Saving fails while it says fail.">
+        <Input name="name" value="Example client" />
+      </Field>
+      <ListInput label="Redirect URIs" itemLabel="Redirect URI" name="redirect_uris" type="url" placeholder="https://" items={["https://app.example.com/callback"]} />
+      <Typeahead id="collection" label="Collection" name="collection" placeholder="app.bsky.feed.post" />
+      <SaveBar label="Save client" />
+    </form>
   </SiteSection>
 
   <SiteSection split labelledby="switches">
@@ -184,7 +199,31 @@ const triggers = ["record.index", "record.delete", "account.create"].map((value,
 </Page>
 
 <script>
-  import { listen, onPage, toast } from "../../../../src/behaviors/index.ts";
+  import { listen, onPage, setSaveState, toast, typeahead } from "../../../../src/behaviors/index.ts";
+
+  const collections = ["app.bsky.feed.post", "app.bsky.feed.like", "app.bsky.feed.repost", "app.bsky.graph.follow", "app.bsky.actor.profile", "com.example.note"];
+
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>("#client");
+    const field = document.querySelector<HTMLElement>("#collection");
+    if (!form || !field) return;
+    const save = listen(form, {
+      submit(event) {
+        event.preventDefault();
+        setSaveState(form, { status: "saving" });
+        const fails = new FormData(form).get("name") === "fail";
+        setTimeout(() => setSaveState(form, fails ? { status: "failed", error: "The instance refused the client." } : { status: "saved" }), 600);
+      },
+    });
+    const suggest = typeahead(field, {
+      suggest: (query) => collections.filter((nsid) => nsid.includes(query)),
+      describe: (nsid) => ({ label: nsid, detail: nsid.startsWith("app.bsky") ? "Bluesky" : undefined }),
+    });
+    return () => {
+      save();
+      suggest();
+    };
+  });
 
   onPage(() =>
     listen(document, {

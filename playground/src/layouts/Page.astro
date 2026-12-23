@@ -7,6 +7,7 @@ import Logotype from "../../../src/astro/Logotype.astro";
 import logotype from "../../../src/assets/logotype.svg?raw";
 import ThemeScript from "../../../src/astro/ThemeScript.astro";
 import ThemeSwitch from "../../../src/astro/ThemeSwitch.astro";
+import UnsavedGuard from "../../../src/astro/UnsavedGuard.astro";
 
 type Section = "site" | "app";
 
@@ -25,6 +26,7 @@ const { title, current } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <ThemeScript />
+    <UnsavedGuard />
     <ClientRouter />
   </head>
   <body class="hv-root hv-site">
