@@ -10,7 +10,7 @@ export default defineConfig({
   use: { baseURL: "http://127.0.0.1:5291", colorScheme: "dark" },
   projects: [
     { name: "chromium", use: { browserName: "chromium" } },
-    { name: "webkit", use: { browserName: "webkit" }, testMatch: ["**/guard.browser.ts", "**/tables.browser.ts"] },
+    { name: "webkit", use: { browserName: "webkit" }, testMatch: ["**/guard.browser.ts", "**/tables.browser.ts", "**/dialogs.browser.ts"] },
   ],
   webServer: {
     command: "bun tests/browser/serve.ts",
