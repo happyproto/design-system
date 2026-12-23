@@ -135,6 +135,9 @@ that theme.
 `logotype.svg` draws the wordmark in `currentColor` instead, for the
 `Logotype` component (see Astro components), so one file follows the theme.
 
+HappyView's favicon, the face, is exported as `happyview/favicon.ico` (16, 32
+and 48px) and `happyview/favicon.png` (32px).
+
 Class names are public API on the same terms as token names (below). A test
 fails the build if `components.css` writes a literal colour or names a token
 that does not exist.

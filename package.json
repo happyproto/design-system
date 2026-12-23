@@ -31,6 +31,8 @@
     "./logotype.light.svg": "./src/assets/logotype.light.svg",
     "./logotype.dark.svg": "./src/assets/logotype.dark.svg",
     "./logotype.svg": "./src/assets/logotype.svg",
+    "./happyview/favicon.ico": "./src/assets/happyview/favicon.ico",
+    "./happyview/favicon.png": "./src/assets/happyview/favicon.png",
     "./astro/*": "./src/astro/*",
     "./behaviors": "./src/behaviors/index.ts",
     "./behaviors/theme-init.js": "./src/behaviors/theme-init.js",
