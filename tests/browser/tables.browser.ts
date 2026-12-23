@@ -43,5 +43,25 @@ for (const colorScheme of ["dark", "light"] as const) {
       expect(await cell(page, '.hv-table--stack td[data-label="kind"]')).toMatchObject({ display: "block", pieces: 5, stretched: [] });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
     });
+
+    test("a container-stacked table stacks in a narrow column the same way", async ({ page }) => {
+      await page.goto("/");
+      expect(await cell(page, '.hv-table--stack-container td[data-label="what it does"]')).toMatchObject({
+        display: "block",
+        label: ["block", '"what it does" / ""'],
+        pieces: 4,
+        stretched: [],
+      });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    });
   });
 }
+
+test("a container-stacked table stacks by its column's width, not the viewport's", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const display = () => page.evaluate(() => getComputedStyle(document.querySelector(".hv-table--stack-container td") ?? document.body).display);
+  expect(await display()).toBe("table-cell");
+  await page.evaluate(() => document.querySelector<HTMLElement>(".hv-table--stack-container")?.parentElement?.style.setProperty("max-width", "30rem"));
+  expect(await display()).toBe("block");
+});

@@ -544,6 +544,54 @@
   }
 }
 
+/* The same, when the table's hv-table-wrap, or another container named
+ * hv-table, is 40rem wide or less. */
+.hv-table-wrap:has(> .hv-table--stack-container) {
+  container: hv-table / inline-size;
+}
+@container hv-table (max-width: 40rem) {
+  .hv-table--stack-container thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .hv-table--stack-container,
+  .hv-table--stack-container tbody,
+  .hv-table--stack-container tr,
+  .hv-table--stack-container td {
+    display: block;
+  }
+  .hv-table--stack-container tr {
+    padding-block: var(--hv-space-2);
+  }
+  .hv-table--stack-container tbody tr:nth-child(even) {
+    background: var(--hv-surface);
+  }
+  .hv-table--stack-container td {
+    padding-block: var(--hv-space-1);
+    background: none;
+    overflow-wrap: anywhere;
+  }
+  .hv-table--stack-container td[data-label]::before {
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    display: block;
+    color: var(--hv-muted);
+    font-size: var(--hv-text-2xs);
+    line-height: 16px;
+    text-transform: lowercase;
+  }
+  .hv-table--stack-container.hv-table--keep-case td[data-label]::before {
+    text-transform: none;
+  }
+  .hv-table--stack-container .hv-actions-cell {
+    text-align: left;
+  }
+}
+
 /* ---- States ---------------------------------------------------------- */
 
 .hv-state {

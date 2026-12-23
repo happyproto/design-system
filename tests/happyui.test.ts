@@ -171,3 +171,21 @@ describe("the root-scoped bundle", () => {
     expect(scoped).toContain(':root:not([data-theme="dark"]) {');
   });
 });
+
+describe("HappyUI stacked tables", () => {
+  test("stack the same way by viewport and by container", () => {
+    const body = (at: string, holding: string) => {
+      const open = styles.indexOf("{", styles.lastIndexOf(at, styles.indexOf(holding)));
+      let depth = 0;
+      for (let i = open; i < styles.length; i++) {
+        if (styles[i] === "{") depth++;
+        else if (styles[i] === "}" && --depth === 0) return styles.slice(open + 1, i);
+      }
+      throw new Error(`unbalanced braces after \`${at}\``);
+    };
+    const byViewport = body("@media (max-width: 720px)", ".hv-table--stack thead");
+    const byContainer = extractBlock(styles, "@container hv-table (max-width: 40rem)");
+    expect(byViewport).toContain(".hv-table--stack td[data-label]::before");
+    expect(byContainer.replaceAll(".hv-table--stack-container", ".hv-table--stack")).toBe(byViewport);
+  });
+});
