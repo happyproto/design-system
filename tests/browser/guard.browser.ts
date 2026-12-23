@@ -226,11 +226,19 @@ test.describe("with the bar showing", () => {
     }
   });
 
-  test("pressing the label of a field behind the bar still scrolls the field clear", async ({ page }) => {
+  test("pressing the label of a field behind the bar still scrolls the field clear, and only WebKit needs the help", async ({ page, browserName }) => {
     await page.evaluate(() => {
+      // So the press doesn't focus the main before the field.
+      document.querySelector("#main")?.removeAttribute("tabindex");
       document.querySelector("#client [data-hv-save-bar]")?.insertAdjacentHTML("beforebegin", '<label for="far">Far</label><div style="height: 240px"></div><input id="far">');
       const input = document.querySelector("#far");
       if (input) window.scrollTo(0, input.getBoundingClientRect().bottom + window.scrollY - innerHeight + 20);
+      const scroll = Element.prototype.scrollIntoView;
+      Reflect.set(window, "scrolls", 0);
+      Element.prototype.scrollIntoView = function (this: Element, ...args: Parameters<Element["scrollIntoView"]>) {
+        if (this.id === "far") Reflect.set(window, "scrolls", Number(Reflect.get(window, "scrolls")) + 1);
+        return scroll.apply(this, args);
+      };
     });
     await page.click('label[for="far"]');
     await expect(page.locator("#far")).toBeFocused();
@@ -242,6 +250,7 @@ test.describe("with the bar showing", () => {
       }),
     );
     expect(field).toBeLessThanOrEqual(bar!);
+    expect(await page.evaluate(() => Reflect.get(window, "scrolls"))).toBe(browserName === "webkit" ? 1 : 0);
   });
 
   test("a field in a dialog keeps its place, and gets no room for the bar", async ({ page }) => {
