@@ -1202,7 +1202,7 @@ svg.hv-logotype {
   display: flex;
   align-items: center;
   gap: var(--hv-space-2);
-  height: var(--hv-topbar-h);
+  height: calc(var(--hv-topbar-h) - 1px);
 }
 .hv-site-skip {
   position: absolute;
@@ -1269,13 +1269,13 @@ svg.hv-logotype {
 }
 @media (max-width: 639px) {
   .hv-site:has(.hv-site-nav) {
-    --hv-topbar-h: 101px;
+    --hv-topbar-h: 102px;
   }
   .hv-site-header-inner {
     flex-wrap: wrap;
     row-gap: 0;
     height: auto;
-    min-height: var(--hv-topbar-h);
+    min-height: calc(var(--hv-topbar-h) - 1px);
   }
   .hv-site-home {
     height: 56px;
@@ -1322,10 +1322,10 @@ svg.hv-logotype {
 .hv-site-footer-columns a {
   display: inline-flex;
   flex-wrap: wrap;
+  align-content: center;
   align-items: baseline;
   gap: 0 var(--hv-space-2);
   min-height: 32px;
-  padding-block: 6px;
   color: var(--hv-fg);
   text-decoration: none;
 }
@@ -1340,6 +1340,7 @@ svg.hv-logotype {
 .hv-site-footer-base {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: var(--hv-space-2) var(--hv-space-6);
   padding-block: var(--hv-space-4);
@@ -1382,7 +1383,7 @@ svg.hv-logotype {
 .hv-page-intro {
   display: grid;
   gap: var(--hv-space-3);
-  padding-block: var(--hv-space-10) var(--hv-space-8);
+  padding-block: var(--hv-page-intro-padding);
 }
 .hv-page-intro-title {
   margin: 0;
@@ -1432,6 +1433,9 @@ svg.hv-logotype {
     grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
     gap: var(--hv-space-12);
   }
+  .hv-site-section--split-5-7 {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
 }
 .hv-section-intro {
   display: grid;
@@ -1449,6 +1453,12 @@ svg.hv-logotype {
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
+.hv-section-intro-eyebrow {
+  margin: 0;
+  color: var(--hv-muted);
+  font-family: var(--hv-font-mono);
+  font-size: var(--hv-text-2xs);
+}
 .hv-section-intro-title .hv-icon {
   width: 22px;
   height: 22px;
@@ -1460,10 +1470,15 @@ svg.hv-logotype {
   line-height: 1.2;
 }
 .hv-section-intro-line {
+  display: grid;
+  gap: var(--hv-space-2);
   max-width: 44ch;
   margin: 0;
   color: var(--hv-muted);
   text-wrap: pretty;
+}
+.hv-section-intro-line > * {
+  margin: 0;
 }
 
 /* ---- Callout --------------------------------------------------------- */

@@ -12,13 +12,14 @@ interface Props {
   tag?: string;
   label?: string;
   skipTo?: string;
+  skipLabel?: string;
 }
 
-const { links = [], current, home = "/", tag, label = "Site", skipTo = "#main" } = Astro.props;
+const { links = [], current, home = "/", tag, label = "Site", skipTo = "#main", skipLabel = "Skip to content" } = Astro.props;
 ---
 
 <header class="hv-site-header">
-  <a class="hv-site-skip" href={skipTo}>Skip to content</a>
+  <a class="hv-site-skip" href={skipTo}>{skipLabel}</a>
   <div class="hv-site-header-inner">
     <a class="hv-site-home" href={home}>
       <slot name="brand" />

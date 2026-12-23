@@ -9,6 +9,7 @@ import ScrollFade from "../../src/astro/ScrollFade.astro";
 import SectionIntro from "../../src/astro/SectionIntro.astro";
 import SiteFooter from "../../src/astro/SiteFooter.astro";
 import SiteHeader from "../../src/astro/SiteHeader.astro";
+import SiteSection from "../../src/astro/SiteSection.astro";
 import ThemeSwitch from "../../src/astro/ThemeSwitch.astro";
 import { glyph, ICON_ATTRS, icons } from "../../src/behaviors/icons.js";
 
@@ -37,6 +38,11 @@ describe("SiteHeader", () => {
     expect(html).toContain('<span class="hv-site-tag">docs</span>');
     expect(html).toContain('<div class="hv-site-actions"><a>Go</a></div>');
     expect(html).toContain('<nav class="hv-site-nav" aria-label="Site">');
+  });
+
+  test("takes the skip link's text", async () => {
+    const html = await render(SiteHeader, { props: { skipLabel: "Zum Inhalt" }, slots: { brand: "Brand" } });
+    expect(html).toContain('<a class="hv-site-skip" href="#main">Zum Inhalt</a>');
   });
 
   test("leaves out the nav and the actions when it has none", async () => {
@@ -73,12 +79,32 @@ test("PageIntro renders crumbs, a mono title and a lede", async () => {
 test("SectionIntro renders an h3 with the sub class at level 3", async () => {
   const html = await render(SectionIntro, { props: { id: "s", title: "Sub", level: 3 }, slots: { default: "Line" } });
   expect(html).toContain('<h3 id="s" class="hv-section-intro-title hv-section-intro-title--sub">');
-  expect(html).toContain('<p class="hv-section-intro-line">Line</p>');
+  expect(html).toContain('<div class="hv-section-intro-line">Line</div>');
+});
+
+test("SectionIntro takes an eyebrow, paragraphs, and classes for itself and its line", async () => {
+  const html = await render(SectionIntro, {
+    props: { id: "s", title: "Data", eyebrow: "data", class: "lead", lineClass: "wide" },
+    slots: { default: "<p>One.</p><p>Two.</p>" },
+  });
+  expect(html).toMatch(/^<header class="hv-section-intro lead"><p class="hv-section-intro-eyebrow">data<\/p><h2 id="s"/);
+  expect(html).toContain('<div class="hv-section-intro-line wide"><p>One.</p><p>Two.</p></div>');
+});
+
+test("SiteSection splits 4/8 for true and 5/7 when asked", async () => {
+  expect(await render(SiteSection, { props: { split: true } })).toContain('class="hv-site-section hv-site-section--split"');
+  expect(await render(SiteSection, { props: { split: "5/7" } })).toContain('class="hv-site-section hv-site-section--split hv-site-section--split-5-7"');
+  expect(await render(SiteSection)).toContain('class="hv-site-section"');
 });
 
 test("Callout carries its tone and its title as its name", async () => {
   const html = await render(Callout, { props: { title: "Careful", tone: "caution" }, slots: { default: "<p>Body</p>" } });
   expect(html).toContain('<aside class="hv-callout" data-tone="caution" aria-label="Careful">');
+});
+
+test("an untitled Callout is named by its tone", async () => {
+  const html = await render(Callout, { props: { tone: "tip" }, slots: { default: "<p>Body</p>" } });
+  expect(html).toBe('<aside class="hv-callout" data-tone="tip" aria-label="Tip"><div class="hv-callout-body"><p>Body</p></div></aside>');
 });
 
 test("Icon is a hidden 16px stroke glyph", async () => {

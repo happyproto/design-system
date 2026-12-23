@@ -230,13 +230,13 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 
 | Component | What it renders |
 | --- | --- |
-| `SiteHeader` | The sticky site bar: skip link, a `brand` slot, an optional tag, nav links with `aria-current`, and an `actions` slot. Below 640px the links wrap to a scrolling row. |
+| `SiteHeader` | The sticky site bar: a skip link (`skipLabel`), a `brand` slot, an optional tag, nav links with `aria-current`, and an `actions` slot. Below 640px the links wrap to a scrolling row. Its height, border included, is `--hv-topbar-h`. |
 | `SiteFooter` | Labelled columns of links (each with an optional `note`, or `mono`), then the default slot as the base row |
-| `SiteSection` | A ruled band of a page; `split` puts the heading beside the content from 1120px |
-| `PageIntro` | `Crumbs`, the page's `h1` (`mono` for identifiers) and a lede |
-| `SectionIntro` | A section's `h2` (or `h3` with `level={3}`) with an optional icon, and a line from the default slot |
+| `SiteSection` | A ruled band of a page; `split` puts the heading beside the content from 1120px, `4/8` (or `true`) or `5/7` |
+| `PageIntro` | `Crumbs`, the page's `h1` (`mono` for identifiers) and a lede, padded by `--hv-page-intro-padding` |
+| `SectionIntro` | A section's `h2` (or `h3` with `level={3}`) with an optional icon and `eyebrow`, and a line from the default slot, which can hold paragraphs. `class` and `lineClass` pass through. |
 | `Crumbs` | A breadcrumb `nav` with `//` between crumbs; a trailing crumb without a link is the current page. `variant="bar"` is the app top bar's `hv-breadcrumb`, whose last crumb is always the page. |
-| `Callout` | A note beside the content; `tone` is `note`, `tip`, `caution` or `danger` |
+| `Callout` | A note beside the content, with an optional `title`; `tone` is `note`, `tip`, `caution` or `danger`, and names an untitled one |
 | `Icon` | A 16px glyph from the typed set in `behaviors/icons.ts`. Most are drawn on a 16-unit grid at a 1.3 stroke; the dashboard's are on a 24-unit grid at 1.75, and each carries its own grid and stroke. Where the dashboard's name was taken, its glyph ends in `-24`. |
 | `Logotype` | A product's mark, drawn inline from its SVG markup (`svg`, as an `?raw` import gives it) and named by `alt`. What it draws in `currentColor` follows the theme. An empty `alt` hides it from assistive tech, for when a link or heading around it already has the name. |
 | `ScrollFade` | A horizontal scroller whose edges fade while there's more to see; give it a `label` to make it a focusable region |

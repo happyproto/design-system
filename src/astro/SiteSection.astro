@@ -1,6 +1,9 @@
 ---
+/** Heading column to content column, from 1120px. `true` is `4/8`. */
+export type SectionSplit = "4/8" | "5/7";
+
 interface Props {
-  split?: boolean;
+  split?: boolean | SectionSplit;
   labelledby?: string;
   id?: string;
   class?: string;
@@ -9,6 +12,10 @@ interface Props {
 const { split = false, labelledby, id, class: extra } = Astro.props;
 ---
 
-<section class:list={["hv-site-section", { "hv-site-section--split": split }, extra]} id={id} aria-labelledby={labelledby}>
+<section
+  class:list={["hv-site-section", { "hv-site-section--split": split !== false, "hv-site-section--split-5-7": split === "5/7" }, extra]}
+  id={id}
+  aria-labelledby={labelledby}
+>
   <slot />
 </section>
