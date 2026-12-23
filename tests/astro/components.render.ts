@@ -78,6 +78,13 @@ test("Crumbs marks only a trailing crumb without a link as the page", async () =
   expect(html).toContain('<span aria-current="page">here</span>');
 });
 
+test("Crumbs sets a mono crumb's label in hv-mono, linked or not", async () => {
+  const html = await render(Crumbs, { props: { crumbs: [{ label: "lexicons", href: "/l/" }, { label: "games.example.score", href: "/l/s/", mono: true }, { label: "games.example.score", mono: true }] } });
+  expect(html).toContain('<li><a href="/l/">lexicons</a></li>');
+  expect(html).toContain('<a href="/l/s/" class="hv-mono">games.example.score</a>');
+  expect(html).toContain('<span aria-current="page" class="hv-mono">games.example.score</span>');
+});
+
 test("PageIntro renders crumbs, a mono title and a lede", async () => {
   const html = await render(PageIntro, { props: { title: "com.example.thing", mono: true, lede: "Lede", crumbs: [{ label: "a" }] } });
   expect(html).toContain('class="hv-page-intro-title hv-page-intro-title--mono"');
@@ -125,7 +132,7 @@ test("PageHeader's detail page has a mono title, a subtitle with what follows it
     slots: { subtitle: "<button>Copy</button>", default: "<p>Meta</p>" },
   });
   expect(html).toMatch(/^<header class="hv-page-header hv-page-header--detail" hidden data-page="lexicon">/);
-  expect(html).toContain('<h1 data-slot="title" class="hv-page-header-title">Score</h1>');
+  expect(html).toContain('<h1 data-slot="title" class="hv-page-header-title hv-page-header-title--mono">Score</h1>');
   expect(html).toMatch(/<p class="hv-page-header-subtitle">\s*games\.example\.score\s*<button>Copy<\/button>\s*<\/p>\s*<p>Meta<\/p>\s*<\/div>\s*<\/header>/);
   expect(html).not.toContain("hv-page-header-actions");
 });
@@ -139,6 +146,13 @@ test("PageHeader at level 3 is a sheet's: an h3 with the sheet class, a subtitle
   expect(html).toMatch(/<p class="hv-page-header-subtitle">\s*job_1\s*<button>Copy<\/button>\s*<\/p>/);
   expect(html).toContain('<div class="hv-page-header-actions"><button>Cancel</button></div>');
   expect(html).not.toContain("hv-page-header--detail");
+});
+
+test("PageHeader's mono is a detail page's default, and either way can be set", async () => {
+  const words = await render(PageHeader, { props: { variant: "detail", title: "Score", mono: false } });
+  expect(words).toContain('<h1 class="hv-page-header-title">Score</h1>');
+  const nsid = await render(PageHeader, { props: { title: "games.example.score", mono: true } });
+  expect(nsid).toContain('<h1 class="hv-page-header-title hv-page-header-title--mono">games.example.score</h1>');
 });
 
 test("SectionIntro renders an h3 with the sub class at level 3", async () => {

@@ -1,7 +1,8 @@
 /**
  * Gates for HappyUI (src/happyui). HappyUI is gated at WCAG AA: 4.5:1 for
- * text, 3:1 for control boundaries (Trezy, Dec 10). The --hp-* palette keeps
- * its AAA gate in contrast.test.ts.
+ * text, 3:1 for control boundaries (Trezy, Dec 10), and its reading colours
+ * at APCA Lc 60, which WCAG 2 overstates on dark grounds. The --hp-* palette
+ * keeps its AAA gate in contrast.test.ts.
  */
 import { describe, expect, test } from "bun:test";
 import { converter, parse } from "culori";
@@ -35,7 +36,7 @@ function declared(body: string): Theme {
 const dark = declared(block(tokens, ".hv-root,\n.hv-theme-dark"));
 const lightOverrides = declared(block(tokens, ':root[data-theme="light"] .hv-root'));
 const lightSystem = declared(block(tokens, ':root:not([data-theme="dark"]) .hv-root', "  "));
-const themes: Record<string, Theme> = { dark, light: { ...dark, ...lightOverrides } };
+const themes: { dark: Theme; light: Theme } = { dark, light: { ...dark, ...lightOverrides } };
 
 function resolve(theme: Theme, name: string): string {
   let value = theme[name];
@@ -49,10 +50,15 @@ function resolve(theme: Theme, name: string): string {
 
 const toRgb = converter("rgb");
 
-function luminance(color: string): number {
+function rgbOf(color: string): { r: number; g: number; b: number } {
   const parsed = parse(color);
   const rgb = parsed && toRgb(parsed);
   if (!rgb) throw new Error(`not a colour: ${color}`);
+  return rgb;
+}
+
+function luminance(color: string): number {
+  const rgb = rgbOf(color);
   const channel = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   return 0.2126 * channel(rgb.r) + 0.7152 * channel(rgb.g) + 0.0722 * channel(rgb.b);
 }
@@ -62,11 +68,26 @@ function ratio(a: string, b: string): number {
   return (x + 0.05) / (y + 0.05);
 }
 
-const TEXT = ["--hv-fg", "--hv-muted", "--hv-accent", "--hv-success-text", "--hv-danger-text", "--hv-warning-text"];
-const GROUNDS = ["--hv-bg", "--hv-surface", "--hv-raised", "--hv-well"];
+/** APCA 0.0.98G-4g lightness contrast, as a magnitude. */
+function apca(text: string, ground: string): number {
+  const screen = (color: string) => {
+    const { r, g, b } = rgbOf(color);
+    const y = 0.2126729 * r ** 2.4 + 0.7151522 * g ** 2.4 + 0.072175 * b ** 2.4;
+    return y > 0.022 ? y : y + (0.022 - y) ** 1.414;
+  };
+  const [t, g] = [screen(text), screen(ground)];
+  const contrast = Math.abs(g > t ? (g ** 0.56 - t ** 0.57) * 1.14 : (g ** 0.65 - t ** 0.62) * 1.14);
+  return contrast < 0.1 ? 0 : (contrast - 0.027) * 100;
+}
+
+const TEXT = ["--hv-fg", "--hv-fg-secondary", "--hv-muted", "--hv-accent", "--hv-success-text", "--hv-danger-text", "--hv-warning-text"];
+const READING = ["--hv-fg", "--hv-fg-secondary", "--hv-muted", "--hv-accent"];
+const GROUNDS = ["--hv-bg", "--hv-surface", "--hv-raised", "--hv-well", "--hv-chrome"];
 const PAIRS: [string, string][] = [
   ["--hv-accent-surface-fg", "--hv-accent-surface"],
   ["--hv-accent-fg", "--hv-accent-fill"],
+  ["--hv-primary-fg", "--hv-primary"],
+  ["--hv-primary-hover-fg", "--hv-primary-hover"],
   ["--hv-badge-fg", "--hv-badge"],
   ["--hv-success-text", "--hv-success-surface"],
   ["--hv-warning-text", "--hv-warning-surface"],
@@ -76,8 +97,10 @@ const CHART = ["--hv-chart-1", "--hv-chart-2", "--hv-chart-3", "--hv-chart-4", "
 const BOUNDARIES: [string, string][] = [
   ["--hv-input-border", "--hv-bg"],
   ["--hv-input-border", "--hv-surface"],
+  ["--hv-input-border", "--hv-raised"],
   ["--hv-focus", "--hv-bg"],
   ["--hv-focus", "--hv-surface"],
+  ["--hv-primary", "--hv-bg"],
 ];
 
 describe("HappyUI contrast (AA)", () => {
@@ -107,6 +130,83 @@ describe("HappyUI contrast (AA)", () => {
       }
     }
   }
+});
+
+describe("HappyUI contrast (APCA)", () => {
+  for (const [name, theme] of Object.entries(themes)) {
+    for (const fg of READING) {
+      for (const bg of GROUNDS) {
+        test(`${name}: ${fg} on ${bg} is at least Lc 60`, () => {
+          expect(apca(resolve(theme, fg), resolve(theme, bg))).toBeGreaterThanOrEqual(60);
+        });
+      }
+    }
+  }
+
+  test("light: a link is 3:1 from the text around it, so it reads as a link without an underline", () => {
+    expect(ratio(resolve(themes.light, "--hv-accent"), resolve(themes.light, "--hv-fg"))).toBeGreaterThanOrEqual(3);
+  });
+});
+
+/** The px each length in a font or font-size value comes to, em and % against HappyUI's 14px body. */
+const UNIT_PX = new Map([["px", 1], ["rem", 16], ["em", 14], ["%", 0.14]]);
+
+function fontPx(value: string): number[] {
+  return [...value.replace(/\/\s*[^\s,]+/g, "").matchAll(/(\d*\.?\d+)(px|rem|em|%)/g)].map((m) => Number(m[1]) * (UNIT_PX.get(m[2] ?? "") ?? 0));
+}
+
+/** Each rule's selectors and its declarations, innermost rules only. */
+function rules(css: string): { selectors: string[]; body: string }[] {
+  return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+    selectors: (m[1] ?? "").split(",").map((part) => part.trim().replace(/\s+/g, " ")),
+    body: m[2] ?? "",
+  }));
+}
+
+const SIZE = /(?:^|[;\s])font(?:-size)?\s*:\s*([^;]+)/g;
+const MONO = /(?:^|[;\s])font(?:-family)?\s*:[^;]*(?:var\(--hv-font-mono\)|Space Mono)/;
+const tooSmall = (css: string) => rules(css).filter(({ body }) => [...body.matchAll(SIZE)].some((m) => fontPx(m[1] ?? "").some((px) => px < 12)));
+const monoSelectors = (css: string) => rules(css).filter(({ body }) => MONO.test(body)).flatMap(({ selectors }) => selectors);
+
+describe("HappyUI type", () => {
+  test("no size token is under 12px", () => {
+    const sizes = Object.entries(dark).filter(([name]) => name.startsWith("--hv-text-"));
+    expect(sizes.filter(([, value]) => fontPx(value).some((px) => px < 12))).toEqual([]);
+  });
+
+  test("no rule sets text under 12px", () => {
+    expect(tooSmall(styles)).toEqual([]);
+  });
+
+  test("the size check reads px, rem, em, and the font shorthand", () => {
+    for (const body of ["font-size: 11px;", "font-size: 0.7rem;", "font-size: 0.8em;", "font: 400 10px/1.2 var(--hv-font-sans);"]) {
+      expect(tooSmall(`.x {${body}}`)).toHaveLength(1);
+    }
+    expect(tooSmall(".x { font: inherit; font-size: clamp(22px, 4vw, 30px); line-height: 1.2; }")).toEqual([]);
+  });
+
+  test("Space Mono sets data and code, not words", () => {
+    expect(monoSelectors(styles).sort()).toEqual(
+      [
+        ".hv-root .hv-mono",
+        ".hv-row-open",
+        ".hv-identity-did",
+        ".hv-gate-status code",
+        ".hv-site-tag",
+        ".hv-page-intro-title--mono",
+        ".hv-page-header-title--mono",
+        ".hv-page-header-subtitle",
+        ".hv-section-intro-eyebrow",
+        ".hv-typeahead-detail",
+        ".hv-code pre",
+        ".hv-code code",
+      ].sort(),
+    );
+  });
+
+  test("the mono check reads the font shorthand and the family's own name", () => {
+    expect(monoSelectors(".a { font: 400 12px/1.2 var(--hv-font-mono); } .b { font-family: \"Space Mono\", monospace; } .c { font: inherit; }")).toEqual([".a", ".b"]);
+  });
 });
 
 describe("HappyUI chart series", () => {

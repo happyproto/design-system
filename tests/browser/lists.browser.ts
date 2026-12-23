@@ -113,6 +113,12 @@ test.describe("a code block", () => {
     expect(selected.startsWith("local game")).toBe(true);
   });
 
+  test("sets its lines in Space Mono, not the browser's monospace", async ({ page }) => {
+    await page.goto("/shell/scripts/");
+    const family = await page.locator(".hv-code-line").first().evaluate((el) => getComputedStyle(el).fontFamily);
+    expect(family).toMatch(/^"?Space Mono/);
+  });
+
   test("a wide search fills its toolbar", async ({ page }) => {
     await page.goto("/shell/scripts/");
     const [search, toolbar] = await page.evaluate(() =>

@@ -216,9 +216,29 @@ styles its own elements with them.
 | `hv-filter-panel` | A list's filters under its toolbar: an `hv-filter-grid` of fields and `hv-range`s (`hv-range-row`, `hv-range-end`), then `hv-section-actions` |
 | `hv-code` | A code block: an `hv-code-head`, then `hv-code-line`s with an `hv-code-gutter`; `data-mark` of `error` or `warning` |
 
+Space Grotesk sets the words and Space Mono sets data: identifiers, versions,
+hashes, URLs, and code. Mark data in your own markup with `hv-mono`, which
+beats a component's own font. Components that only ever hold data, such as
+`hv-identity-did` and `hv-code`, set mono themselves.
+
+| Token | Use |
+| --- | --- |
+| `--hv-fg`, `--hv-fg-secondary`, `--hv-muted` | Text, from most to least prominent: values and headings, then nav and secondary actions, then labels and hints |
+| `--hv-primary`, `--hv-primary-fg`, `--hv-primary-hover`, `--hv-primary-hover-fg` | The primary button: cyan on dark, deep teal on light |
+| `--hv-edge`, `--hv-shadow-card` | A card's 1px inside edge, and its lift in the light theme |
+| `--hv-weight-regular`, `--hv-weight-medium`, `--hv-weight-semibold`, `--hv-weight-bold` | 400 for reading, 500 for labels and controls, 600 for titles, and 700 for stat figures |
+| `--hv-leading-tight`, `--hv-leading-snug`, `--hv-leading-normal` | Line heights for titles, short runs, and paragraphs |
+
 HappyUI is gated at **WCAG AA**: text at 4.5:1 on every ground in both themes,
-and control edges and the focus ring at 3:1 (`tests/happyui.test.ts`). The
-`--hp-*` tokens keep their AAA gate.
+and control edges and the focus ring at 3:1 (`tests/happyui.test.ts`). Since
+WCAG 2 overstates contrast on dark grounds, its reading colours (`--hv-fg`,
+`--hv-fg-secondary`, `--hv-muted`, and `--hv-accent`) are also held to **APCA
+Lc 60** on every ground. That is a floor, not APCA conformance: APCA asks for
+about Lc 75 and up at 12px to 14px. Links in running text, such as a
+paragraph, helper text, a callout, or a notice, are underlined, and in the
+light theme a link is 3:1 from the text around it. No text is under 12px, and
+only the components above set Space Mono. The `--hp-*` tokens keep their AAA
+gate.
 
 `--hv-chart-1` to `--hv-chart-6` colour chart series. They are the `--hp-*`
 palette's chart colours, theme for theme, so its separation and colour-vision
@@ -264,7 +284,7 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 | `SiteSection` | A ruled band of a page; `split` puts the heading beside the content from 1120px, `4/8` (or `true`) or `5/7` |
 | `PageIntro` | `Crumbs` (`crumbsProps` for their attributes, such as `data-pagefind-ignore`), the page's `h1` (`mono` for identifiers, `titleProps` for its attributes) with an `actions` slot beside it, and a lede, padded by `--hv-page-intro-padding` |
 | `SectionIntro` | A section's `h2` (or `h3` with `level={3}`) with an optional icon and `eyebrow`, and a line from the default slot, which can hold paragraphs. `class` and `lineClass` pass through. |
-| `Crumbs` | A breadcrumb `nav` with `//` between crumbs; a trailing crumb without a link is the current page. `variant="bar"` is the app top bar's `hv-breadcrumb`, whose last crumb is always the page. Other attributes go on the `nav`. |
+| `Crumbs` | A breadcrumb `nav` with `//` between crumbs (each a `label`, an optional `href`, and `mono` for data such as an NSID); a trailing crumb without a link is the current page. `variant="bar"` is the app top bar's `hv-breadcrumb`, whose last crumb is always the page. Other attributes go on the `nav`. |
 | `Callout` | A note beside the content, with an optional `title`; `tone` is `note`, `tip`, `caution` or `danger`, and names an untitled one |
 | `Icon` | A 16px glyph from `behaviors/icons.ts`. `name` picks from `icons`, drawn on a 16-unit grid at a 1.3 stroke. With `grid={24}` it picks from `icons24`, the dashboard's set, drawn on a 24-unit grid at 1.75, plus `grid` and `monitor` as the Figma file draws them, at 2.25. Components that take an `icon` take either: a name from `icons`, or `{ grid: 24, name }`. |
 | `Logotype` | A product's mark, drawn inline from its SVG markup (`svg`, as an `?raw` import gives it) and named by `alt`. What it draws in `currentColor` follows the theme. An empty `alt` hides it from assistive tech, for when a link or heading around it already has the name. |
@@ -278,7 +298,7 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 | `Input`, `Select`, `Textarea` | The controls, with HappyUI's classes |
 | `Switch` | A settings row with a `role="switch"` button; `checked`, `description`, `error`, `loading`, `disabled`, and an `after` slot |
 | `Segmented` | A labelled group of `aria-pressed` buttons |
-| `PageHeader` | An app page's `h1` and an `actions` slot at the top right. A list page's title and its `icon` (an `IconRef`) are in the accent; `variant="detail"` sets a mono `title` over a mono `subtitle`, with a `subtitle` slot after it for a copy button. `level={3}` is the page in a sheet, under the sheet's own `h2`: an `h3`, with a smaller mono title and subtitle, centered on its actions. The default slot goes under the heading. `titleProps` passes attributes to the heading, and the rest go to the `header`, `hidden` included. Under 720px the actions go under the heading. See [the markup contract](#the-markup-contract) for its markup. |
+| `PageHeader` | An app page's `h1` and an `actions` slot at the top right. A list page's title and its `icon` (an `IconRef`) are in the accent; `variant="detail"` sets a large mono `title` over a mono `subtitle`, such as an NSID, with a `subtitle` slot after it for a copy button. `mono` sets the title in Space Mono, for a title that's data: on by default for a detail page, and off for the others. `level={3}` is the page in a sheet, under the sheet's own `h2`: an `h3`, with a smaller title and a mono subtitle, such as an ID, centered on its actions. The default slot goes under the heading. `titleProps` passes attributes to the heading, and the rest go to the `header`, `hidden` included. Under 720px the actions go under the heading. See [the markup contract](#the-markup-contract) for its markup. |
 | `Tabs` | Links between pages, the current one marked `aria-current` |
 | `PanelTabs` | ARIA tabs, each with its own panel from the slot named by its `key` |
 | `State` | `loading`, `skeleton`, `empty`, `error` or `refused` (an error or refusal is an alert), with an `action` slot |
