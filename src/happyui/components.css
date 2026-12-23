@@ -545,9 +545,11 @@
 }
 
 /* The same, when the table's hv-table-wrap, or another container named
- * hv-table, is 40rem wide or less. */
+ * hv-table, is 40rem wide or less. A container doesn't size to its content,
+ * so the wrap takes its parent's width. */
 .hv-table-wrap:has(> .hv-table--stack-container) {
   container: hv-table / inline-size;
+  inline-size: 100%;
 }
 @container hv-table (max-width: 40rem) {
   .hv-table--stack-container thead {
