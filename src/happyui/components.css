@@ -499,8 +499,8 @@
 .hv-table--keep-case thead th {
   text-transform: none;
 }
-/* A stacked table: at 720px and below, each row is a card and each cell
- * shows its column from data-label. */
+/* A stacked table: at 720px and below, each row is a card, and each cell
+ * shows its column from data-label above its value. */
 @media (max-width: 720px) {
   .hv-table--stack thead {
     position: absolute;
@@ -512,7 +512,8 @@
   }
   .hv-table--stack,
   .hv-table--stack tbody,
-  .hv-table--stack tr {
+  .hv-table--stack tr,
+  .hv-table--stack td {
     display: block;
   }
   .hv-table--stack tr {
@@ -522,9 +523,6 @@
     background: var(--hv-surface);
   }
   .hv-table--stack td {
-    display: grid;
-    grid-template-columns: minmax(5rem, 30%) minmax(0, 1fr);
-    gap: var(--hv-space-3);
     padding-block: var(--hv-space-1);
     background: none;
     overflow-wrap: anywhere;
@@ -532,16 +530,14 @@
   .hv-table--stack td[data-label]::before {
     content: attr(data-label);
     content: attr(data-label) / "";
+    display: block;
     color: var(--hv-muted);
     font-size: var(--hv-text-2xs);
-    line-height: 20px;
+    line-height: 16px;
     text-transform: lowercase;
   }
   .hv-table--stack.hv-table--keep-case td[data-label]::before {
     text-transform: none;
-  }
-  .hv-table--stack td:not([data-label]) {
-    display: block;
   }
   .hv-table--stack .hv-actions-cell {
     text-align: left;

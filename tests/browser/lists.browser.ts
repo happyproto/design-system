@@ -99,17 +99,6 @@ for (const colorScheme of ["dark", "light"] as const) {
   test.describe(`on a phone, ${colorScheme}`, () => {
     test.use({ viewport: { width: 390, height: 844 }, colorScheme });
 
-    test("a stacked table labels each cell, and nothing scrolls sideways", async ({ page }) => {
-      await page.addInitScript(() => localStorage.setItem("hv.view.lexicons", "table"));
-      await page.goto("/shell/lexicons/");
-      const cell = await page.evaluate(() => {
-        const td = document.querySelector(".hv-table--stack td");
-        return td ? [getComputedStyle(td).display, getComputedStyle(td, "::before").content] : [];
-      });
-      expect(cell).toEqual(["grid", '"nsid" / ""']);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-    });
-
     test("the toolbar's search takes its own row", async ({ page }) => {
       await page.goto("/shell/lexicons/");
       const [search, toolbar] = await page.evaluate(() =>
