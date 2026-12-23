@@ -44,7 +44,7 @@ export function confirmDiscard(doc: Document = document): Promise<boolean> {
   const dialog = bars[0]?.querySelector<HTMLDialogElement>("dialog[data-hv-unsaved]");
   if (!dialog) return Promise.resolve(true);
   const pending = pendingOf(doc);
-  if (pending?.dialog.open && pending.dialog.isConnected) return pending.answer;
+  if (pending?.dialog.isConnected) return pending.dialog.open ? pending.answer : pending.answer.then(() => confirmDiscard(doc));
   const answer = new Promise<boolean>((resolve) => {
     dialog.addEventListener(
       "hv-dialog-close",

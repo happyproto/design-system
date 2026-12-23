@@ -287,6 +287,22 @@ describe("unsaved guard", () => {
     expect(unsavedBars()).toEqual([]);
   });
 
+  test("asked again before the last answer's close arrives, it waits for that answer, then asks anew", async () => {
+    type($("name"), "beta");
+    const first = confirmDiscard();
+    const dialog = $<HTMLDialogElement>("bar-discard");
+    dialog.returnValue = "cancel";
+    dialog.removeAttribute("open");
+    const second = confirmDiscard();
+    expect(dialog.open).toBe(false);
+    dialog.dispatchEvent(new Event("close"));
+    expect(await first).toBe(false);
+    await flush();
+    expect(dialog.open).toBe(true);
+    $("yes").click();
+    expect(await second).toBe(true);
+  });
+
   test("a yes with nothing focused leaves focus at the bar's place", async () => {
     type($("name"), "beta");
     $<HTMLInputElement>("name").blur();

@@ -163,6 +163,21 @@ describe("dialogs", () => {
     cleanup();
   });
 
+  test("a link that opens one doesn't navigate, even for a router that listens first", () => {
+    const seen: boolean[] = [];
+    const router = (event: Event) => seen.push(event.defaultPrevented);
+    document.addEventListener("click", router);
+    const cleanup = bind(dialogs());
+    const dialog = render("dialog");
+    document.body.insertAdjacentHTML("beforeend", '<a id="link" href="/d/" data-hv-open="d">Open</a><a id="lost" href="/x/" data-hv-open="nothing">Lost</a>');
+    $("link").click();
+    $("lost").click();
+    expect(seen).toEqual([true, false]);
+    expect(dialog.open).toBe(true);
+    document.removeEventListener("click", router);
+    cleanup();
+  });
+
   test("a press that starts and ends on the backdrop closes a sheet; inside it doesn't", () => {
     const cleanup = bind(dialogs());
     const dialog = render("sheet");
