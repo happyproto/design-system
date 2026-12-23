@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   confirmDiscard,
+  setKeep,
   dialogs,
   dismissToast,
   guardHistory,
@@ -470,6 +471,14 @@ describe("unsaved guard, with paths a bar keeps", () => {
     expect(unsavedBars()).toEqual([]);
   });
 
+  test("lets a ClientRouter navigation to a kept path through when the page keeps the draft itself", () => {
+    $("bar").toggleAttribute("data-hv-keep-draft", true);
+    const tab = prepare(new URL("/lexicons/abc/fields", location.href));
+    expect(tab.event.loader).toBe(tab.loader);
+    const away = prepare(new URL("/lexicons/abcd", location.href));
+    expect(away.event.loader).not.toBe(away.loader);
+  });
+
   test("asks when the form persists but a bar outside it doesn't", () => {
     const bar = $("bar");
     bar.dataset["hvForm"] = "f";
@@ -491,6 +500,29 @@ describe("unsaved guard, with paths a bar keeps", () => {
     expect($<HTMLInputElement>("other").value).toBe("x");
     expect($<HTMLInputElement>("name").value).toBe("beta");
     expect(unsavedBars()).toEqual([$("bar")]);
+  });
+});
+
+describe("unsaved guard, with paths set from script", () => {
+  beforeEach(() => {
+    form();
+    bind(saveBars());
+    bind(dialogs());
+    bind(unsavedGuard());
+    type($("name"), "beta");
+  });
+
+  test("reads the paths at each move, so ones set after binding hold, and none asks again", async () => {
+    setKeep($("bar"), ["/projects/p1/lexicons/com.example.thing/*"]);
+    expect($("bar").dataset["hvKeep"]).toBe("/projects/p1/lexicons/com.example.thing/*");
+    expect(await confirmDiscard(document, "/projects/p1/lexicons/com.example.thing/json")).toBe(true);
+    expect($<HTMLDialogElement>("bar-discard").open).toBe(false);
+    setKeep($("bar"), []);
+    expect($("bar").hasAttribute("data-hv-keep")).toBe(false);
+    const answer = confirmDiscard(document, "/projects/p1/lexicons/com.example.thing/json");
+    expect($<HTMLDialogElement>("bar-discard").open).toBe(true);
+    $("keep").click();
+    expect(await answer).toBe(false);
   });
 });
 
@@ -530,6 +562,16 @@ describe("guardHistory", () => {
     expect(go).toHaveBeenLastCalledWith(1);
     expect($<HTMLDialogElement>("bar-discard").open).toBe(true);
     removeEventListener("popstate", router);
+  });
+
+  test("lets Back through to a kept path when the page keeps the draft itself", () => {
+    const go = vi.spyOn(history, "go").mockImplementation(() => {});
+    $("bar").dataset["hvKeep"] = "/p2";
+    $("bar").toggleAttribute("data-hv-keep-draft", true);
+    type($("name"), "beta");
+    pop(2);
+    expect(go).not.toHaveBeenCalled();
+    expect($<HTMLDialogElement>("bar-discard").open).toBe(false);
   });
 
   test("holds Back to a path the bar keeps when its form doesn't persist", () => {

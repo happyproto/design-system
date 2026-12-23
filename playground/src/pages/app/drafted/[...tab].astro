@@ -1,0 +1,55 @@
+---
+import Page from "../../../layouts/Page.astro";
+import PageIntro from "../../../../../src/astro/PageIntro.astro";
+import Tabs from "../../../../../src/astro/Tabs.astro";
+import Field from "../../../../../src/astro/Field.astro";
+import Input from "../../../../../src/astro/Input.astro";
+import SaveBar from "../../../../../src/astro/SaveBar.astro";
+
+export function getStaticPaths() {
+  return [{ params: { tab: undefined } }, { params: { tab: "access" } }];
+}
+
+const current = Astro.params.tab ?? "details";
+---
+
+<Page title="Kept paths, draft kept by the page" current="app">
+  <PageIntro title="Client" />
+  <Tabs
+    label="Client"
+    current={current}
+    items={[
+      { key: "details", label: "Details", href: "/app/drafted/" },
+      { key: "access", label: "Access", href: "/app/drafted/access/" },
+    ]}
+  />
+  <form id="drafted" class="hv-stack">
+    <Field label="Client name">
+      <Input name="name" value="Example client" />
+    </Field>
+    <SaveBar label="Save client" keep={["/app/drafted/*"]} keepsDraft />
+  </form>
+  <p><a id="out" href="/app/">All components</a></p>
+</Page>
+
+<script>
+  import { onPage, unsavedBars } from "../../../../../src/behaviors/index.ts";
+
+  const field = () => document.querySelector<HTMLInputElement>('#drafted input[name="name"]');
+  let draft: string | undefined;
+
+  document.addEventListener("astro:before-swap", () => {
+    const input = field();
+    draft = input && unsavedBars().length ? input.value : undefined;
+  });
+  onPage(() => {
+    const input = field();
+    const value = draft;
+    draft = undefined;
+    if (!input || value === undefined) return;
+    setTimeout(() => {
+      input.value = value;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  });
+</script>

@@ -37,6 +37,21 @@ const pageOf = (): string => location.pathname + location.search;
 
 const trimmed = (path: string): string => (path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path);
 
+/**
+ * A path a save bar keeps its changes on: a whole pathname, `base` included,
+ * or one ending `/*` for it and every path below.
+ */
+export type KeptPath = `/${string}`;
+
+/**
+ * Sets the paths `bar` keeps its changes on, for paths only known in script.
+ * The guard reads them at each move; no paths keeps none.
+ */
+export function setKeep(bar: HTMLElement, paths: readonly KeptPath[]): void {
+  if (paths.length) bar.dataset["hvKeep"] = paths.join(" ");
+  else delete bar.dataset["hvKeep"];
+}
+
 /** Whether `bar` keeps its changes at `to`: its `data-hv-keep` names the path, or one above it with `/*`. */
 function keeps(bar: HTMLElement, to: URL): boolean {
   const origin = bar.ownerDocument.location.origin;
@@ -56,11 +71,13 @@ type Move = "swap" | "stay";
 
 const PERSISTED = "[data-astro-transition-persist]";
 
-const persisted = (bar: HTMLElement): boolean => [bar, formOf(bar)].every((el) => !el || el.closest(PERSISTED) !== null);
+/** Whether a swap keeps the bar's changes: the bar and its form persist, or the page keeps the draft itself. */
+const carried = (bar: HTMLElement): boolean =>
+  bar.hasAttribute("data-hv-keep-draft") || [bar, formOf(bar)].every((el) => !el || el.closest(PERSISTED) !== null);
 
 /** The unsaved bars a move to `to` leaves behind: all of them, without a `to`. */
 const leaving = (doc: Document, to: URL | undefined, move: Move): HTMLElement[] =>
-  unsavedBars(doc).filter((bar) => !to || !keeps(bar, to) || (move === "swap" && !persisted(bar)));
+  unsavedBars(doc).filter((bar) => !to || !keeps(bar, to) || (move === "swap" && !carried(bar)));
 
 function ask(doc: Document, at: URL | undefined, move: Move): Promise<boolean> {
   const bars = leaving(doc, at, move);
@@ -119,8 +136,9 @@ const leaves = (event: MouseEvent): HTMLAnchorElement | HTMLAreaElement | null =
  * Asks before unsaved changes are left behind: a link out, a ClientRouter
  * navigation, and, through the browser's own prompt, closing or reloading the
  * tab. A form saving itself leaves without asking, and so does a move to a
- * path its bar keeps, if a ClientRouter swap carries the form through with
- * `transition:persist`. Back and Forward within ClientRouter need `guardHistory` too.
+ * path its bar keeps, if a ClientRouter swap carries the form through, by
+ * `transition:persist` or the page's own draft (`data-hv-keep-draft`). Back
+ * and Forward within ClientRouter need `guardHistory` too.
  */
 export function unsavedGuard(): Cleanup {
   return once(document, "unsaved-guard", () => {

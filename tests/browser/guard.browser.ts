@@ -308,6 +308,26 @@ test("without transition:persist, a tab the bar keeps still asks, by Back and by
   await expect(unsaved(page)).toHaveCount(0);
 });
 
+test("without transition:persist, a bar whose page keeps the draft moves between kept tabs without asking", async ({ page }) => {
+  const name = page.locator('#drafted input[name="name"]');
+  const tab = page.locator('a.hv-tab[aria-current="page"]');
+  await page.goto("/app/drafted/");
+  await page.waitForFunction(() => [":save-bar", ":unsaved-guard", ":unsaved-history"].every((key) => Reflect.get(document, Symbol.for(`happyui${key}`))));
+  await name.fill("Changed client");
+  await expect(unsaved(page)).toHaveCount(1);
+  await page.click('a.hv-tab[href="/app/drafted/access/"]');
+  await expect(tab).toHaveText("Access");
+  await expect(name).toHaveValue("Changed client");
+  await expect(unsaved(page)).toHaveCount(1);
+  await page.evaluate(() => history.back());
+  await expect(tab).toHaveText("Details");
+  await expect(name).toHaveValue("Changed client");
+  await expect(unsaved(page)).toHaveCount(1);
+  await expect(question(page)).toHaveCount(0);
+  await page.click("#out");
+  await expect(question(page)).toHaveCount(1);
+});
+
 test.describe("with the bar showing", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 

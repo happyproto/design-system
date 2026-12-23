@@ -3,6 +3,7 @@ import type { HTMLAttributes } from "astro/types";
 import Button from "./Button.astro";
 import Dialog from "./Dialog.astro";
 import { uid } from "./uid.js";
+import type { KeptPath } from "../behaviors/unsaved.js";
 
 interface Props extends HTMLAttributes<"div"> {
   /** The id of the form it saves, when it sits outside it. With no form at all, it fires `hv-save` and `hv-discard`. */
@@ -21,7 +22,9 @@ interface Props extends HTMLAttributes<"div"> {
    * a whole pathname, `base` included, or one ending `/*` for it and every
    * path below. Write a space as `%20`.
    */
-  keep?: `/${string}`[];
+  keep?: KeptPath[];
+  /** Across a ClientRouter swap, the page keeps the form's draft itself, so `keep` holds without `transition:persist`. */
+  keepsDraft?: boolean;
 }
 
 const {
@@ -32,6 +35,7 @@ const {
   isNew = false,
   quiet = false,
   keep = [],
+  keepsDraft = false,
   id = uid("save"),
   class: extra,
   ...rest
@@ -46,6 +50,7 @@ const {
   data-new={isNew ? "" : undefined}
   data-quiet={quiet ? "" : undefined}
   data-hv-keep={keep.length ? keep.join(" ") : undefined}
+  data-hv-keep-draft={keepsDraft ? "" : undefined}
   data-saved-text={savedText}
   {...rest}
 >
