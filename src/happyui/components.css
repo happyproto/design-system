@@ -1574,7 +1574,7 @@ svg.hv-logotype {
   color: var(--hv-accent);
 }
 
-/* ---- Page header (Figma 17:3775, and the lexicon details page's) ---- */
+/* ---- Page header (Figma 17:3775, and the lexicon details page's; the sheet's is an extension) ---- */
 
 .hv-page-header {
   display: flex;
@@ -1630,11 +1630,28 @@ svg.hv-logotype {
   justify-content: flex-end;
   gap: var(--hv-space-2-5);
 }
+.hv-page-header--sheet {
+  align-items: center;
+}
+.hv-page-header--sheet .hv-page-header-title {
+  display: block;
+  color: var(--hv-fg);
+  font-family: var(--hv-font-mono);
+  font-size: var(--hv-text-md);
+  line-height: 20px;
+}
+.hv-page-header--sheet .hv-page-header-subtitle {
+  font-size: var(--hv-text-sm);
+  line-height: 20px;
+}
 /* An extension: Figma has no narrow frame, so the actions go under the
  * heading, and a detail page's title steps down. */
 @media (max-width: 720px) {
   .hv-page-header {
     flex-direction: column;
+  }
+  .hv-page-header--sheet {
+    align-items: flex-start;
   }
   .hv-page-header--detail .hv-page-header-title {
     font-size: var(--hv-text-subtitle);

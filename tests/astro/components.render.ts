@@ -113,9 +113,20 @@ test("PageHeader's detail page has a mono title, a subtitle with what follows it
     slots: { subtitle: "<button>Copy</button>", default: "<p>Meta</p>" },
   });
   expect(html).toMatch(/^<header class="hv-page-header hv-page-header--detail" hidden data-page="lexicon">/);
-  expect(html).toContain('<h1 class="hv-page-header-title" data-slot="title">Score</h1>');
+  expect(html).toContain('<h1 data-slot="title" class="hv-page-header-title">Score</h1>');
   expect(html).toMatch(/<p class="hv-page-header-subtitle">\s*games\.example\.score\s*<button>Copy<\/button>\s*<\/p>\s*<p>Meta<\/p>\s*<\/div>\s*<\/header>/);
   expect(html).not.toContain("hv-page-header-actions");
+});
+
+test("PageHeader at level 3 is a sheet's: an h3 with the sheet class, a subtitle, actions, and hidden", async () => {
+  const html = await render(PageHeader, {
+    props: { level: 3, title: "Backfill", subtitle: "job_1", hidden: true },
+    slots: { subtitle: "<button>Copy</button>", actions: "<button>Cancel</button>" },
+  });
+  expect(html).toMatch(/^<header class="hv-page-header hv-page-header--sheet" hidden><div class="hv-page-header-heading"><h3 class="hv-page-header-title">Backfill<\/h3>/);
+  expect(html).toMatch(/<p class="hv-page-header-subtitle">\s*job_1\s*<button>Copy<\/button>\s*<\/p>/);
+  expect(html).toContain('<div class="hv-page-header-actions"><button>Cancel</button></div>');
+  expect(html).not.toContain("hv-page-header--detail");
 });
 
 test("SectionIntro renders an h3 with the sub class at level 3", async () => {

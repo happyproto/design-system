@@ -278,7 +278,7 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 | `Input`, `Select`, `Textarea` | The controls, with HappyUI's classes |
 | `Switch` | A settings row with a `role="switch"` button; `checked`, `description`, `error`, `loading`, `disabled`, and an `after` slot |
 | `Segmented` | A labelled group of `aria-pressed` buttons |
-| `PageHeader` | An app page's `h1` and an `actions` slot at the top right. A list page's title and its `icon` (an `IconRef`) are in the accent; `variant="detail"` sets a mono `title` over a mono `subtitle`, with a `subtitle` slot after it for a copy button. The default slot goes under the heading. `titleProps` passes attributes to the `h1`, and the rest go to the `header`. Under 720px the actions go under the heading. |
+| `PageHeader` | An app page's `h1` and an `actions` slot at the top right. A list page's title and its `icon` (an `IconRef`) are in the accent; `variant="detail"` sets a mono `title` over a mono `subtitle`, with a `subtitle` slot after it for a copy button. `level={3}` is the page in a sheet, under the sheet's own `h2`: an `h3`, with a smaller mono title and subtitle, centered on its actions. The default slot goes under the heading. `titleProps` passes attributes to the heading, and the rest go to the `header`, `hidden` included. Under 720px the actions go under the heading. See [the markup contract](#the-markup-contract) for its markup. |
 | `Tabs` | Links between pages, the current one marked `aria-current` |
 | `PanelTabs` | ARIA tabs, each with its own panel from the slot named by its `key` |
 | `State` | `loading`, `skeleton`, `empty`, `error` or `refused` (an error or refusal is an alert), with an `action` slot |
@@ -331,6 +331,21 @@ same markup, so it looks and behaves the same as the component would:
 
 - **Icons** come from `icon(name)` or `icon({ grid: 24, name })`, which build
   the same `<svg>` the `Icon` component renders.
+- **A page header** built in the browser, such as a sheet's once its item
+  loads, writes the markup `PageHeader` renders. Its heading is an `h1`, or an
+  `h3` in a sheet; a list page adds no modifier, a detail page adds
+  `hv-page-header--detail`, and a sheet's adds `hv-page-header--sheet`. The
+  subtitle, the actions, and anything under the heading are each optional.
+
+  ```html
+  <header class="hv-page-header hv-page-header--sheet" hidden>
+    <div class="hv-page-header-heading">
+      <h3 class="hv-page-header-title">Backfill app.bsky.feed.post</h3>
+      <p class="hv-page-header-subtitle">job_01HZX4<span class="hv-copy">…</span></p>
+    </div>
+    <div class="hv-page-header-actions">…</div>
+  </header>
+  ```
 
 There are no per-component render functions: they would hold a second copy of
 each component's markup, and the two would drift.
@@ -434,7 +449,7 @@ A form that spans several paths, such as one tab each, names them in the bar's
 `keep`: a path, or one ending `/*` for it and every path below. Links, Back and
 Forward, and `ClientRouter` moves to those paths don't ask, and the changes stay.
 A `ClientRouter` swap, Back and Forward included, renders the page anew. So it
-honours `keep` only for a bar and form inside a `transition:persist` element, or
+honors `keep` only for a bar and form inside a `transition:persist` element, or
 a bar with `keepsDraft` (`data-hv-keep-draft`), where the page carries the draft
 across the swap itself. Otherwise it asks. A full page load still asks too.
 Where two bars hold changes, a move asks about, and discards, only the ones that
