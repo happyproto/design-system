@@ -309,7 +309,7 @@ components, and a git dependency needs no build step.
 | `dialogs(root?)` | `[data-hv-open="<id>"]` opens a dialog; `[data-hv-close]` closes it with its value as `returnValue`; a press on the backdrop closes it unless it has `data-hv-static`. Focus goes back to the opener. Fires `hv-dialog-close` with `{ returnValue }`. `openDialog(dialog)` opens one from code. |
 | `menus(root?)` | Opens a `[data-hv-menu]` from its button or the arrow keys; arrows, Home and End move, Escape and Tab close, and a press outside closes. Choosing checks a radio item. Fires `hv-menu-select` with `{ value, label }`. |
 | `toast(text, tone?)` | Shows a `done` note or an `error` in the `Toaster` and returns a function that takes it away. The same text twice is one toast; past three, notes go before failures. Notes leave after `TOAST_MS`, not counting time the pointer or focus spends in the toaster; failures stay until dismissed. |
-| `toaster(root?)` | Renders the toasts, fills the live regions a frame later, dismisses on Escape, and sits inside an open dialog above its footer |
+| `toaster(root?)` | Renders the toasts, fills the live regions a frame later, dismisses on Escape, and sits inside an open dialog above its footer. A dismiss from the keyboard moves focus to the next toast; one from the pointer leaves focus where it was. |
 | `tooltips(root?)` | Shows `[data-tooltip]` on hover and keyboard focus. It stays while the pointer is over the control or the tooltip, and goes `TOOLTIP_HIDE_MS` after it leaves both; Escape hides it. |
 | `fill(template, values)`, `icon(name)` | Browser rendering, above |
 

@@ -189,14 +189,18 @@ export function toaster(root: Document | HTMLElement = document): Cleanup {
       say(host);
     };
 
-    const dismiss = (el: HTMLElement) => {
+    const dismiss = (el: HTMLElement, refocus: boolean) => {
       const host = el.closest<HTMLElement>(HOST)!;
       const index = [...host.querySelectorAll(TOAST)].indexOf(el);
       dismissToast(Number(el.dataset["hvToast"]));
       frame(() => {
-        const buttons = host.querySelectorAll<HTMLElement>(`${TOAST} ${DISMISS}`);
-        const next = buttons.length ? buttons[Math.min(index, buttons.length - 1)] : cameFrom?.isConnected ? cameFrom : null;
-        next?.focus();
+        if (refocus) {
+          const buttons = host.querySelectorAll<HTMLElement>(`${TOAST} ${DISMISS}`);
+          const next = buttons.length ? buttons[Math.min(index, buttons.length - 1)] : cameFrom?.isConnected ? cameFrom : null;
+          next?.focus();
+        }
+        focused = host.contains(document.activeElement);
+        hold();
       });
     };
 
@@ -218,7 +222,7 @@ export function toaster(root: Document | HTMLElement = document): Cleanup {
         click(event) {
           const button = (event.target as Element).closest(DISMISS);
           const el = button?.closest<HTMLElement>(TOAST);
-          if (el) dismiss(el);
+          if (el) dismiss(el, event.detail === 0);
         },
         keydown(event) {
           if (event.key !== "Escape") return;
@@ -226,7 +230,7 @@ export function toaster(root: Document | HTMLElement = document): Cleanup {
           if (!el) return;
           event.preventDefault();
           event.stopPropagation();
-          dismiss(el);
+          dismiss(el, true);
         },
         focusin(event) {
           const host = (event.target as Element).closest(HOST);

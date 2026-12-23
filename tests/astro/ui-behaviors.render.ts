@@ -517,6 +517,21 @@ describe("toaster", () => {
     cleanup();
   });
 
+  test("a pointer dismiss leaves focus alone, and the rest still leave on time", () => {
+    const cleanup = bind(toaster());
+    toast("Saved");
+    toast("Published.");
+    const [first, second] = shown();
+    first!.querySelector("button")!.focus();
+    first!.querySelector("button")!.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+    vi.advanceTimersToNextFrame();
+    expect(shown()).toEqual([second]);
+    expect(document.activeElement).not.toBe(second!.querySelector("button"));
+    vi.advanceTimersByTime(TOAST_MS);
+    expect(shown()).toEqual([]);
+    cleanup();
+  });
+
   test("sits inside an open dialog, above its footer, and goes back when it closes", () => {
     document.body.insertAdjacentHTML(
       "beforeend",
