@@ -348,6 +348,9 @@ smaller than `vite.build.assetsInlineLimit`, so an app served with
 export default defineConfig({ vite: { build: { assetsInlineLimit: 0 } } });
 ```
 
+The logotype files colour their paths with `fill` attributes, not `style`, so
+`style-src` doesn't apply to them.
+
 ### Theme
 
 `ThemeScript` paints the stored choice before first paint and again after each

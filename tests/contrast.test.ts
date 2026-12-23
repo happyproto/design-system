@@ -415,3 +415,13 @@ describe("brand mark", () => {
     }
   });
 });
+
+describe("logotype files", () => {
+  test("colour every path with a fill attribute, not a style", () => {
+    for (const file of ["logotype.light.svg", "logotype.dark.svg", "logotype.svg"]) {
+      const svg = readFileSync(new URL(`../src/assets/${file}`, import.meta.url), "utf8");
+      expect(svg, file).not.toContain("style=");
+      expect(svg.match(/<path\b[^>]*\sfill="/g)?.length, file).toBe(svg.match(/<path\b/g)?.length);
+    }
+  });
+});
