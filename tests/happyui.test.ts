@@ -4,10 +4,10 @@
  * its AAA gate in contrast.test.ts.
  */
 import { describe, expect, test } from "bun:test";
-import { parse } from "culori";
+import { converter, parse } from "culori";
 import { readFileSync } from "node:fs";
 import { rootScoped } from "../scripts/build-happyui";
-import { stripComments } from "./support/css";
+import { declarations, extractBlock, stripComments } from "./support/css";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 const tokens = stripComments(read("../src/happyui/tokens.css"));
@@ -47,9 +47,12 @@ function resolve(theme: Theme, name: string): string {
   return value;
 }
 
+const toRgb = converter("rgb");
+
 function luminance(color: string): number {
-  const rgb = parse(color);
-  if (!rgb || rgb.mode !== "rgb") throw new Error(`not an sRGB colour: ${color}`);
+  const parsed = parse(color);
+  const rgb = parsed && toRgb(parsed);
+  if (!rgb) throw new Error(`not a colour: ${color}`);
   const channel = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   return 0.2126 * channel(rgb.r) + 0.7152 * channel(rgb.g) + 0.0722 * channel(rgb.b);
 }
@@ -69,6 +72,7 @@ const PAIRS: [string, string][] = [
   ["--hv-warning-text", "--hv-warning-surface"],
   ["--hv-danger-text", "--hv-danger-surface"],
 ];
+const CHART = ["--hv-chart-1", "--hv-chart-2", "--hv-chart-3", "--hv-chart-4", "--hv-chart-5", "--hv-chart-6"];
 const BOUNDARIES: [string, string][] = [
   ["--hv-input-border", "--hv-bg"],
   ["--hv-input-border", "--hv-surface"],
@@ -95,7 +99,27 @@ describe("HappyUI contrast (AA)", () => {
         expect(ratio(resolve(theme, edge), resolve(theme, bg))).toBeGreaterThanOrEqual(3);
       });
     }
+    for (const series of CHART) {
+      for (const bg of ["--hv-bg", "--hv-surface"]) {
+        test(`${name}: ${series} against ${bg} is at least 3:1`, () => {
+          expect(ratio(resolve(theme, series), resolve(theme, bg))).toBeGreaterThanOrEqual(3);
+        });
+      }
+    }
   }
+});
+
+describe("HappyUI chart series", () => {
+  const hp = stripComments(read("../src/tokens.css"));
+  const hpThemes = { dark: declarations(extractBlock(hp, '[data-theme="dark"]')), light: declarations(extractBlock(hp, ":root")) };
+
+  test("are the --hp palette's gated values, theme for theme", () => {
+    for (const [name, theme] of Object.entries(themes)) {
+      const own = CHART.map((series) => resolve(theme, series));
+      const gated = CHART.map((_, i) => hpThemes[name as keyof typeof hpThemes][`--hp-color-chart-${i + 1}`]);
+      expect(own).toEqual(gated);
+    }
+  });
 });
 
 describe("HappyUI tokens", () => {

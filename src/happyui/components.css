@@ -2607,3 +2607,199 @@ a.hv-nav-item[aria-current="page"]:hover {
   font-size: var(--hv-text-2xs);
   color: var(--hv-muted);
 }
+
+/* ---- Search (Figma 23:13683) ----------------------------------------- */
+
+.hv-search-box {
+  position: relative;
+  width: 215px;
+  max-width: 100%;
+}
+.hv-search--wide {
+  flex: 1 1 auto;
+  min-width: min(15rem, 100%);
+}
+.hv-search--wide .hv-search-box {
+  width: 100%;
+}
+.hv-search .hv-input {
+  width: 100%;
+  padding-right: calc(var(--hv-space-1) + 28px);
+  font-size: var(--hv-text-2xs);
+}
+.hv-search .hv-input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.hv-search-clear {
+  position: absolute;
+  top: 50%;
+  right: var(--hv-space-1);
+  transform: translateY(-50%);
+}
+
+/* ---- Toolbar --------------------------------------------------------- */
+
+/* Controls line up along the bottom, so labelled and unlabelled ones sit level. */
+.hv-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--hv-space-2-5);
+}
+.hv-toolbar-end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: flex-end;
+  gap: var(--hv-space-2-5);
+  margin-left: auto;
+}
+.hv-count {
+  color: var(--hv-muted);
+  font-family: var(--hv-font-mono);
+  font-size: var(--hv-text-2xs);
+  line-height: 14px;
+}
+.hv-toolbar > .hv-count {
+  align-self: center;
+}
+@media (min-width: 721px) {
+  .hv-toolbar:has(> .hv-field) > .hv-count {
+    align-self: flex-end;
+    line-height: var(--hv-control-h);
+  }
+}
+/* On a phone a toolbar's search takes the row, and its fields fill the next. */
+@media (max-width: 720px) {
+  .hv-toolbar > .hv-search,
+  .hv-toolbar-end:has(> .hv-field) {
+    flex: 1 1 100%;
+  }
+  .hv-toolbar > .hv-search .hv-search-box {
+    width: 100%;
+  }
+  .hv-toolbar-end > .hv-field {
+    flex: 1 1 9rem;
+  }
+  .hv-toolbar-end > .hv-field .hv-select,
+  .hv-toolbar-end > .hv-field .hv-menu--fill,
+  .hv-toolbar-end > .hv-field .hv-menu--fill > .hv-button {
+    width: 100%;
+  }
+}
+
+/* ---- List controls --------------------------------------------------- */
+
+.hv-list-controls {
+  display: contents;
+}
+/* A two-way button shows the icon for its current state. */
+[data-hv-view-toggle][data-view="list"] > [data-icon="table"],
+[data-hv-view-toggle][data-view="table"] > [data-icon="list"],
+[data-hv-list-direction][data-direction="ascending"] > [data-icon="descending"],
+[data-hv-list-direction][data-direction="descending"] > [data-icon="ascending"] {
+  display: none;
+}
+.hv-filter-panel {
+  margin-bottom: var(--hv-space-3);
+  padding: var(--hv-space-3);
+  border-radius: var(--hv-radius-button);
+  background: var(--hv-surface);
+}
+/* Inputs line up whether or not a filter has sub-labels. */
+.hv-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  align-items: end;
+  gap: var(--hv-space-3);
+}
+.hv-range {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.hv-range > legend {
+  margin-bottom: var(--hv-space-1);
+  padding: 0;
+}
+.hv-range-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--hv-space-2);
+}
+.hv-range-row > * {
+  min-width: 0;
+}
+.hv-range-end .hv-field-label {
+  color: var(--hv-muted);
+  font-size: var(--hv-text-xs);
+}
+.hv-range .hv-input {
+  width: 100%;
+  min-width: 0;
+  color-scheme: inherit;
+}
+.hv-section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hv-space-2-5);
+  margin-top: var(--hv-space-3);
+}
+
+/* ---- Code block (Figma 34:14134) ------------------------------------- */
+
+.hv-code {
+  margin: 0;
+  border-radius: var(--hv-radius-button);
+  background: var(--hv-surface);
+  overflow: hidden;
+}
+.hv-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hv-space-3);
+  min-height: 28px;
+  padding: var(--hv-space-1) var(--hv-space-2);
+  background: var(--hv-raised);
+  font-size: var(--hv-text-2xs);
+  line-height: 20px;
+}
+.hv-code pre {
+  max-height: 70vh;
+  margin: 0;
+  padding: var(--hv-space-2) 0;
+  overflow: auto;
+  font-family: var(--hv-font-mono);
+  font-size: 11px;
+  line-height: 15.4px;
+}
+.hv-code-line {
+  display: block;
+  padding-right: var(--hv-space-4);
+  white-space: pre;
+}
+.hv-code-gutter {
+  display: inline-block;
+  width: 4em;
+  padding-right: var(--hv-space-4);
+  color: var(--hv-muted);
+  text-align: right;
+  user-select: none;
+}
+.hv-code-line[data-mark="error"] {
+  background: var(--hv-danger-surface);
+}
+.hv-code-line[data-mark="warning"] {
+  background: var(--hv-warning-surface);
+}
+
+.hv-copy {
+  display: contents;
+}
+[data-hv-copy]:not([data-copied]) > [data-icon="copied"],
+[data-hv-copy][data-copied] > [data-icon="copy"] {
+  display: none;
+}

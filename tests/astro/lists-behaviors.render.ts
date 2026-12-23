@@ -1,0 +1,280 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, test, vi } from "vitest";
+import {
+  activeFilters,
+  applyList,
+  copyButtons,
+  COPIED_MS,
+  listControls,
+  menus,
+  passes,
+  readList,
+  searchFields,
+  setListState,
+  viewToggles,
+  type FilterDef,
+  type ListChange,
+  type SortField,
+  type ViewChange,
+} from "../../src/behaviors/index.js";
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const bound: (() => void)[] = [];
+const bind = (cleanup: () => void) => {
+  bound.push(cleanup);
+  return cleanup;
+};
+const heard = <T>(type: string) => {
+  const events: T[] = [];
+  const listener = (event: Event) => events.push((event as CustomEvent<T>).detail);
+  document.addEventListener(type, listener);
+  bound.push(() => document.removeEventListener(type, listener));
+  return events;
+};
+const type = (input: HTMLInputElement, value: string) => {
+  input.value = value;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+};
+
+afterEach(() => {
+  for (const cleanup of bound.splice(0)) cleanup();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+  document.body.replaceChildren();
+  localStorage.clear();
+});
+
+describe("searchFields", () => {
+  const render = () => {
+    document.body.innerHTML = `
+      <form id="form">
+        <div class="hv-field hv-search" data-hv-search>
+          <label for="q">Search</label>
+          <div class="hv-search-box">
+            <input id="q" type="search">
+            <button type="button" class="hv-search-clear" id="clear" hidden>Clear</button>
+          </div>
+        </div>
+      </form>`;
+  };
+
+  test("Clear shows while the field holds text, and empties it, says so, and refocuses", () => {
+    render();
+    bind(searchFields());
+    const inputs = heard<undefined>("input");
+    type($("q"), "lex");
+    expect($("clear").hidden).toBe(false);
+    $("clear").click();
+    expect($<HTMLInputElement>("q").value).toBe("");
+    expect($("clear").hidden).toBe(true);
+    expect(document.activeElement).toBe($("q"));
+    expect(inputs).toHaveLength(2);
+  });
+
+  test("shows Clear for a value it starts with, and hides it for a disabled field or after a reset", async () => {
+    render();
+    $<HTMLInputElement>("q").value = "lex";
+    bind(searchFields());
+    expect($("clear").hidden).toBe(false);
+    $<HTMLFormElement>("form").reset();
+    await new Promise((done) => setTimeout(done));
+    expect($("clear").hidden).toBe(true);
+    $<HTMLInputElement>("q").disabled = true;
+    type($("q"), "x");
+    expect($("clear").hidden).toBe(true);
+  });
+});
+
+describe("viewToggles", () => {
+  const render = () => {
+    document.body.innerHTML = `
+      <button type="button" id="toggle" aria-label="Show jobs as a table" aria-controls="list" data-hv-view-toggle="jobs" data-view="list" data-label-list="Show jobs as a table" data-label-table="Show jobs as cards"></button>
+      <ul id="list"></ul>`;
+  };
+
+  test("a press switches to a table and back, keeps the choice, and says so", () => {
+    render();
+    bind(viewToggles());
+    const changes = heard<ViewChange>("hv-view-change");
+    $("toggle").click();
+    expect($("toggle").dataset["view"]).toBe("table");
+    expect($("list").dataset["view"]).toBe("table");
+    expect($("toggle").getAttribute("aria-label")).toBe("Show jobs as cards");
+    expect($("toggle").dataset["tooltip"]).toBe("Show jobs as cards");
+    expect(localStorage.getItem("hv.view.jobs")).toBe("table");
+    $("toggle").click();
+    expect($("list").dataset["view"]).toBe("list");
+    expect($("toggle").getAttribute("aria-label")).toBe("Show jobs as a table");
+    expect(changes).toEqual([
+      { list: "jobs", view: "table" },
+      { list: "jobs", view: "list" },
+    ]);
+  });
+
+  test("shows the kept view when it binds, and ignores a value it doesn't know", () => {
+    localStorage.setItem("hv.view.jobs", "table");
+    render();
+    bind(viewToggles());
+    expect($("list").dataset["view"]).toBe("table");
+    expect($("toggle").getAttribute("aria-label")).toBe("Show jobs as cards");
+    for (const cleanup of bound.splice(0)) cleanup();
+    localStorage.setItem("hv.view.jobs", "grid");
+    render();
+    bind(viewToggles());
+    expect($("toggle").dataset["view"]).toBe("list");
+    expect($("list").dataset["view"]).toBeUndefined();
+  });
+});
+
+describe("list state", () => {
+  type Job = { name: string; state?: string; tags?: string[]; ran?: string; records?: number };
+  const jobs: Job[] = [
+    { name: "b", state: "failed", tags: ["x"], ran: "2026-12-02T23:30:00", records: 5 },
+    { name: "a", state: "done", tags: ["y"], ran: "2026-12-01T00:00:00", records: 50 },
+    { name: "c" },
+  ];
+  const sorts: SortField<Job>[] = [
+    { id: "name", label: "Name", get: (j) => j.name },
+    { id: "records", label: "Records", get: (j) => j.records },
+  ];
+  const filters: FilterDef<Job>[] = [
+    { kind: "choice", id: "state", label: "State", options: [], get: (j) => j.state },
+    { kind: "choice", id: "tag", label: "Tag", options: [], get: (j) => j.tags },
+    { kind: "dates", id: "ran", label: "Ran", get: (j) => j.ran },
+    { kind: "numbers", id: "records", label: "Records", get: (j) => j.records },
+  ];
+  const byName = (x: Job, y: Job) => x.name.localeCompare(y.name);
+
+  test("sorts either way, with missing values last both ways", () => {
+    const names = (descending: boolean) => applyList(jobs, { sort: "records", descending, filters: {} }, sorts, filters, byName).map((j) => j.name);
+    expect(names(false)).toEqual(["b", "a", "c"]);
+    expect(names(true)).toEqual(["a", "b", "c"]);
+  });
+
+  test("a choice matches one value or one of many, and date ranges take whole days", () => {
+    const [state, tag, ran] = filters as [FilterDef<Job>, FilterDef<Job>, FilterDef<Job>];
+    expect(passes(jobs[0], state, { choice: "failed" })).toBe(true);
+    expect(passes(jobs[1], tag, { choice: "y" })).toBe(true);
+    expect(passes(jobs[0], ran, { from: "2026-12-02", to: "2026-12-02" })).toBe(true);
+    expect(passes(jobs[1], ran, { from: "2026-12-02" })).toBe(false);
+    expect(passes(jobs[2], ran, { to: "2026-12-31" })).toBe(false);
+  });
+
+  test("number ranges are inclusive, an empty end is open, and the count says how many are set", () => {
+    const state = { sort: "name", descending: false, filters: { records: { min: "5", max: "" }, state: { choice: "" } } };
+    expect(applyList(jobs, state, sorts, filters, byName).map((j) => j.name)).toEqual(["a", "b"]);
+    expect(activeFilters(state)).toBe(1);
+  });
+});
+
+describe("listControls", () => {
+  const radio = (value: string, label: string, checked: boolean) =>
+    `<li role="none"><button type="button" value="${value}" role="menuitemradio" aria-checked="${checked}" class="hv-menu-item">${label}${checked ? '<span class="hv-menu-check" aria-hidden="true">✓</span>' : ""}</button></li>`;
+  const render = () => {
+    document.body.innerHTML = `
+      <div class="hv-list-controls" id="jobs" data-hv-list-controls data-label-sort="Order" data-label-ascending="Up" data-label-descending="Down" data-label-filters="Narrow">
+        <div class="hv-menu" data-hv-menu id="jobs-sort" data-hv-list-sort>
+          <button type="button" id="sort-button" aria-haspopup="menu" aria-expanded="false"><span class="hv-button-body"><span>Order: Name</span></span></button>
+          <ul role="menu" hidden>${radio("name", "Name", true)}${radio("updated", "Updated", false)}</ul>
+        </div>
+        <button type="button" id="direction" aria-label="Up" data-hv-list-direction data-direction="ascending"></button>
+        <button type="button" id="toggle" class="hv-button" aria-expanded="false" aria-controls="jobs-filters" data-hv-list-toggle><span class="hv-button-body"><span>Narrow</span></span></button>
+      </div>
+      <section id="jobs-filters" hidden data-hv-list-filters="jobs">
+        <div class="hv-menu hv-menu--fill" data-hv-menu id="state" data-filter="state">
+          <button type="button" class="hv-button" aria-haspopup="menu" aria-expanded="false"><span class="hv-button-body"><span>Any</span></span></button>
+          <ul role="menu" hidden>${radio("", "Any", true)}${radio("failed", "Failed", false)}</ul>
+        </div>
+        <input id="from" type="date" data-filter="ran" data-end="from">
+        <input id="to" type="date" data-filter="ran" data-end="to">
+        <div class="hv-section-actions" id="clear" data-hv-list-clear hidden><button type="button" id="clear-button">Clear filters</button></div>
+      </section>`;
+  };
+  const pick = (menu: string, value: string) => {
+    $(menu).querySelector<HTMLElement>(":scope > button")!.click();
+    $(menu).querySelector<HTMLElement>(`[value="${value}"]`)!.click();
+  };
+
+  test("a sort field and a direction update their labels and say the list's new state", () => {
+    render();
+    bind(menus());
+    bind(listControls());
+    const changes = heard<ListChange>("hv-list-change");
+    pick("jobs-sort", "updated");
+    expect($("sort-button").textContent).toBe("Order: Updated");
+    $("direction").click();
+    expect($("direction").dataset["direction"]).toBe("descending");
+    expect($("direction").getAttribute("aria-label")).toBe("Down");
+    expect(changes).toEqual([
+      { list: "jobs", state: { sort: "updated", descending: false, filters: {} } },
+      { list: "jobs", state: { sort: "updated", descending: true, filters: {} } },
+    ]);
+  });
+
+  test("Filters opens the panel, and each filter set shows in its count and the state", () => {
+    render();
+    bind(menus());
+    bind(listControls());
+    const changes = heard<ListChange>("hv-list-change");
+    $("toggle").click();
+    expect($("toggle").getAttribute("aria-expanded")).toBe("true");
+    expect($("jobs-filters").hidden).toBe(false);
+    pick("state", "failed");
+    type($("from"), "2026-12-01");
+    expect($("toggle").textContent).toBe("Narrow (2)");
+    expect($("toggle").hasAttribute("data-active")).toBe(true);
+    expect($("clear").hidden).toBe(false);
+    expect(changes.at(-1)!.state.filters).toEqual({ state: { choice: "failed" }, ran: { from: "2026-12-01" } });
+    $("toggle").click();
+    expect($("jobs-filters").hidden).toBe(true);
+  });
+
+  test("Clear filters empties every filter, says so, and keeps focus in the panel", () => {
+    render();
+    bind(menus());
+    bind(listControls());
+    $("toggle").click();
+    pick("state", "failed");
+    type($("to"), "2026-12-05");
+    const changes = heard<ListChange>("hv-list-change");
+    $("clear-button").click();
+    expect(changes).toEqual([{ list: "jobs", state: { sort: "name", descending: false, filters: {} } }]);
+    expect($<HTMLInputElement>("to").value).toBe("");
+    expect($("state").querySelector('[aria-checked="true"]')!.getAttribute("value")).toBe("");
+    expect($("toggle").textContent).toBe("Narrow");
+    expect($("clear").hidden).toBe(true);
+    expect($("jobs-filters").contains(document.activeElement)).toBe(true);
+  });
+
+  test("setListState puts a state in without firing, and readList reads it back", () => {
+    render();
+    bind(listControls());
+    const changes = heard<ListChange>("hv-list-change");
+    const state = { sort: "updated", descending: true, filters: { state: { choice: "failed" }, ran: { to: "2026-12-05" } } };
+    setListState("jobs", state);
+    expect(readList("jobs")).toEqual(state);
+    expect($("sort-button").textContent).toBe("Order: Updated");
+    expect($("toggle").textContent).toBe("Narrow (2)");
+    expect(changes).toEqual([]);
+    expect(readList("missing")).toBeNull();
+  });
+});
+
+describe("copyButtons", () => {
+  test("copies its value, then shows its check and says Copied for a moment", async () => {
+    vi.useFakeTimers();
+    const writeText = vi.fn(() => Promise.resolve());
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    document.body.innerHTML = `<span class="hv-copy"><button type="button" id="copy" data-hv-copy="did:plc:x"></button><span id="said" aria-live="polite" data-hv-copy-said data-copied-text="Copied"></span></span>`;
+    bind(copyButtons());
+    $("copy").click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(writeText).toHaveBeenCalledWith("did:plc:x");
+    expect($("copy").hasAttribute("data-copied")).toBe(true);
+    expect($("said").textContent).toBe("Copied");
+    await vi.advanceTimersByTimeAsync(COPIED_MS);
+    expect($("copy").hasAttribute("data-copied")).toBe(false);
+    expect($("said").textContent).toBe("");
+    vi.unstubAllGlobals();
+  });
+});

@@ -22,7 +22,8 @@ function parts(menu: Element) {
 
 const itemsOf = (list: HTMLElement) => [...list.querySelectorAll<HTMLElement>(ITEM)];
 
-const labelOf = (item: HTMLElement) =>
+/** An item's label, without its check mark or detail. */
+export const menuItemLabel = (item: HTMLElement): string =>
   item.querySelector(".hv-menu-item-text > span")?.textContent ??
   [...item.childNodes]
     .filter((node) => node.nodeType === Node.TEXT_NODE)
@@ -67,7 +68,14 @@ function choose(menu: HTMLElement, list: HTMLElement, item: HTMLElement): void {
   }
   item.append(check);
   const shown = menu.matches(".hv-menu--fill") ? menu.querySelector(":scope > .hv-button > .hv-button-body > span:last-child") : null;
-  if (shown) shown.textContent = labelOf(item);
+  if (shown) shown.textContent = menuItemLabel(item);
+}
+
+/** Checks the `menuitemradio` in `menu` whose value is `value`, as a choice from its list would. */
+export function pickMenuItem(menu: HTMLElement, value: string): void {
+  const found = parts(menu);
+  const item = found && [...found.list.querySelectorAll<HTMLElement>('[role="menuitemradio"]')].find((radio) => radio.getAttribute("value") === value);
+  if (found && item) choose(menu, found.list, item);
 }
 
 /**
@@ -102,7 +110,7 @@ export function menus(root: Document | HTMLElement = document): Cleanup {
         item.dispatchEvent(
           new CustomEvent<MenuSelect>("hv-menu-select", {
             bubbles: true,
-            detail: { value: item.getAttribute("value") ?? "", label: labelOf(item) },
+            detail: { value: item.getAttribute("value") ?? "", label: menuItemLabel(item) },
           }),
         );
       },

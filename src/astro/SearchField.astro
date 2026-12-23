@@ -1,0 +1,29 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import IconButton from "./IconButton.astro";
+import { uid } from "./uid.js";
+
+interface Props extends Omit<HTMLAttributes<"input">, "type"> {
+  label: string;
+  hideLabel?: boolean;
+  /** Fills its row instead of keeping Figma's 215px box. */
+  wide?: boolean;
+  clearLabel?: string;
+}
+
+const { label, hideLabel = false, wide = false, clearLabel = "Clear search", id = uid("search"), value, class: extra, ...rest } = Astro.props;
+---
+
+<div class:list={["hv-field hv-search", { "hv-search--wide": wide }, extra]} data-hv-search>
+  <label for={id} class={hideLabel ? "hv-visually-hidden" : "hv-field-label"}>{label}</label>
+  <div class="hv-search-box">
+    <input id={id} type="search" class="hv-input hv-input--search" autocomplete="off" value={value || undefined} {...rest} />
+    <IconButton variant="ghost" size="sm" icon="close" label={clearLabel} class="hv-search-clear" hidden={!value} />
+  </div>
+</div>
+
+<script>
+  import { onPage, searchFields } from "../behaviors/index.js";
+
+  onPage(searchFields);
+</script>

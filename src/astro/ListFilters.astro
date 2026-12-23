@@ -1,0 +1,82 @@
+---
+import Button from "./Button.astro";
+import Menu from "./Menu.astro";
+import type { FilterField, RangeEnd } from "../behaviors/list-state.js";
+
+interface Props {
+  /** The list's id, as its `ListControls` has it. */
+  id: string;
+  filters: FilterField[];
+  title?: string;
+  anyLabel?: string;
+  clearLabel?: string;
+  endLabels?: Record<RangeEnd, string>;
+}
+
+const {
+  id,
+  filters,
+  title = "Filters",
+  anyLabel = "Any",
+  clearLabel = "Clear filters",
+  endLabels = { from: "From", to: "To", min: "Min", max: "Max" },
+} = Astro.props;
+const panelId = `${id}-filters`;
+const ends = (kind: "dates" | "numbers"): RangeEnd[] => (kind === "dates" ? ["from", "to"] : ["min", "max"]);
+---
+
+<section id={panelId} class="hv-filter-panel" aria-labelledby={`${panelId}-title`} hidden data-hv-list-filters={id}>
+  <h2 id={`${panelId}-title`} class="hv-visually-hidden">{title}</h2>
+  <div class="hv-filter-grid">
+    {
+      filters.map((def) =>
+        def.kind === "choice" ? (
+          <div class="hv-field">
+            <span id={`${panelId}-${def.id}-label`} class="hv-field-label">
+              {def.label}
+            </span>
+            <Menu
+              id={`${panelId}-${def.id}`}
+              label={anyLabel}
+              fill
+              labelledby={`${panelId}-${def.id}-label`}
+              items={[{ label: anyLabel, value: "", checked: true }, ...def.options.map((o) => ({ label: o.label, value: o.value, checked: false }))]}
+              data-filter={def.id}
+            />
+          </div>
+        ) : (
+          <fieldset class="hv-range">
+            <legend class="hv-field-label">{def.label}</legend>
+            <div class="hv-range-row">
+              {ends(def.kind).map((end) => (
+                <div class="hv-field hv-range-end">
+                  <label for={`${panelId}-${def.id}-${end}`} class="hv-field-label">
+                    {endLabels[end]}
+                  </label>
+                  <input
+                    id={`${panelId}-${def.id}-${end}`}
+                    class="hv-input"
+                    type={def.kind === "dates" ? "date" : "number"}
+                    min={def.kind === "numbers" ? 0 : undefined}
+                    inputmode={def.kind === "numbers" ? "numeric" : undefined}
+                    data-filter={def.id}
+                    data-end={end}
+                  />
+                </div>
+              ))}
+            </div>
+          </fieldset>
+        ),
+      )
+    }
+  </div>
+  <div class="hv-section-actions" data-hv-list-clear hidden>
+    <Button variant="ghost">{clearLabel}</Button>
+  </div>
+</section>
+
+<script>
+  import { listControls, onPage } from "../behaviors/index.js";
+
+  onPage(listControls);
+</script>

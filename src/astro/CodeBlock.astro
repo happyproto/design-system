@@ -1,0 +1,28 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import CopyButton from "./CopyButton.astro";
+
+export type LineMark = "error" | "warning";
+
+interface Props extends HTMLAttributes<"figure"> {
+  code: string;
+  /** Names the block in its head. */
+  label: string;
+  /** Marks by line number, from 1. */
+  marks?: Record<number, LineMark>;
+  /** Puts a copy button in the head, named this. */
+  copyLabel?: string;
+}
+
+const { code, label, marks = {}, copyLabel, class: extra, ...rest } = Astro.props;
+const text = code.replace(/\n$/, "");
+const lines = text.split("\n");
+---
+
+<figure class:list={["hv-code", extra]} {...rest}>
+  <figcaption class="hv-code-head">
+    <span>{label}</span>
+    {copyLabel && <CopyButton value={text} label={copyLabel} />}
+  </figcaption>
+  <pre tabindex="0"><code>{lines.map((line, i) => <span class="hv-code-line" data-mark={marks[i + 1]}><span class="hv-code-gutter" aria-hidden="true">{i + 1}</span>{line}</span>)}</code></pre>
+</figure>

@@ -197,10 +197,19 @@ Latin and Latin Extended woff2 files it names. Copy both from a pinned version.
 | `hv-save-bar` | A bar that sticks to the foot of the screen while its form has changes: `hv-save-bar-status` and `hv-save-bar-actions`, in an `hv-save-bar-slot` |
 | `hv-list-input` | A fieldset of `hv-list-input-row`s in an `hv-list-input-rows` list, each an `hv-input` and its remove button |
 | `hv-typeahead` | An `hv-field` whose `hv-typeahead-box` holds the input and an `hv-typeahead-list` of `hv-typeahead-option`s, each an `hv-typeahead-label` and an optional `hv-typeahead-detail` |
+| `hv-search` | An `hv-field` whose `hv-search-box` holds a search input and its `hv-search-clear`; 215px, or its row with `hv-search--wide` |
+| `hv-toolbar` | Controls above a list, lined up along their bottoms, with an `hv-toolbar-end` and an `hv-count`. At 720px and below its search takes the row and its fields fill the next. |
+| `hv-filter-panel` | A list's filters under its toolbar: an `hv-filter-grid` of fields and `hv-range`s (`hv-range-row`, `hv-range-end`), then `hv-section-actions` |
+| `hv-code` | A code block: an `hv-code-head`, then `hv-code-line`s with an `hv-code-gutter`; `data-mark` of `error` or `warning` |
 
 HappyUI is gated at **WCAG AA**: text at 4.5:1 on every ground in both themes,
 and control edges and the focus ring at 3:1 (`tests/happyui.test.ts`). The
 `--hp-*` tokens keep their AAA gate.
+
+`--hv-chart-1` to `--hv-chart-6` colour chart series. They are the `--hp-*`
+palette's chart colours, theme for theme, so its separation and colour-vision
+gates hold for them, and each clears 3:1 on `--hv-bg` and `--hv-surface`,
+where charts sit.
 
 ## Astro components
 
@@ -271,6 +280,12 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 | `UnsavedGuard` | The script that holds Back and Forward over unsaved changes. With `ClientRouter`, it goes in `<head>` before `<ClientRouter />`. |
 | `ListInput` | An editable list of strings, one `name`d input a row, with an empty row last to type the next into. `items`, `itemLabel`, `placeholder`, `type`, `split`, `helper` and `error`. |
 | `Typeahead` | A labelled combobox; the `typeahead()` behaviour fills its list from the page's own `suggest` |
+| `SearchField` | A search box with its own Clear button. Its `label` shows above it unless `hideLabel`; `wide` fills its row. |
+| `ViewToggle` | One button that shows a list as cards or a table. `list` keys the choice, `controls` names the element that gets `data-view`, and its name says what a press does. |
+| `ListControls` | A list's sort field, its direction, and Filters, for `id`: `sorts`, `sort`, `descending`, and `filters`. The labels are props. |
+| `ListFilters` | The panel Filters opens, for the same `id`: a menu for each `choice` filter, and two ends for each `dates` or `numbers` range, then Clear filters |
+| `CodeBlock` | Read-only code with numbered lines under a head naming it. `marks` marks lines by number; `copyLabel` adds a copy button. |
+| `CopyButton` | An icon button that copies its `value`, then shows a check and says Copied |
 
 The frame classes go on the page itself: `hv-site` on `<body>` makes a
 full-height column, `hv-site-main` is the content between the header and the
@@ -340,6 +355,12 @@ components, and a git dependency needs no build step.
 | `confirmDiscard()`, `unsavedBars()` | `confirmDiscard` asks "Discard unsaved changes?" and resolves `true` once they're discarded, or straight away when there are none; call it before navigating from code. `unsavedBars` lists the bars holding changes. |
 | `listInputs(root?)` | Typing in the last row opens another, × removes a row, Backspace in an empty row goes to the one above, and a pasted list becomes rows. The list fires `input` when rows come or go, and a form reset puts its saved rows back. `listItems(list)` reads it; `splitItems(text, separators?)` splits a paste. |
 | `typeahead(root, options)` | Asks `suggest(query, signal)` as the field is typed in, after `delay` (`TYPEAHEAD_DELAY`) and from `minLength` characters, and lists the answer through `describe(item)`. Arrows move, Enter or a click picks, Escape closes. A pick fills the field with `value(item)` (its label by default), fires `input` and calls `onPick(item)`. |
+| `searchFields(root?)` | A search field's Clear shows while it holds text; a press empties it, fires `input`, and refocuses it. |
+| `viewToggles(root?)` | A `[data-hv-view-toggle]` press switches its list between `list` and `table`, keeps the choice under `viewKey(list)` (`hv.view.<list>`), sets `data-view` on the element it controls, and fires `hv-view-change` with `{ list, view }`. |
+| `listControls(root?)` | Each change to a list's sort, direction, or filters updates their labels and fires `hv-list-change` on the controls with `{ list, state }`. `readList(id)` reads the state; `setListState(id, state)` puts one in without firing. |
+| `applyList(items, state, sorts, filters, tieBreak)` | The items that pass every filter, sorted, with missing values last; `passes()` and `activeFilters()` are its parts. |
+| `copyButtons(root?)` | A `[data-hv-copy]` press copies its value, then shows the check for `COPIED_MS`. |
+| `pickMenuItem(menu, value)` | Checks a menu's radio item by value, as a choice from its list would. |
 | `fill(template, values)`, `icon(ref)`, `glyph(ref)` | Browser rendering, above. `glyph()` gives an icon's `<svg>` attributes and path; `iconProps(ref)` gives the `Icon` props for an `IconRef`. |
 
 The components work with or without Astro's `ClientRouter`. A behaviour
@@ -450,9 +471,9 @@ The dashboard's plan (HAP-803) asked nine questions. In short:
    pager, dialog and sheet, menu, toast, and tooltip), the app shell (frame,
    sidebar, nav groups, top bar, crumbs, and account menu), and the
    dashboard's icons, all with their current class names, then the save bar,
-   its unsaved-changes guard, the list input, and the typeahead. The code
-   block and chart tokens come next. Pieces only one product needs stay in
-   that product, in the shell's slots.
+   its unsaved-changes guard, the list input, the typeahead, the search field,
+   toolbar, list controls, view toggle, code block, and chart tokens. Pieces
+   only one product needs stay in that product, in the shell's slots.
 5. **CSP**: external modules; set `assetsInlineLimit` to `0`.
 6. **Theme**: yes, `ThemeScript` and `ThemeSwitch`.
 7. **Charts**: they stay in each app for now; their colours become tokens.

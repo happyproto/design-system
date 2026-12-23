@@ -1,0 +1,27 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  value: string;
+  /** Its name: what it copies. */
+  label: string;
+  copiedText?: string;
+}
+
+const { value, label, copiedText = "Copied" } = Astro.props;
+---
+
+<span class="hv-copy">
+  <button type="button" class="hv-icon-button hv-icon-button--ghost hv-icon-button--sm" aria-label={label} data-tooltip={label} data-hv-copy={value}>
+    <Icon grid={24} name="copy" data-icon="copy" />
+    <Icon grid={24} name="check" data-icon="copied" />
+  </button>
+  <span class="hv-visually-hidden" aria-live="polite" data-hv-copy-said data-copied-text={copiedText}></span>
+</span>
+
+<script>
+  import { copyButtons, onPage, tooltips } from "../behaviors/index.js";
+
+  onPage(copyButtons);
+  onPage(tooltips);
+</script>

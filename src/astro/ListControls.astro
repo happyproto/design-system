@@ -1,0 +1,80 @@
+---
+import Button from "./Button.astro";
+import Icon from "./Icon.astro";
+import Menu from "./Menu.astro";
+import type { SortChoice } from "../behaviors/list-state.js";
+
+interface Props {
+  /** The list's id. Its `ListFilters` takes the same one. */
+  id: string;
+  sorts: SortChoice[];
+  sort?: string;
+  descending?: boolean;
+  /** Shows Filters, which opens the list's `ListFilters`. */
+  filters?: boolean;
+  sortLabel?: string;
+  ascendingLabel?: string;
+  descendingLabel?: string;
+  filtersLabel?: string;
+}
+
+const {
+  id,
+  sorts,
+  sort,
+  descending = false,
+  filters = false,
+  sortLabel = "Sort",
+  ascendingLabel = "Ascending; switch to descending",
+  descendingLabel = "Descending; switch to ascending",
+  filtersLabel = "Filters",
+} = Astro.props;
+const field = sorts.find((s) => s.id === sort) ?? sorts[0];
+const way = descending ? descendingLabel : ascendingLabel;
+---
+
+<div
+  class="hv-list-controls"
+  id={id}
+  data-hv-list-controls
+  data-label-sort={sortLabel}
+  data-label-ascending={ascendingLabel}
+  data-label-descending={descendingLabel}
+  data-label-filters={filtersLabel}
+>
+  {
+    field && (
+      <Menu
+        id={`${id}-sort`}
+        label={`${sortLabel}: ${field.label}`}
+        items={sorts.map((s) => ({ label: s.label, value: s.id, checked: s.id === field.id }))}
+        data-hv-list-sort=""
+      />
+    )
+  }
+  <button
+    type="button"
+    class="hv-icon-button hv-icon-button--secondary"
+    aria-label={way}
+    data-tooltip={way}
+    data-hv-list-direction
+    data-direction={descending ? "descending" : "ascending"}
+  >
+    <Icon grid={24} name="sort-up" data-icon="ascending" />
+    <Icon grid={24} name="sort-down" data-icon="descending" />
+  </button>
+  {
+    filters && (
+      <Button icon={{ grid: 24, name: "filter" }} aria-expanded="false" aria-controls={`${id}-filters`} data-hv-list-toggle="">
+        {filtersLabel}
+      </Button>
+    )
+  }
+</div>
+
+<script>
+  import { listControls, onPage, tooltips } from "../behaviors/index.js";
+
+  onPage(listControls);
+  onPage(tooltips);
+</script>
