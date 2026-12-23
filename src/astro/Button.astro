@@ -1,7 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import Icon from "./Icon.astro";
-import type { IconName } from "../behaviors/icons.js";
+import { iconProps, type IconRef } from "../behaviors/icons.js";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
@@ -9,7 +9,7 @@ export type ButtonSize = "sm" | "md" | "lg";
 interface Common {
   variant?: ButtonVariant;
   size?: ButtonSize;
-  icon?: IconName;
+  icon?: IconRef;
   iconAt?: "start" | "end";
   /** Keeps the label and swaps the icon for a spinner. It stays focusable but is `aria-disabled`, and can't submit. */
   loading?: boolean;
@@ -39,8 +39,8 @@ const off = loading || (href !== undefined && disabled);
   {...attrs}
 >
   <span class="hv-button-body">
-    {loading ? <span class="hv-spinner" aria-hidden="true" /> : icon && iconAt === "start" && <Icon name={icon} />}
+    {loading ? <span class="hv-spinner" aria-hidden="true" /> : icon && iconAt === "start" && <Icon {...iconProps(icon)} />}
     <span><slot /></span>
-    {!loading && icon && iconAt === "end" && <Icon name={icon} />}
+    {!loading && icon && iconAt === "end" && <Icon {...iconProps(icon)} />}
   </span>
 </Tag>

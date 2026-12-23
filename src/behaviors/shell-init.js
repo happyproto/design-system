@@ -1,7 +1,4 @@
 (() => {
-  const flag = "happyui:shell";
-  if (window[flag]) return;
-  window[flag] = true;
   const read = (key) => {
     try {
       return localStorage.getItem(key);
@@ -28,5 +25,8 @@
     }
   };
   apply();
+  const flag = "happyui:shell";
+  if (window[flag]) return;
+  window[flag] = true;
   document.addEventListener("astro:after-swap", apply);
 })();

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, test, vi } from "vitest";
 import "../../src/behaviors/shell-init.js";
+import init from "../../src/behaviors/shell-init.js?raw";
 import { appShell, navGroups, scrollFade } from "../../src/behaviors/index.js";
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -16,15 +17,17 @@ const heard = (type: string) => {
   return Object.assign(events, { stop: () => document.removeEventListener(type, listener) });
 };
 
-const render = (keys = 'data-key="k-hidden"', navKey = 'data-key="k-nav"') => {
+const render = (keys = 'data-key="k-hidden"', navKey = 'data-key="k-nav"', labels = "") => {
   document.body.innerHTML = `
     <div class="hv-root hv-shell" data-hv-shell ${keys} id="shell">
+      <a class="hv-skip-link" href="#hv-main" id="skip">Skip to content</a>
       <aside id="hv-sidebar" class="hv-sidebar">
         <div class="hv-sidebar-head">
           <div class="hv-menu" data-hv-menu>
             <button type="button" id="switcher" aria-haspopup="menu">Instance</button>
             <ul role="menu" id="switcher-list"><li role="none"><button type="button" role="menuitem" id="item">Staging</button></li></ul>
           </div>
+          <button type="button" id="close" aria-label="Close the menu" data-hv-shell-close>x</button>
         </div>
         <nav data-hv-nav ${navKey}>
           <div class="hv-nav-group">
@@ -40,7 +43,7 @@ const render = (keys = 'data-key="k-hidden"', navKey = 'data-key="k-nav"') => {
       <div class="hv-scrim" id="scrim" aria-hidden="true" data-hv-shell-close></div>
       <div class="hv-main-column" id="main">
         <header class="hv-topbar">
-          <button type="button" id="toggle" aria-label="Hide the sidebar" aria-expanded="true" aria-controls="hv-sidebar" data-hv-shell-toggle>Menu</button>
+          <button type="button" id="toggle" aria-label="Hide the sidebar" aria-expanded="true" aria-controls="hv-sidebar" data-hv-shell-toggle ${labels}>Menu</button>
         </header>
         <main id="hv-main"><button type="button" id="page">Page</button></main>
       </div>
@@ -145,6 +148,17 @@ describe("appShell on a wide screen", () => {
     $("toggle").click();
     expect(localStorage.getItem("hv.sidebar.hidden")).toBe("1");
   });
+
+  test("names the toggle with its data-label attributes", () => {
+    const query = media(false);
+    render(undefined, undefined, 'data-label-menu="Nav" data-label-hide="Hide" data-label-show="Show"');
+    bind(appShell());
+    expect($("toggle").getAttribute("aria-label")).toBe("Hide");
+    $("toggle").click();
+    expect($("toggle").getAttribute("aria-label")).toBe("Show");
+    query.change(true);
+    expect($("toggle").getAttribute("aria-label")).toBe("Nav");
+  });
 });
 
 describe("appShell up to 960px", () => {
@@ -160,24 +174,40 @@ describe("appShell up to 960px", () => {
     expect($("main").hasAttribute("inert")).toBe(true);
     expect($("toggle").getAttribute("aria-expanded")).toBe("true");
     expect(document.activeElement).toBe($("switcher"));
+    expect($("close").closest("[inert]")).toBeNull();
+    expect($("skip").hasAttribute("inert")).toBe(true);
     expect(localStorage.getItem("k-hidden")).toBeNull();
     expect(events.map((e) => e.detail)).toEqual([{ open: true }]);
     events.stop();
   });
 
-  test("Escape closes it and focus goes back to the toggle", () => {
+  test("Escape closes it and focus goes back to the toggle without scrolling", () => {
     media(true);
     render();
     bind(appShell());
     const events = heard("hv-drawer-change");
     $("toggle").click();
+    const focus = vi.spyOn($("toggle"), "focus");
     key($("switcher"), "Escape");
     expect($("shell").dataset.drawer).toBeUndefined();
     expect($("main").hasAttribute("inert")).toBe(false);
+    expect($("skip").hasAttribute("inert")).toBe(false);
     expect($("toggle").getAttribute("aria-expanded")).toBe("false");
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
     expect(document.activeElement).toBe($("toggle"));
     expect(events.map((e) => e.detail)).toEqual([{ open: true }, { open: false }]);
     events.stop();
+  });
+
+  test("its close button closes it, and focus goes back to the toggle", () => {
+    media(true);
+    render();
+    bind(appShell());
+    $("toggle").click();
+    $("close").focus();
+    $("close").click();
+    expect($("shell").dataset.drawer).toBeUndefined();
+    expect(document.activeElement).toBe($("toggle"));
   });
 
   test("a press on the scrim closes it, and focus leaves the closed drawer", () => {
@@ -215,25 +245,40 @@ describe("appShell up to 960px", () => {
     expect($("toggle").getAttribute("aria-expanded")).toBe("true");
   });
 
-  test("binds once, and its cleanup removes its listeners and the scroll padding", () => {
+  test("binds once, leaves the page's scroll padding alone, and its cleanup removes its listeners", () => {
     const query = media(true);
     render();
-    document.documentElement.style.scrollPaddingTop = "5px";
     const cleanup = bind(appShell());
     appShell();
     $("toggle").click();
     expect($("shell").dataset.drawer).toBe("open");
     key($("switcher"), "Escape");
+    expect(document.documentElement.getAttribute("style")).toBeNull();
     cleanup();
     expect(query.listeners.size).toBe(0);
-    expect(document.documentElement.style.scrollPaddingTop).toBe("5px");
     $("toggle").click();
     expect($("shell").dataset.drawer).toBeUndefined();
-    document.documentElement.style.scrollPaddingTop = "";
   });
 });
 
 describe("shell-init", () => {
+  test("applies what has been parsed each time it runs, and listens for swaps once", () => {
+    localStorage.setItem("k-hidden", "1");
+    localStorage.setItem("k-nav", JSON.stringify(["metrics"]));
+    document.body.innerHTML = `<div data-hv-shell data-key="k-hidden" id="shell"></div>`;
+    const listen = vi.spyOn(document, "addEventListener");
+    new Function(init)();
+    expect($("shell").dataset.sidebar).toBe("hidden");
+    $("shell").insertAdjacentHTML(
+      "beforeend",
+      `<nav data-hv-nav data-key="k-nav"><button type="button" id="g-metrics" aria-expanded="true" aria-controls="hv-nav-metrics" data-hv-nav-group="metrics">Metrics</button><ul id="hv-nav-metrics"></ul></nav>`,
+    );
+    new Function(init)();
+    expect($("g-metrics").getAttribute("aria-expanded")).toBe("false");
+    expect($("hv-nav-metrics").hidden).toBe(true);
+    expect(listen).not.toHaveBeenCalled();
+  });
+
   test("after a swap it puts back a hidden sidebar and the collapsed groups, each under its key", () => {
     render();
     localStorage.setItem("k-hidden", "1");

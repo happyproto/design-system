@@ -1,14 +1,14 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import Icon from "./Icon.astro";
-import type { IconName } from "../behaviors/icons.js";
+import { iconProps, type IconRef } from "../behaviors/icons.js";
 
 export type IconButtonVariant = "secondary" | "ghost" | "danger" | "well";
 
 interface Common {
   /** Its accessible name, also shown as its tooltip. */
   label: string;
-  icon: IconName;
+  icon: IconRef;
   variant?: IconButtonVariant;
   size?: "sm" | "md";
   /** A spinner in place of the icon. It stays focusable but is `aria-disabled`, and can't submit. */
@@ -38,7 +38,7 @@ const off = loading || (href !== undefined && disabled);
   {...rest}
   {...attrs}
 >
-  {loading ? <span class="hv-spinner" aria-hidden="true" /> : <Icon name={icon} />}
+  {loading ? <span class="hv-spinner" aria-hidden="true" /> : <Icon {...iconProps(icon)} />}
 </Tag>
 
 <script>

@@ -6,9 +6,10 @@ import SectionIntro from "../../../src/astro/SectionIntro.astro";
 import Callout from "../../../src/astro/Callout.astro";
 import Icon from "../../../src/astro/Icon.astro";
 import ScrollFade from "../../../src/astro/ScrollFade.astro";
-import { icons, type IconName } from "../../../src/behaviors/icons.ts";
+import { icons, icons24, type Icon24Name, type IconName } from "../../../src/behaviors/icons.ts";
 
 const names = Object.keys(icons) as IconName[];
+const names24 = Object.keys(icons24) as Icon24Name[];
 ---
 
 <Page title="Site components" current="site">
@@ -24,8 +25,13 @@ const names = Object.keys(icons) as IconName[];
   </SiteSection>
   <SiteSection labelledby="icons">
     <SectionIntro id="icons" title="Icons" icon="grid" />
+    <h3 class="hv-mono">icons</h3>
     <ul class="icons">
       {names.map((name) => <li><Icon name={name} /><span class="hv-mono">{name}</span></li>)}
+    </ul>
+    <h3 class="hv-mono">icons24</h3>
+    <ul class="icons">
+      {names24.map((name) => <li><Icon grid={24} name={name} /><span class="hv-mono">{name}</span></li>)}
     </ul>
   </SiteSection>
   <SiteSection labelledby="fade">

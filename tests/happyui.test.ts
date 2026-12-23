@@ -123,6 +123,17 @@ describe("HappyUI tokens", () => {
 
 });
 
+describe("HappyUI layout rules", () => {
+  test("a section intro line keeps inline content on one line and spaces its paragraphs", () => {
+    expect(block(styles, ".hv-section-intro-line")).not.toContain("display");
+    expect(block(styles, ".hv-section-intro-line > * + *")).toContain("margin-top: var(--hv-space-2)");
+  });
+
+  test("an open drawer locks the page's scroll", () => {
+    expect(block(styles, ':where(html:has(.hv-shell[data-drawer="open"]))', "  ")).toContain("overflow: hidden");
+  });
+});
+
 describe("the root-scoped bundle", () => {
   const scoped = rootScoped(read("../src/happyui/tokens.css") + read("../src/happyui/base.css"));
 

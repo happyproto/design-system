@@ -1470,8 +1470,6 @@ svg.hv-logotype {
   line-height: 1.2;
 }
 .hv-section-intro-line {
-  display: grid;
-  gap: var(--hv-space-2);
   max-width: 44ch;
   margin: 0;
   color: var(--hv-muted);
@@ -1479,6 +1477,9 @@ svg.hv-logotype {
 }
 .hv-section-intro-line > * {
   margin: 0;
+}
+.hv-section-intro-line > * + * {
+  margin-top: var(--hv-space-2);
 }
 
 /* ---- Callout --------------------------------------------------------- */
@@ -2175,6 +2176,7 @@ button.hv-tab {
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   gap: var(--hv-space-2);
@@ -2187,6 +2189,7 @@ button.hv-tab {
   box-sizing: border-box;
   display: flex;
   align-items: center;
+  gap: var(--hv-space-2);
   height: var(--hv-topbar-h);
   padding: 0 var(--hv-space-3);
   border-bottom: 0.5px solid var(--hv-divider);
@@ -2194,6 +2197,18 @@ button.hv-tab {
 .hv-sidebar-head > * {
   flex: 1;
   min-width: 0;
+}
+.hv-sidebar-head .hv-well-button {
+  width: 100%;
+}
+.hv-sidebar-head > .hv-drawer-close {
+  display: none;
+  flex: none;
+  box-sizing: border-box;
+  justify-content: center;
+  width: var(--hv-control-h);
+  height: var(--hv-control-h);
+  margin-left: auto;
 }
 .hv-sidebar-context {
   padding: var(--hv-space-2) var(--hv-space-3);
@@ -2380,6 +2395,10 @@ a.hv-nav-item[aria-current="page"]:hover {
 .hv-main {
   flex: 1;
   padding: var(--hv-space-12);
+  scroll-margin-top: var(--hv-topbar-h);
+}
+:where(.hv-main *) {
+  scroll-margin-top: calc(var(--hv-topbar-h) + var(--hv-space-4));
 }
 .hv-main:focus {
   outline: none;
@@ -2424,6 +2443,12 @@ a.hv-nav-item[aria-current="page"]:hover {
     inset: 0;
     z-index: 20;
     background: var(--hv-backdrop);
+  }
+  :where(html:has(.hv-shell[data-drawer="open"])) {
+    overflow: hidden;
+  }
+  .hv-sidebar-head > .hv-drawer-close {
+    display: inline-flex;
   }
   .hv-menu-toggle {
     display: inline-flex;

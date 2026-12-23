@@ -1,11 +1,11 @@
 ---
 import Icon from "./Icon.astro";
-import type { IconName } from "../behaviors/icons.js";
+import { iconProps, type IconRef } from "../behaviors/icons.js";
 
 interface Props {
   id: string;
   title: string;
-  icon?: IconName;
+  icon?: IconRef;
   level?: 2 | 3;
   /** A short label above the heading. */
   eyebrow?: string;
@@ -20,7 +20,7 @@ const Heading = level === 2 ? "h2" : "h3";
 <header class:list={["hv-section-intro", extra]}>
   {eyebrow && <p class="hv-section-intro-eyebrow">{eyebrow}</p>}
   <Heading class:list={["hv-section-intro-title", { "hv-section-intro-title--sub": level === 3 }]} id={id}>
-    {icon && <Icon name={icon} />}{title}
+    {icon && <Icon {...iconProps(icon)} />}{title}
   </Heading>
   {Astro.slots.has("default") && <div class:list={["hv-section-intro-line", lineClass]}><slot /></div>}
 </header>

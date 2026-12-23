@@ -24,12 +24,12 @@ const groups: SidebarGroup[] = [
     label: "Data",
     collapsible: true,
     items: [
-      { label: "Lexicons", icon: "lexicon-24", href: "/lexicons" },
-      { label: "Scripts", icon: "code-24", href: "/scripts" },
+      { label: "Lexicons", icon: "lexicon", href: "/lexicons" },
+      { label: "Scripts", icon: "code", href: "/scripts" },
       { label: "Linked Repos", icon: "chain" },
     ],
   },
-  { name: "help", label: "Help", items: [{ label: "Status", icon: "external-24", href: "https://status.example", external: true }] },
+  { name: "help", label: "Help", items: [{ label: "Status", icon: "external", href: "https://status.example", external: true }] },
 ];
 
 describe("AppShell", () => {
@@ -48,13 +48,12 @@ describe("AppShell", () => {
       },
     });
     expect(html).toMatch(/^<div class="hv-root hv-shell" data-hv-shell data-key="hv.sidebar.hidden">/);
-    expect(html).toContain('<a class="hv-skip-link" href="#hv-main">Skip to content</a>');
-    expect(html).toContain(
-      '<aside id="hv-sidebar" class="hv-sidebar" aria-label="Sidebar"><div class="hv-sidebar-head"><b>switcher</b></div><div class="hv-sidebar-context"><b>context</b></div><nav>nav</nav><div class="hv-sidebar-foot"><b>brand</b></div></aside>',
+    expect(html).toMatch(/<a class="hv-skip-link" href="#hv-main">Skip to content<\/a><script src="[^"]*shell-init\.js[^"]*"><\/script><aside /);
+    expect(html).toMatch(
+      /<aside id="hv-sidebar" class="hv-sidebar" aria-label="Sidebar"><div class="hv-sidebar-head"><b>switcher<\/b><button type="button" class="hv-icon-button hv-icon-button--ghost hv-drawer-close" aria-label="Close the menu" data-hv-shell-close><svg [^>]*viewBox="0 0 24 24"[^>]*><path [^>]*><\/path><\/svg><\/button><\/div><div class="hv-sidebar-context"><b>context<\/b><\/div><nav>nav<\/nav><div class="hv-sidebar-foot"><b>brand<\/b><\/div><\/aside><div class="hv-scrim" aria-hidden="true" data-hv-shell-close><\/div>/,
     );
-    expect(html).toMatch(/<\/aside><script src="[^"]*shell-init\.js[^"]*"><\/script><div class="hv-scrim" aria-hidden="true" data-hv-shell-close><\/div>/);
     expect(html).toContain(
-      '<button type="button" class="hv-icon-button hv-icon-button--ghost hv-menu-toggle" aria-label="Hide the sidebar" aria-expanded="true" aria-controls="hv-sidebar" data-hv-shell-toggle>',
+      '<button type="button" class="hv-icon-button hv-icon-button--ghost hv-menu-toggle" aria-label="Hide the sidebar" aria-expanded="true" aria-controls="hv-sidebar" data-hv-shell-toggle data-label-menu="Menu" data-label-hide="Hide the sidebar" data-label-show="Show the sidebar">',
     );
     expect(html).toContain('<div class="hv-breadcrumb-slot"><b>crumbs</b></div><div class="hv-topbar-end"><b>end</b></div></header>');
     expect(html).toContain('<main id="hv-main" class="hv-main" tabindex="-1"><div class="hv-banner-slot"><p>banner</p></div><p>page</p></main></div><b>overlay</b></div>');
@@ -66,6 +65,16 @@ describe("AppShell", () => {
     expect(html).not.toContain("hv-sidebar-context");
     expect(html).not.toContain("hv-banner-slot");
   });
+
+  test("takes its labels", async () => {
+    const html = await render(AppShell, {
+      props: { skipLabel: "Skip", menuLabel: "Nav", hideSidebarLabel: "Hide", showSidebarLabel: "Show", closeLabel: "Close" },
+      slots: { default: "x" },
+    });
+    expect(html).toContain('<a class="hv-skip-link" href="#hv-main">Skip</a>');
+    expect(html).toContain('aria-label="Close" data-hv-shell-close>');
+    expect(html).toContain('aria-label="Hide" aria-expanded="true" aria-controls="hv-sidebar" data-hv-shell-toggle data-label-menu="Nav" data-label-hide="Hide" data-label-show="Show">');
+  });
 });
 
 describe("Sidebar", () => {
@@ -75,6 +84,13 @@ describe("Sidebar", () => {
     expect(html).toMatch(/<a class="hv-nav-item" href="\/lexicons" aria-current="page">/);
     expect(html.match(/aria-current/g)).toHaveLength(1);
     expect(html).not.toContain("hv-nav-list--top");
+    expect(html).toMatch(/<\/nav><script src="[^"]*shell-init\.js[^"]*"><\/script>/);
+  });
+
+  test("passes its labels to its items", async () => {
+    const html = await render(Sidebar, { props: { groups, soonLabel: "Later", newTabLabel: "(new tab)" } });
+    expect(html).toContain('<span class="hv-nav-soon">Later</span>');
+    expect(html).toContain('<span class="hv-visually-hidden">(new tab)</span>');
   });
 
   test("puts its top links first, never current", async () => {
@@ -118,7 +134,7 @@ describe("NavGroup", () => {
 
 describe("NavItem", () => {
   test("is a link with its icon, current when it says so", async () => {
-    const html = await render(NavItem, { props: { label: "Jobs", icon: "play-24", href: "/jobs", current: true } });
+    const html = await render(NavItem, { props: { label: "Jobs", icon: "play", href: "/jobs", current: true } });
     expect(html).toMatch(/^<li><a class="hv-nav-item" href="\/jobs" aria-current="page"><svg class="hv-icon" viewBox="0 0 24 24"[^>]*><path d="M7 5l12 7-12 7z"><\/path><\/svg><span>Jobs<\/span><\/a><\/li>$/);
   });
 
@@ -141,7 +157,7 @@ test("AccountMenu is a well Menu named by who is signed in", async () => {
     props: { id: "account", identity: "alice.example.com", items: [{ label: "Account settings", href: "/account" }, { separator: true }, { label: "Sign out", value: "sign-out" }] },
   });
   expect(html).toMatch(/^<div class="hv-menu" data-hv-menu id="account"><button type="button" id="account-button" class="hv-well-button" aria-haspopup="menu"/);
-  expect(html).toContain(`<path d="${glyph("user").d}">`);
+  expect(html).toContain(`<path d="${glyph({ grid: 24, name: "user" }).d}">`);
   expect(html).toContain('<span class="hv-well-label">alice.example.com</span>');
   expect(html).toContain('<a href="/account" role="menuitem" class="hv-menu-item">Account settings</a>');
   expect(html).toContain('<button type="button" value="sign-out" role="menuitem" class="hv-menu-item">Sign out</button>');

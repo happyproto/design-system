@@ -1,6 +1,20 @@
 export { onPage, once, listen, all, type Cleanup, type Setup } from "./lifecycle.js";
 export { fill, type SlotValue } from "./dom.js";
-export { glyph, icon, icons, ICON_ATTRS, type GridGlyph, type IconAttrs, type IconName } from "./icons.js";
+export {
+  glyph,
+  icon,
+  iconProps,
+  icons,
+  icons24,
+  ICON_ATTRS,
+  type Glyph24,
+  type Icon24,
+  type Icon24Name,
+  type IconAttrs,
+  type IconName,
+  type IconProps,
+  type IconRef,
+} from "./icons.js";
 export { tabs, selectTab } from "./tabs.js";
 export { scrollFade } from "./scroll-fade.js";
 export { themeSwitch, getTheme, setTheme, DEFAULT_THEME_KEY, type ThemeChoice } from "./theme.js";

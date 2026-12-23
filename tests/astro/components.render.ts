@@ -11,7 +11,7 @@ import SiteFooter from "../../src/astro/SiteFooter.astro";
 import SiteHeader from "../../src/astro/SiteHeader.astro";
 import SiteSection from "../../src/astro/SiteSection.astro";
 import ThemeSwitch from "../../src/astro/ThemeSwitch.astro";
-import { glyph, ICON_ATTRS, icons } from "../../src/behaviors/icons.js";
+import { glyph, ICON_ATTRS, icons, icons24 } from "../../src/behaviors/icons.js";
 
 let container: AstroContainer;
 beforeAll(async () => {
@@ -82,6 +82,11 @@ test("SectionIntro renders an h3 with the sub class at level 3", async () => {
   expect(html).toContain('<div class="hv-section-intro-line">Line</div>');
 });
 
+test("SectionIntro keeps a line of text, a link, and a full stop together", async () => {
+  const html = await render(SectionIntro, { props: { id: "s", title: "Pricing" }, slots: { default: 'Every plan runs <a href="/x">HappyView</a>.' } });
+  expect(html).toContain('<div class="hv-section-intro-line">Every plan runs <a href="/x">HappyView</a>.</div>');
+});
+
 test("SectionIntro takes an eyebrow, paragraphs, and classes for itself and its line", async () => {
   const html = await render(SectionIntro, {
     props: { id: "s", title: "Data", eyebrow: "data", class: "lead", lineClass: "wide" },
@@ -121,20 +126,24 @@ describe("icons on their own grid", () => {
   });
 
   test("a 24-unit glyph carries its viewBox and stroke, and a solid one fills", async () => {
-    const line = await render(Icon, { props: { name: "menu-24" } });
+    const line = await render(Icon, { props: { grid: 24, name: "menu" } });
     expect(line).toBe(
       '<svg class="hv-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>',
     );
-    expect(await render(Icon, { props: { name: "more" } })).toContain('stroke-width="3"');
-    const solid = await render(Icon, { props: { name: "caret-24" } });
+    expect(await render(Icon, { props: { grid: 24, name: "more" } })).toContain('stroke-width="3"');
+    const solid = await render(Icon, { props: { grid: 24, name: "caret" } });
     expect(solid).toContain('fill="currentColor" stroke="none"');
   });
 
-  test("names are kebab-case and the 16-unit names keep their glyphs", () => {
-    for (const name of Object.keys(icons)) expect(name).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
-    for (const name of ["alert", "arrow", "caret", "check", "chevron-down", "close", "code", "external", "lock", "menu", "play", "spaces"] as const) {
-      expect(typeof icons[name]).toBe("string");
-    }
+  test("a name in both sets draws the set it comes from", async () => {
+    expect(await render(Icon, { props: { name: "menu" } })).toContain(`viewBox="0 0 16 16"`);
+    expect(await render(Icon, { props: { name: "menu" } })).toContain(`<path d="${icons.menu}">`);
+    expect(await render(Icon, { props: { grid: 24, name: "menu" } })).toContain(`<path d="${icons24.menu}">`);
+  });
+
+  test("names are kebab-case with no grid suffix", () => {
+    for (const name of [...Object.keys(icons), ...Object.keys(icons24)]) expect(name).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+    for (const name of Object.keys(icons24)) expect(name).not.toMatch(/-24$/);
   });
 });
 

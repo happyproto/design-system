@@ -1,7 +1,7 @@
-import type { IconName } from "../behaviors/icons.ts";
+import type { Icon24Name } from "../behaviors/icons.ts";
 
 /** A page here, another site in a new tab (`external`), or with no `href`, a page not built yet. */
-export type SidebarLink = { label: string; icon: IconName } & (
+export type SidebarLink = { label: string; icon: Icon24Name } & (
   | { href: string; external?: boolean }
   | { href?: undefined; external?: never }
 );

@@ -22,10 +22,10 @@ const groups: SidebarGroup[] = [
     label: "Data",
     collapsible: true,
     items: [
-      { label: "Lexicons", icon: "lexicon-24", href: at("lexicons") },
-      { label: "Spaces", icon: "spaces-24", href: at("spaces") },
-      { label: "Scripts", icon: "code-24", href: at("scripts") },
-      { label: "Jobs", icon: "play-24", href: at("jobs") },
+      { label: "Lexicons", icon: "lexicon", href: at("lexicons") },
+      { label: "Spaces", icon: "spaces", href: at("spaces") },
+      { label: "Scripts", icon: "code", href: at("scripts") },
+      { label: "Jobs", icon: "play", href: at("jobs") },
     ],
   },
   {
@@ -98,7 +98,7 @@ const lexicons = ["games.example.getGame", "games.example.listGames", "games.exa
       </a>
       <Crumbs slot="crumbs" variant="bar" crumbs={page.label === "Lexicons" ? [{ label: "Lexicons", href: path }, { label: lexicons[0]! }] : [{ label: page.label }]} />
       <Fragment slot="end">
-        <IconButton variant="well" icon="info" label="Docs" href="https://happyview.dev" target="_blank" rel="noreferrer" />
+        <IconButton variant="well" icon={{ grid: 24, name: "info" }} label="Docs" href="https://happyview.dev" target="_blank" rel="noreferrer" />
         <AccountMenu
           id="account"
           identity="alice.example.com"

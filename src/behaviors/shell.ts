@@ -30,7 +30,10 @@ const SHELL = "[data-hv-shell]";
 const TOGGLE = "[data-hv-shell-toggle]";
 const GROUP = "button[data-hv-nav-group]";
 const FOCUSABLE = "a[href], button, select";
-const LABELS = { menu: "Menu", hide: "Hide the sidebar", show: "Show the sidebar" } as const;
+/** The menu button's names, unless its `data-label-*` attributes give others. */
+export const SHELL_LABELS = { menu: "Menu", hide: "Hide the sidebar", show: "Show the sidebar" } as const;
+
+export type ShellLabel = keyof typeof SHELL_LABELS;
 
 function store(key: string, value: string): void {
   try {
@@ -60,11 +63,15 @@ function parts(shell: HTMLElement) {
   return toggle && sidebar && main ? { toggle, sidebar, main } : null;
 }
 
+function named(toggle: HTMLElement, key: ShellLabel): string {
+  return toggle.getAttribute(`data-label-${key}`) ?? SHELL_LABELS[key];
+}
+
 function label(shell: HTMLElement, narrow: boolean): void {
   const toggle = shell.querySelector<HTMLElement>(TOGGLE);
   if (!toggle) return;
   const hidden = shell.dataset["sidebar"] === "hidden";
-  toggle.setAttribute("aria-label", narrow ? LABELS.menu : hidden ? LABELS.show : LABELS.hide);
+  toggle.setAttribute("aria-label", named(toggle, narrow ? "menu" : hidden ? "show" : "hide"));
   toggle.setAttribute("aria-expanded", String(narrow ? shell.dataset["drawer"] === "open" : !hidden));
 }
 
@@ -74,9 +81,10 @@ function drawer(shell: HTMLElement, open: boolean, refocus: boolean): void {
   if (open) shell.dataset["drawer"] = "open";
   else delete shell.dataset["drawer"];
   found.main.toggleAttribute("inert", open);
+  shell.querySelector(":scope > .hv-skip-link")?.toggleAttribute("inert", open);
   found.toggle.setAttribute("aria-expanded", String(open));
   if (open) found.sidebar.querySelector<HTMLElement>(FOCUSABLE)?.focus();
-  else if (refocus) found.toggle.focus();
+  else if (refocus) found.toggle.focus({ preventScroll: true });
   shell.dispatchEvent(new CustomEvent<DrawerChange>("hv-drawer-change", { bubbles: true, detail: { open } }));
 }
 
@@ -95,13 +103,14 @@ function hide(shell: HTMLElement, hidden: boolean): void {
  * `DRAWER_QUERY` it opens the sidebar as a drawer instead: focus moves into
  * it and the rest of the page is inert until Escape, a press on
  * `[data-hv-shell-close]` or a wider screen closes it. Each fires
- * `hv-drawer-change` with `{ open }`. The page scrolls focus clear of the top
- * bar and the banner.
+ * `hv-drawer-change` with `{ open }`.
  */
 export function appShell(root: Document | HTMLElement = document): Cleanup {
   return once(root, "app-shell", () => {
-    const doc = root.ownerDocument ?? (root as Document);
-    const narrow = doc.defaultView!.matchMedia(DRAWER_QUERY);
+    const doc = root instanceof HTMLElement ? root.ownerDocument : root;
+    const view = doc.defaultView;
+    if (!view) return () => {};
+    const narrow = view.matchMedia(DRAWER_QUERY);
     const resized = () => {
       for (const shell of within(root, SHELL)) {
         if (!narrow.matches) drawer(shell, false, false);
@@ -111,21 +120,11 @@ export function appShell(root: Document | HTMLElement = document): Cleanup {
     resized();
     narrow.addEventListener("change", resized);
 
-    const html = doc.documentElement;
-    const padding = html.style.scrollPaddingTop;
-    const clear = new ResizeObserver(() => {
-      const shell = within(root, SHELL)[0];
-      const bar = shell?.querySelector<HTMLElement>(".hv-topbar");
-      if (!shell || !bar) return;
-      const banner = shell.querySelector<HTMLElement>(".hv-banner-slot");
-      html.style.scrollPaddingTop = `${bar.offsetHeight + (banner?.offsetHeight ?? 0) + 16}px`;
-    });
-    for (const el of within(root, `${SHELL} .hv-topbar, ${SHELL} .hv-banner-slot`)) clear.observe(el);
-
     return all(
       listen(root, {
         click(event) {
-          const target = event.target as Element;
+          const target = event.target;
+          if (!(target instanceof Element)) return;
           const shell = target.closest<HTMLElement>(SHELL);
           if (!shell) return;
           if (target.closest(TOGGLE)) {
@@ -138,15 +137,11 @@ export function appShell(root: Document | HTMLElement = document): Cleanup {
         },
         keydown(event) {
           if (event.key !== "Escape" || event.defaultPrevented) return;
-          if ((event.target as Element).closest('[role="menu"], dialog')) return;
+          if (event.target instanceof Element && event.target.closest('[role="menu"], dialog')) return;
           for (const shell of within(root, `${SHELL}[data-drawer="open"]`)) drawer(shell, false, true);
         },
       }),
-      () => {
-        narrow.removeEventListener("change", resized);
-        clear.disconnect();
-        html.style.scrollPaddingTop = padding;
-      },
+      () => narrow.removeEventListener("change", resized),
     );
   });
 }
@@ -161,7 +156,8 @@ export function navGroups(root: Document | HTMLElement = document): Cleanup {
   return once(root, "nav-groups", () =>
     listen(root, {
       click(event) {
-        const button = (event.target as Element).closest<HTMLElement>(GROUP);
+        if (!(event.target instanceof Element)) return;
+        const button = event.target.closest<HTMLElement>(GROUP);
         if (!button) return;
         const name = button.dataset["hvNavGroup"] ?? "";
         const expanded = button.getAttribute("aria-expanded") === "false";
