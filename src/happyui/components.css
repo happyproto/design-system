@@ -10,10 +10,11 @@
   border: 1px solid var(--hv-raised);
   border-radius: var(--hv-radius-button);
   background: var(--hv-raised);
-  color: var(--hv-muted) !important;
+  color: var(--hv-fg) !important;
   font-family: var(--hv-font-sans);
   font-size: var(--hv-text-xs);
-  line-height: 14px;
+  font-weight: var(--hv-weight-medium);
+  line-height: 16px;
   white-space: nowrap;
   text-decoration: none !important;
   overflow: hidden;
@@ -43,14 +44,14 @@
   color: var(--hv-fg) !important;
 }
 .hv-button--primary {
-  background: var(--hv-accent-surface);
-  border-color: var(--hv-accent-surface);
-  color: var(--hv-accent-surface-fg) !important;
+  background: var(--hv-primary);
+  border-color: var(--hv-primary);
+  color: var(--hv-primary-fg) !important;
 }
 .hv-button--primary:hover:not(:disabled):not([aria-disabled="true"]) {
-  background: var(--hv-accent-fill);
-  border-color: var(--hv-accent-fill);
-  color: var(--hv-accent-fg) !important;
+  background: var(--hv-primary-hover);
+  border-color: var(--hv-primary-hover);
+  color: var(--hv-primary-hover-fg) !important;
 }
 .hv-button--primary .hv-button-split {
   border-left-color: color-mix(in srgb, currentColor 30%, transparent);
@@ -95,7 +96,7 @@
   border: 1px solid var(--hv-raised);
   border-radius: var(--hv-radius-button);
   background: var(--hv-raised);
-  color: var(--hv-muted);
+  color: var(--hv-fg-secondary);
   cursor: pointer;
 }
 .hv-icon-button > svg {
@@ -159,20 +160,19 @@
   gap: var(--hv-space-1);
 }
 .hv-field-label {
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-xs);
-  line-height: 14px;
+  font-weight: var(--hv-weight-medium);
+  line-height: var(--hv-leading-snug);
 }
 .hv-field-helper {
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-2xs);
-  line-height: 14px;
+  line-height: var(--hv-leading-snug);
   color: var(--hv-muted);
 }
 .hv-field-error {
-  font-family: var(--hv-font-mono);
-  font-size: var(--hv-text-2xs);
-  line-height: 14px;
+  font-size: var(--hv-text-xs);
+  font-weight: var(--hv-weight-medium);
+  line-height: var(--hv-leading-snug);
   color: var(--hv-danger-text);
 }
 
@@ -183,9 +183,9 @@
   border-radius: var(--hv-radius);
   background: var(--hv-bg);
   color: var(--hv-fg);
-  font-family: var(--hv-font-mono);
+  font-family: var(--hv-font-sans);
   font-size: var(--hv-text-sm);
-  line-height: 14px;
+  line-height: 20px;
 }
 .hv-input::placeholder {
   color: var(--hv-muted);
@@ -219,6 +219,7 @@
   color: var(--hv-badge-fg);
   font-family: var(--hv-font-sans);
   font-size: var(--hv-text-xs);
+  font-weight: var(--hv-weight-medium);
   line-height: 20px;
   white-space: nowrap;
 }
@@ -251,6 +252,7 @@
   display: flex;
   border-radius: var(--hv-radius-button);
   background: var(--hv-surface);
+  box-shadow: inset 0 0 0 1px var(--hv-edge), var(--hv-shadow-card);
 }
 .hv-row:has(.hv-row-link):hover {
   background: var(--hv-raised);
@@ -276,17 +278,16 @@
 }
 .hv-row-title {
   min-width: 0;
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-md);
-  font-weight: 400;
-  line-height: 16px;
+  font-weight: var(--hv-weight-semibold);
+  line-height: var(--hv-leading-tight);
   color: var(--hv-fg);
   overflow-wrap: anywhere;
 }
 .hv-row-kicker {
   display: block;
   font-size: var(--hv-text-xs);
-  line-height: 14px;
+  line-height: var(--hv-leading-snug);
   color: var(--hv-muted);
 }
 .hv-row-link {
@@ -353,7 +354,8 @@
 .hv-fact dt,
 .hv-label {
   font-size: var(--hv-text-2xs);
-  line-height: 12px;
+  font-weight: var(--hv-weight-medium);
+  line-height: var(--hv-leading-snug);
   color: var(--hv-muted);
   text-transform: lowercase;
 }
@@ -365,16 +367,15 @@
   gap: 0;
   padding-left: var(--hv-space-2-5);
   border-left: 2px solid var(--hv-divider);
-  font-family: var(--hv-font-mono);
-  font-size: var(--hv-text-xs);
-  line-height: 14px;
+  font-size: var(--hv-text-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--hv-leading-snug);
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .hv-sub {
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-2xs);
-  line-height: 14px;
+  line-height: var(--hv-leading-snug);
   color: var(--hv-muted);
 }
 .hv-inline {
@@ -392,7 +393,7 @@
 .hv-identity-did {
   font-family: var(--hv-font-mono);
   font-size: var(--hv-text-2xs);
-  line-height: 14px;
+  line-height: var(--hv-leading-snug);
   color: var(--hv-muted);
   overflow-wrap: anywhere;
 }
@@ -419,7 +420,8 @@
   background: var(--hv-border);
 }
 .hv-stat dt {
-  font-size: var(--hv-text-sm);
+  font-size: var(--hv-text-xs);
+  font-weight: var(--hv-weight-medium);
   color: var(--hv-muted);
 }
 .hv-stat dd {
@@ -433,19 +435,17 @@
   display: block;
   text-align: center;
   margin-top: var(--hv-space-1);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-2xs);
   font-weight: 400;
-  line-height: 14px;
+  line-height: var(--hv-leading-snug);
   color: var(--hv-fg);
 }
 .hv-stat-note {
   display: block;
   margin-top: var(--hv-space-1);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-2xs);
   font-weight: 400;
-  line-height: 14px;
+  line-height: var(--hv-leading-snug);
   color: var(--hv-muted);
   text-align: center;
 }
@@ -464,6 +464,9 @@
   overflow-x: auto;
   border-radius: var(--hv-radius-button);
   background: var(--hv-well);
+  outline: 1px solid var(--hv-edge);
+  outline-offset: -1px;
+  box-shadow: var(--hv-shadow-card);
 }
 .hv-table {
   width: 100%;
@@ -481,7 +484,8 @@
 .hv-table thead th {
   background: var(--hv-surface);
   font-size: var(--hv-text-2xs);
-  line-height: 12px;
+  font-weight: var(--hv-weight-medium);
+  line-height: var(--hv-leading-snug);
   color: var(--hv-muted);
   text-transform: lowercase;
   white-space: nowrap;
@@ -620,6 +624,7 @@
   padding: var(--hv-space-12) var(--hv-space-5);
   border-radius: var(--hv-radius-button);
   background: var(--hv-surface);
+  box-shadow: inset 0 0 0 1px var(--hv-edge), var(--hv-shadow-card);
   text-align: center;
   color: var(--hv-muted);
 }
@@ -634,9 +639,8 @@
   color: var(--hv-warning);
 }
 .hv-state-title {
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-md);
-  font-weight: 400;
+  font-weight: var(--hv-weight-semibold);
   line-height: 20px;
   color: var(--hv-fg);
 }
@@ -677,8 +681,8 @@
 .hv-inline-notice {
   padding: var(--hv-space-2) var(--hv-space-2-5);
   border-left: 2px solid var(--hv-accent);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-xs);
+  line-height: var(--hv-leading-normal);
 }
 .hv-inline-notice[data-empty="true"] {
   position: absolute;
@@ -729,7 +733,7 @@
 .hv-disclosure > summary {
   width: fit-content;
   font-size: var(--hv-text-2xs);
-  line-height: 12px;
+  line-height: var(--hv-leading-snug);
   color: var(--hv-muted);
   cursor: pointer;
 }
@@ -741,6 +745,7 @@
   border-top: 0;
   border-radius: var(--hv-radius-button);
   background: var(--hv-surface);
+  box-shadow: inset 0 0 0 1px var(--hv-edge), var(--hv-shadow-card);
 }
 .hv-select {
   min-height: 32px;
@@ -760,16 +765,14 @@
   margin-bottom: var(--hv-space-3);
   padding-left: var(--hv-space-2-5);
   border-left: 2px solid var(--hv-divider);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-xs);
-  line-height: 16px;
+  line-height: var(--hv-leading-normal);
   color: var(--hv-fg);
 }
 .hv-check {
   display: inline-flex;
   align-items: center;
   gap: var(--hv-space-2);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-xs);
 }
 
@@ -880,7 +883,6 @@
   margin-top: auto;
   padding-top: var(--hv-space-2-5);
   border-top: 1px solid var(--hv-divider);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-xs);
   color: var(--hv-accent);
   text-align: right;
@@ -1110,7 +1112,6 @@ svg.hv-logotype {
 }
 .hv-timeline-took {
   margin-left: auto;
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-xs);
   font-variant-numeric: tabular-nums;
   color: var(--hv-fg);
@@ -1135,9 +1136,8 @@ svg.hv-logotype {
   justify-content: space-between;
   gap: var(--hv-space-1) var(--hv-space-3);
   margin-top: var(--hv-space-1);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-2xs);
-  line-height: 14px;
+  line-height: var(--hv-leading-snug);
   color: var(--hv-muted);
 }
 .hv-timeline-detail {
@@ -1172,7 +1172,7 @@ svg.hv-logotype {
 .hv-gate-title {
   margin: 0;
   font-size: var(--hv-text-page);
-  font-weight: 400;
+  font-weight: var(--hv-weight-semibold);
   line-height: 1.2;
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -1191,8 +1191,8 @@ svg.hv-logotype {
   justify-content: center;
 }
 .hv-gate-label {
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-xs);
+  font-weight: var(--hv-weight-medium);
   color: var(--hv-fg);
 }
 .hv-gate-status {
@@ -1240,7 +1240,6 @@ svg.hv-logotype {
 }
 .hv-gate-affix {
   padding-left: var(--hv-space-3);
-  font-family: var(--hv-font-mono);
   color: var(--hv-muted);
 }
 .hv-gate-field input {
@@ -1250,7 +1249,7 @@ svg.hv-logotype {
   border: 0;
   background: transparent;
   color: var(--hv-fg);
-  font-family: var(--hv-font-mono);
+  font-family: var(--hv-font-sans);
   font-size: var(--hv-text-sm);
   outline: none;
 }
@@ -1488,7 +1487,6 @@ svg.hv-logotype {
   gap: var(--hv-space-2) var(--hv-space-6);
   padding-block: var(--hv-space-4);
   border-top: 1px solid var(--hv-border);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-xs);
 }
 
@@ -1501,7 +1499,6 @@ svg.hv-logotype {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-xs);
 }
 .hv-crumbs li + li::before {
@@ -1531,7 +1528,7 @@ svg.hv-logotype {
 .hv-page-intro-title {
   margin: 0;
   font-size: var(--hv-text-title);
-  font-weight: 400;
+  font-weight: var(--hv-weight-semibold);
   line-height: 1.1;
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -1551,6 +1548,7 @@ svg.hv-logotype {
 }
 .hv-page-intro-title--mono {
   font-family: var(--hv-font-mono);
+  font-weight: var(--hv-weight-regular);
   font-size: clamp(22px, 4vw, var(--hv-text-subtitle));
   letter-spacing: 0;
 }
@@ -1564,7 +1562,7 @@ svg.hv-logotype {
 .hv-display {
   margin: 0;
   font-size: clamp(40px, 7vw, var(--hv-text-display));
-  font-weight: 400;
+  font-weight: var(--hv-weight-semibold);
   line-height: 1.02;
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -1603,7 +1601,7 @@ svg.hv-logotype {
   gap: var(--hv-space-3);
   margin: 0;
   font-size: var(--hv-text-page);
-  font-weight: 400;
+  font-weight: var(--hv-weight-semibold);
   line-height: 1.15;
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -1662,6 +1660,7 @@ svg.hv-logotype {
 .hv-callout-title {
   margin: 0;
   font-size: var(--hv-text-md);
+  font-weight: var(--hv-weight-semibold);
 }
 .hv-callout-body {
   display: grid;
@@ -1745,12 +1744,12 @@ svg.hv-logotype {
 .hv-button--secondary {
   background: var(--hv-raised);
   border-color: var(--hv-raised);
-  color: var(--hv-muted) !important;
+  color: var(--hv-fg) !important;
 }
 .hv-icon-button--secondary {
   background: var(--hv-raised);
   border-color: var(--hv-raised);
-  color: var(--hv-muted);
+  color: var(--hv-fg-secondary);
 }
 .hv-badge--neutral {
   background: var(--hv-badge);
@@ -1770,7 +1769,7 @@ svg.hv-logotype {
   border: 0;
   border-radius: var(--hv-radius);
   background: var(--hv-well);
-  color: var(--hv-muted);
+  color: var(--hv-fg-secondary);
   font-size: var(--hv-text-sm);
   line-height: 16px;
   cursor: pointer;
@@ -1801,7 +1800,7 @@ svg.hv-logotype {
   color: var(--hv-fg);
   font-family: var(--hv-font-sans);
   font-size: var(--hv-text-xs);
-  line-height: 14px;
+  line-height: var(--hv-leading-snug);
 }
 .hv-tooltip[hidden] {
   display: none;
@@ -1874,7 +1873,7 @@ svg.hv-logotype {
 /* ---- Setting rows (Figma 11:524, 157:16492) -------------------------- */
 
 /*
- * Label and value anchor to the top. Text starts 8px in, which centres a
+ * Label and value anchor to the top. Text starts 7px in, which centres a
  * one-line label on a 30px control; an input is pulled to 30px with
  * negative margins, so every row's label sits at the same height.
  */
@@ -1890,7 +1889,7 @@ svg.hv-logotype {
 .hv-setting > .hv-setting-text,
 .hv-setting > .hv-setting-label,
 .hv-setting > .hv-setting-value {
-  padding-block: 8px;
+  padding-block: 7px;
 }
 .hv-setting > .hv-input,
 .hv-setting > .hv-field,
@@ -1901,11 +1900,11 @@ svg.hv-logotype {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  font-family: var(--hv-font-mono);
 }
 .hv-setting-label {
   font-size: var(--hv-text-xs);
-  line-height: 14px;
+  font-weight: var(--hv-weight-medium);
+  line-height: 16px;
   color: var(--hv-fg);
 }
 .hv-setting-value {
@@ -1913,9 +1912,8 @@ svg.hv-logotype {
   flex-direction: column;
   align-items: flex-end;
   text-align: right;
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-xs);
-  line-height: 14px;
+  line-height: 16px;
 }
 
 /* ---- Tabs (Figma 21:12386) ------------------------------------------- */
@@ -1937,6 +1935,7 @@ svg.hv-logotype {
   border-bottom: 2px solid transparent;
   color: var(--hv-muted) !important;
   font-size: var(--hv-text-sm);
+  font-weight: var(--hv-weight-medium);
   text-decoration: none !important;
   white-space: nowrap;
 }
@@ -1991,8 +1990,8 @@ button.hv-tab {
   border-radius: calc(var(--hv-radius-button) - 2px);
   background: transparent;
   color: var(--hv-muted);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-xs);
+  font-weight: var(--hv-weight-medium);
   line-height: 16px;
   cursor: pointer;
 }
@@ -2017,7 +2016,6 @@ button.hv-tab {
   gap: var(--hv-space-3);
 }
 .hv-pager-status {
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-xs);
   color: var(--hv-muted);
   font-variant-numeric: tabular-nums;
@@ -2058,7 +2056,7 @@ button.hv-tab {
   background: transparent;
   color: var(--hv-fg);
   font-size: var(--hv-text-xs);
-  line-height: 14px;
+  line-height: 18px;
   text-align: left;
   cursor: pointer;
 }
@@ -2092,8 +2090,8 @@ button.hv-tab {
   min-width: 0;
 }
 .hv-menu-detail {
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-2xs);
+  line-height: var(--hv-leading-snug);
   color: var(--hv-muted);
 }
 .hv-menu-item--muted {
@@ -2120,7 +2118,6 @@ button.hv-tab {
   border-color: var(--hv-input-border);
   background: var(--hv-bg);
   color: var(--hv-fg) !important;
-  font-family: var(--hv-font-mono);
 }
 .hv-menu--fill > .hv-button > .hv-button-body {
   flex: 1;
@@ -2211,9 +2208,8 @@ button.hv-tab {
 .hv-dialog-title {
   margin: 0;
   padding-top: 6px;
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-md);
-  font-weight: 400;
+  font-weight: var(--hv-weight-semibold);
   line-height: 20px;
   overflow-wrap: anywhere;
 }
@@ -2344,7 +2340,7 @@ button.hv-tab {
   gap: var(--hv-space-2);
   padding: 0 0 var(--hv-space-3);
   border-right: 0.5px solid var(--hv-divider);
-  background: var(--hv-bg);
+  background: var(--hv-chrome);
 }
 /* The top bar's height, so their bottom borders meet. */
 .hv-sidebar-head {
@@ -2415,8 +2411,10 @@ button.hv-tab {
   background: transparent;
   /* Figma's label colour fails 4.5:1; the muted token passes. */
   color: var(--hv-muted);
-  font-size: var(--hv-text-xs);
-  line-height: 14px;
+  font-size: var(--hv-text-2xs);
+  font-weight: var(--hv-weight-semibold);
+  letter-spacing: 0.06em;
+  line-height: 16px;
   text-transform: uppercase;
   text-align: left;
   cursor: pointer;
@@ -2441,7 +2439,7 @@ button.hv-tab {
   gap: var(--hv-space-2);
   padding: var(--hv-space-2) var(--hv-space-4) var(--hv-space-2) var(--hv-space-2-5);
   border-radius: var(--hv-radius-nav);
-  color: var(--hv-muted) !important;
+  color: var(--hv-fg-secondary) !important;
   font-size: var(--hv-text-sm);
   line-height: 16px;
   text-decoration: none !important;
@@ -2458,6 +2456,10 @@ a.hv-nav-item:hover {
 a.hv-nav-item[aria-current="page"]:hover {
   background: var(--hv-accent-surface);
   color: var(--hv-accent-surface-fg) !important;
+  font-weight: var(--hv-weight-medium);
+}
+.hv-nav-item[aria-current="page"] > svg {
+  color: var(--hv-accent-fill);
 }
 .hv-nav-item[aria-disabled="true"] {
   opacity: 0.6;
@@ -2474,7 +2476,7 @@ a.hv-nav-item[aria-current="page"]:hover {
 @media (hover: none) {
   a.hv-nav-item:hover:not([aria-current="page"]) {
     background: transparent;
-    color: var(--hv-muted) !important;
+    color: var(--hv-fg-secondary) !important;
   }
 }
 
@@ -2527,10 +2529,9 @@ a.hv-nav-item[aria-current="page"]:hover {
   display: flex;
   align-items: center;
   gap: var(--hv-space-2-5);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-xs);
   /* Room for descenders. */
-  line-height: 18px;
+  line-height: 20px;
   white-space: nowrap;
   overflow: hidden;
 }
@@ -2549,6 +2550,9 @@ a.hv-nav-item[aria-current="page"]:hover {
 .hv-breadcrumb li:last-child,
 .hv-breadcrumb li:last-child::before {
   color: var(--hv-fg);
+}
+.hv-breadcrumb li:last-child {
+  font-weight: var(--hv-weight-medium);
 }
 .hv-breadcrumb a {
   color: inherit !important;
@@ -2667,7 +2671,6 @@ a.hv-nav-item[aria-current="page"]:hover {
 }
 .hv-save-bar-status {
   margin: 0;
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-xs);
 }
 .hv-save-bar-actions {
@@ -2754,7 +2757,7 @@ a.hv-nav-item[aria-current="page"]:hover {
   border-radius: var(--hv-radius-nav);
   color: var(--hv-fg);
   font-size: var(--hv-text-xs);
-  line-height: 14px;
+  line-height: var(--hv-leading-snug);
   cursor: pointer;
 }
 .hv-typeahead-option[aria-selected="true"],
@@ -2790,7 +2793,7 @@ a.hv-nav-item[aria-current="page"]:hover {
 .hv-search .hv-input {
   width: 100%;
   padding-right: calc(var(--hv-space-1) + 28px);
-  font-size: var(--hv-text-2xs);
+  font-size: var(--hv-text-xs);
 }
 .hv-search .hv-input::-webkit-search-cancel-button {
   appearance: none;
@@ -2822,9 +2825,9 @@ a.hv-nav-item[aria-current="page"]:hover {
 }
 .hv-count {
   color: var(--hv-muted);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-2xs);
-  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--hv-leading-snug);
 }
 .hv-toolbar > .hv-count {
   align-self: center;
@@ -2871,6 +2874,7 @@ a.hv-nav-item[aria-current="page"]:hover {
   padding: var(--hv-space-3);
   border-radius: var(--hv-radius-button);
   background: var(--hv-surface);
+  box-shadow: inset 0 0 0 1px var(--hv-edge), var(--hv-shadow-card);
 }
 /* Inputs line up whether or not a filter has sub-labels. */
 .hv-filter-grid {
@@ -2919,6 +2923,9 @@ a.hv-nav-item[aria-current="page"]:hover {
   margin: 0;
   border-radius: var(--hv-radius-button);
   background: var(--hv-surface);
+  outline: 1px solid var(--hv-edge);
+  outline-offset: -1px;
+  box-shadow: var(--hv-shadow-card);
   overflow: hidden;
 }
 .hv-code-head {
@@ -2938,8 +2945,8 @@ a.hv-nav-item[aria-current="page"]:hover {
   padding: var(--hv-space-2) 0;
   overflow: auto;
   font-family: var(--hv-font-mono);
-  font-size: 11px;
-  line-height: 15.4px;
+  font-size: var(--hv-text-xs);
+  line-height: 1.55;
 }
 .hv-code-line {
   display: block;
@@ -2973,4 +2980,13 @@ a.hv-nav-item[aria-current="page"]:hover {
 }
 [data-hv-copy][data-failed] {
   color: var(--hv-danger-text);
+}
+
+/* iOS zooms into a focused field under 16px. */
+@media (max-width: 720px) {
+  .hv-input,
+  .hv-select,
+  .hv-search .hv-input {
+    font-size: 16px;
+  }
 }

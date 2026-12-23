@@ -1,7 +1,8 @@
 /**
  * Gates for HappyUI (src/happyui). HappyUI is gated at WCAG AA: 4.5:1 for
- * text, 3:1 for control boundaries (Trezy, Dec 10). The --hp-* palette keeps
- * its AAA gate in contrast.test.ts.
+ * text, 3:1 for control boundaries (Trezy, Dec 10), and its reading colours
+ * at APCA Lc 60, which WCAG 2 overstates on dark grounds. The --hp-* palette
+ * keeps its AAA gate in contrast.test.ts.
  */
 import { describe, expect, test } from "bun:test";
 import { converter, parse } from "culori";
@@ -49,10 +50,15 @@ function resolve(theme: Theme, name: string): string {
 
 const toRgb = converter("rgb");
 
-function luminance(color: string): number {
+function rgbOf(color: string): { r: number; g: number; b: number } {
   const parsed = parse(color);
   const rgb = parsed && toRgb(parsed);
   if (!rgb) throw new Error(`not a colour: ${color}`);
+  return rgb;
+}
+
+function luminance(color: string): number {
+  const rgb = rgbOf(color);
   const channel = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   return 0.2126 * channel(rgb.r) + 0.7152 * channel(rgb.g) + 0.0722 * channel(rgb.b);
 }
@@ -62,11 +68,26 @@ function ratio(a: string, b: string): number {
   return (x + 0.05) / (y + 0.05);
 }
 
-const TEXT = ["--hv-fg", "--hv-muted", "--hv-accent", "--hv-success-text", "--hv-danger-text", "--hv-warning-text"];
+/** APCA 0.0.98G-4g lightness contrast, as a magnitude. */
+function apca(text: string, ground: string): number {
+  const screen = (color: string) => {
+    const { r, g, b } = rgbOf(color);
+    const y = 0.2126729 * r ** 2.4 + 0.7151522 * g ** 2.4 + 0.072175 * b ** 2.4;
+    return y > 0.022 ? y : y + (0.022 - y) ** 1.414;
+  };
+  const [t, g] = [screen(text), screen(ground)];
+  const contrast = Math.abs(g > t ? (g ** 0.56 - t ** 0.57) * 1.14 : (g ** 0.65 - t ** 0.62) * 1.14);
+  return contrast < 0.1 ? 0 : (contrast - 0.027) * 100;
+}
+
+const TEXT = ["--hv-fg", "--hv-fg-secondary", "--hv-muted", "--hv-accent", "--hv-success-text", "--hv-danger-text", "--hv-warning-text"];
+const READING = ["--hv-fg", "--hv-fg-secondary", "--hv-muted", "--hv-accent"];
 const GROUNDS = ["--hv-bg", "--hv-surface", "--hv-raised", "--hv-well"];
 const PAIRS: [string, string][] = [
   ["--hv-accent-surface-fg", "--hv-accent-surface"],
   ["--hv-accent-fg", "--hv-accent-fill"],
+  ["--hv-primary-fg", "--hv-primary"],
+  ["--hv-primary-hover-fg", "--hv-primary-hover"],
   ["--hv-badge-fg", "--hv-badge"],
   ["--hv-success-text", "--hv-success-surface"],
   ["--hv-warning-text", "--hv-warning-surface"],
@@ -78,6 +99,7 @@ const BOUNDARIES: [string, string][] = [
   ["--hv-input-border", "--hv-surface"],
   ["--hv-focus", "--hv-bg"],
   ["--hv-focus", "--hv-surface"],
+  ["--hv-primary", "--hv-bg"],
 ];
 
 describe("HappyUI contrast (AA)", () => {
@@ -107,6 +129,49 @@ describe("HappyUI contrast (AA)", () => {
       }
     }
   }
+});
+
+describe("HappyUI contrast (APCA)", () => {
+  for (const [name, theme] of Object.entries(themes)) {
+    for (const fg of READING) {
+      for (const bg of GROUNDS) {
+        test(`${name}: ${fg} on ${bg} is at least Lc 60`, () => {
+          expect(apca(resolve(theme, fg), resolve(theme, bg))).toBeGreaterThanOrEqual(60);
+        });
+      }
+    }
+  }
+
+  test("light: a link is 3:1 from the text around it, so it reads as a link without an underline", () => {
+    expect(ratio(resolve(themes.light!, "--hv-accent"), resolve(themes.light!, "--hv-fg"))).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("HappyUI type", () => {
+  test("no size token is under 12px", () => {
+    const sizes = Object.entries(dark).filter(([name]) => name.startsWith("--hv-text-"));
+    expect(sizes.filter(([, value]) => parseFloat(value) < 12)).toEqual([]);
+  });
+
+  test("no rule sets text under 12px", () => {
+    const literal = [...styles.matchAll(/font-size:\s*([\d.]+)px/g)].map((m) => Number(m[1]));
+    expect(literal.filter((px) => px < 12)).toEqual([]);
+  });
+
+  test("Space Mono sets data and code, not words", () => {
+    const mono = [...styles.matchAll(/([^{}]+)\{[^}]*font-family:\s*var\(--hv-font-mono\)/g)].map((m) => m[1]!.trim());
+    expect(mono).toEqual([
+      ".hv-root .hv-mono",
+      ".hv-row-open",
+      ".hv-identity-did",
+      ".hv-gate-status code",
+      ".hv-site-tag",
+      ".hv-page-intro-title--mono",
+      ".hv-section-intro-eyebrow",
+      ".hv-typeahead-detail",
+      ".hv-code pre",
+    ]);
+  });
 });
 
 describe("HappyUI chart series", () => {
