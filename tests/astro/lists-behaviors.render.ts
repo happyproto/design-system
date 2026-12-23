@@ -422,6 +422,28 @@ describe("copyButtons", () => {
     vi.unstubAllGlobals();
   });
 
+  for (const [wait, limit] of [
+    ["30000", 30_000],
+    ["soon", COPY_WAIT_MS],
+  ] as const) {
+    test(`waits ${limit}ms for promised text where its data-hv-copy-wait is "${wait}"`, async () => {
+      vi.useFakeTimers();
+      const write = vi.fn((items: { data: Record<string, Promise<Blob>> }[]) => items[0]!.data["text/plain"]!.then(() => undefined));
+      vi.stubGlobal("navigator", { clipboard: { write, writeText: vi.fn() } });
+      vi.stubGlobal("ClipboardItem", class { constructor(readonly data: Record<string, Promise<Blob>>) {} });
+      document.body.innerHTML = failing;
+      $("copy").dataset["hvCopyWait"] = wait;
+      bind(copyButtons());
+      answer(new Promise(() => {}));
+      $("copy").click();
+      await vi.advanceTimersByTimeAsync(limit - 1);
+      expect($("copy").getAttribute("aria-busy")).toBe("true");
+      await vi.advanceTimersByTimeAsync(1);
+      expect($("copy").hasAttribute("data-failed")).toBe(true);
+      vi.unstubAllGlobals();
+    });
+  }
+
   test("shows that it failed where there's no clipboard", () => {
     vi.stubGlobal("navigator", {});
     document.body.innerHTML = failing;

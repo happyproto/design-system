@@ -118,3 +118,8 @@ test("CopyButton carries its value, its name, and a live region for Copied", asy
   expect(html).toContain(`<span class="hv-visually-hidden" aria-live="polite" data-hv-copy-said data-copied-text="Copied" data-failed-text="Couldn't copy"></span>`);
   expect(html).toMatch(/<svg[^>]*data-icon="failed"/);
 });
+
+test("CopyButton tells its behaviour how long to wait for text", async () => {
+  const html = await render(CopyButton, { props: { label: "Copy the install", wait: 30_000 } });
+  expect(html).toContain(' data-hv-copy data-hv-copy-wait="30000">');
+});
