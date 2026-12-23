@@ -7,6 +7,7 @@
 .hv-button {
   display: inline-flex;
   align-items: stretch;
+  padding: 0;
   border: 1px solid var(--hv-raised);
   border-radius: var(--hv-radius-button);
   background: var(--hv-raised);
