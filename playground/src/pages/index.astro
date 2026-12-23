@@ -34,6 +34,32 @@ const names24 = Object.keys(icons24) as Icon24Name[];
       {names24.map((name) => <li><Icon grid={24} name={name} /><span class="hv-mono">{name}</span></li>)}
     </ul>
   </SiteSection>
+  <SiteSection split labelledby="reference">
+    <SectionIntro id="reference" title="Reference table" icon="docs">Stacks when its column is 40rem or narrower.</SectionIntro>
+    <div class="hv-table-wrap reference">
+      <table class="hv-table hv-table--stack-container" role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader">setting</th>
+            <th role="columnheader">default</th>
+            <th role="columnheader">what it does</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr role="row">
+            <td role="cell" class="hv-mono" data-label="setting">port</td>
+            <td role="cell" data-label="default"><code>3000</code></td>
+            <td role="cell" data-label="what it does">Port to listen on. An unreadable value means <code>3000</code>. <code>config.toml</code>: <code>[dev] port</code>, under <code>dev</code> only.</td>
+          </tr>
+          <tr role="row">
+            <td role="cell" class="hv-mono" data-label="setting">log_level</td>
+            <td role="cell" data-label="default"><code>info</code></td>
+            <td role="cell" data-label="what it does">One of <code>error</code>, <code>warn</code>, <code>info</code>, or <code>debug</code>. <a href="/shell/observability/">Observability</a> shows the logs.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </SiteSection>
   <SiteSection labelledby="fade">
     <SectionIntro id="fade" title="Scroll fade" icon="arrow" />
     <ScrollFade label="Wide table">
@@ -62,5 +88,12 @@ const names24 = Object.keys(icons24) as Icon24Name[];
   }
   .wide {
     min-width: 90rem;
+  }
+  .reference code {
+    padding: 0 var(--hv-space-1);
+    border-radius: var(--hv-radius-button);
+    background: var(--hv-raised);
+    font-family: var(--hv-font-mono);
+    font-size: var(--hv-text-xs);
   }
 </style>

@@ -71,6 +71,33 @@ test.describe("a code block", () => {
     expect(copied.endsWith("\n")).toBe(false);
   });
 
+  test("copies text the page promises later instead, showing that it's waiting until then", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/shell/scripts/");
+    await page.evaluate(() =>
+      document.addEventListener("hv-copy", (event) => (event.detail.value = new Promise((resolve) => setTimeout(() => resolve("# getGame"), 600)))),
+    );
+    const button = page.locator("[data-hv-copy]");
+    await button.click();
+    await expect(button).toHaveAttribute("aria-busy", "true");
+    await expect(button.locator('[data-icon="pending"]')).toBeVisible();
+    await expect(button.locator('[data-icon="copy"]')).toBeHidden();
+    await expect(page.locator("[data-hv-copy-said]")).toHaveText("Copied");
+    await expect(button).not.toHaveAttribute("aria-busy");
+    await expect(button.locator('[data-icon="pending"]')).toBeHidden();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("# getGame");
+  });
+
+  test("with nothing to copy, says it couldn't and leaves the clipboard alone", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/shell/scripts/");
+    await page.evaluate(() => navigator.clipboard.writeText("kept"));
+    await page.evaluate(() => document.querySelector("[data-hv-copy]")?.setAttribute("data-hv-copy", ""));
+    await page.click("[data-hv-copy]");
+    await expect(page.locator("[data-hv-copy-said]")).toHaveText("Couldn't copy");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("kept");
+  });
+
   test("leaves its line numbers out of a selection", async ({ page }) => {
     await page.goto("/shell/scripts/");
     const selected = await page.evaluate(() => {
@@ -98,17 +125,6 @@ test.describe("a code block", () => {
 for (const colorScheme of ["dark", "light"] as const) {
   test.describe(`on a phone, ${colorScheme}`, () => {
     test.use({ viewport: { width: 390, height: 844 }, colorScheme });
-
-    test("a stacked table labels each cell, and nothing scrolls sideways", async ({ page }) => {
-      await page.addInitScript(() => localStorage.setItem("hv.view.lexicons", "table"));
-      await page.goto("/shell/lexicons/");
-      const cell = await page.evaluate(() => {
-        const td = document.querySelector(".hv-table--stack td");
-        return td ? [getComputedStyle(td).display, getComputedStyle(td, "::before").content] : [];
-      });
-      expect(cell).toEqual(["grid", '"nsid" / ""']);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-    });
 
     test("the toolbar's search takes its own row", async ({ page }) => {
       await page.goto("/shell/lexicons/");

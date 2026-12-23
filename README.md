@@ -198,7 +198,7 @@ styles its own elements with them.
 | `hv-notice` | A one-line note; `--danger` |
 | `hv-row` / `hv-card` | A ruled row or card: `hv-row-main`, `hv-row-head`, `hv-row-title`, `hv-row-foot`, and `hv-row-link` or `hv-row-button` to open it |
 | `hv-facts` / `hv-stats` | Labelled values (`hv-fact`) and stat tiles (`hv-stat`) |
-| `hv-table` | A grid table in an `hv-table-wrap`, with lowercase headers as Figma has them; `hv-table--keep-case` keeps them as written. `hv-table--stack` makes each row a card at 720px and below, each cell labelled by its `data-label`; give its elements their `role`s (`table`, `rowgroup`, `row`, `columnheader`, and `cell`), which some browsers drop once a table isn't laid out as one. |
+| `hv-table` | A grid table in an `hv-table-wrap`, with lowercase headers as Figma has them; `hv-table--keep-case` keeps them as written. `hv-table--stack` makes each row a card at 720px and below, each cell labelled above its value by its `data-label`, and `hv-table--stack-container` does the same once its `hv-table-wrap` is 40rem or narrower (the wrap takes its parent's full width, so give it a parent with a definite width, not an `auto` grid column); give its elements their `role`s (`table`, `rowgroup`, `row`, `columnheader`, and `cell`), which some browsers drop once a table isn't laid out as one. |
 | `hv-checklist` | Checks that pass or say what's wrong: `hv-checklist-ok`, `-warn` or `-failed` |
 | `hv-timeline` | Steps down a rail: `hv-timeline-step` with `data-status` of `done`, `running` or `failed` |
 | `hv-gate` | A page before the app: `hv-gate-column`, `-logo`, `-title`, `-purpose`, `-form`, `-label`, `-field` with an `-affix`, `-status`, `-consent` and `-note` |
@@ -262,9 +262,9 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 | `SiteHeader` | The sticky site bar: a skip link (`skipLabel`), a `brand` slot, an optional tag, nav links with `aria-current`, and an `actions` slot. Below 640px, or 800px with `wrapAt="50rem"`, the links wrap to a scrolling row. A logotype in the brand slot is 26px tall, 22px once the links wrap. Its height, border included, is `--hv-topbar-h`. |
 | `SiteFooter` | Labelled columns of links (each with an optional `note`, or `mono`), then the default slot as the base row |
 | `SiteSection` | A ruled band of a page; `split` puts the heading beside the content from 1120px, `4/8` (or `true`) or `5/7` |
-| `PageIntro` | `Crumbs`, the page's `h1` (`mono` for identifiers, `titleProps` for its attributes) and a lede, padded by `--hv-page-intro-padding` |
+| `PageIntro` | `Crumbs` (`crumbsProps` for their attributes, such as `data-pagefind-ignore`), the page's `h1` (`mono` for identifiers, `titleProps` for its attributes) with an `actions` slot beside it, and a lede, padded by `--hv-page-intro-padding` |
 | `SectionIntro` | A section's `h2` (or `h3` with `level={3}`) with an optional icon and `eyebrow`, and a line from the default slot, which can hold paragraphs. `class` and `lineClass` pass through. |
-| `Crumbs` | A breadcrumb `nav` with `//` between crumbs; a trailing crumb without a link is the current page. `variant="bar"` is the app top bar's `hv-breadcrumb`, whose last crumb is always the page. |
+| `Crumbs` | A breadcrumb `nav` with `//` between crumbs; a trailing crumb without a link is the current page. `variant="bar"` is the app top bar's `hv-breadcrumb`, whose last crumb is always the page. Other attributes go on the `nav`. |
 | `Callout` | A note beside the content, with an optional `title`; `tone` is `note`, `tip`, `caution` or `danger`, and names an untitled one |
 | `Icon` | A 16px glyph from `behaviors/icons.ts`. `name` picks from `icons`, drawn on a 16-unit grid at a 1.3 stroke. With `grid={24}` it picks from `icons24`, the dashboard's set, drawn on a 24-unit grid at 1.75, plus `grid` and `monitor` as the Figma file draws them, at 2.25. Components that take an `icon` take either: a name from `icons`, or `{ grid: 24, name }`. |
 | `Logotype` | A product's mark, drawn inline from its SVG markup (`svg`, as an `?raw` import gives it) and named by `alt`. What it draws in `currentColor` follows the theme. An empty `alt` hides it from assistive tech, for when a link or heading around it already has the name. |
@@ -299,7 +299,7 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 | `ListControls` | A list's sort field, its direction, and Filters, for `id`: `sorts`, `sort`, `descending`, and `filters`. The labels are props. |
 | `ListFilters` | The panel Filters opens, for the same `id`: a menu for each `choice` filter, and two ends for each `dates` or `numbers` range, then Clear filters |
 | `CodeBlock` | Read-only code with numbered lines under a head naming it, which also names the scrolling code. `marks` marks lines by number; `copyLabel` adds a copy button. |
-| `CopyButton` | An icon button that copies its `value`, then shows a check and says Copied (`copiedText`). Where the clipboard refuses or there is none, it shows a warning and says Couldn't copy (`failedText`). |
+| `CopyButton` | An icon button that copies its `value`, then shows a check and says Copied (`copiedText`). For text the page has to fetch, leave `value` out and answer its `hv-copy` event; it shows a spinner while it waits. With nothing to copy, or where the clipboard refuses or there is none, it shows a warning and says Couldn't copy (`failedText`). |
 
 The frame classes go on the page itself: `hv-site` on `<body>` makes a
 full-height column, `hv-site-main` is the content between the header and the
@@ -374,7 +374,7 @@ components, and a git dependency needs no build step.
 | `viewToggles(root?)` | A `[data-hv-view-toggle]` press switches its list between `list` and `table`, keeps the choice under `viewKey(list)` (`hv.view.<list>`), sets `data-view` on the element it controls, and fires `hv-view-change` with `{ list, view }`. |
 | `listControls(root?)` | Each change to a list's sort, direction, or filters updates their labels and fires `hv-list-change` on the controls with `{ list, state }`. `readList(id)` reads the state; `setListState(id, state)` puts one in without firing. |
 | `applyList(items, state, sorts, filters, tieBreak)` | The items that pass every filter, sorted, with missing values last; `passes()` and `activeFilters()` are its parts. |
-| `copyButtons(root?)` | A `[data-hv-copy]` press copies its value, then shows `data-copied`, or `data-failed` if the copy fails, for `COPIED_MS`. |
+| `copyButtons(root?)` | A `[data-hv-copy]` press copies its value, then shows `data-copied`, or `data-failed` if the copy fails, for `COPIED_MS`. It first sends a bubbling `hv-copy` event; a listener that sets `event.detail.value` to a `Promise<string>` has that copied instead, with the button `aria-busy` until it settles. An empty value, fixed or promised, fails rather than emptying the clipboard. |
 | `pickMenuItem(menu, value)` | Checks a menu's radio item by value, as a choice from its list would. |
 | `fill(template, values)`, `icon(ref)`, `glyph(ref)` | Browser rendering, above. `glyph()` gives an icon's `<svg>` attributes and path; `iconProps(ref)` gives the `Icon` props for an `IconRef`. |
 
@@ -495,7 +495,7 @@ The dashboard's plan (HAP-803) asked nine questions. In short:
 8. **Testing**: Vitest, with Astro's container API for components and
    happy-dom for behaviours (`tests/astro`), and Playwright on the built
    playground for focus, scroll, and layout (`tests/browser`), in Chromium,
-   with the unsaved-changes checks in WebKit too.
+   with the unsaved-changes and stacked-table checks in WebKit too.
 9. **Releases**: every `feat:` or `fix:` merged to `main` publishes a version.
 
 ## Theming

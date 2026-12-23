@@ -25,7 +25,7 @@ export { menus, menuItemLabel, pickMenuItem, type MenuSelect } from "./menu.js";
 export { toaster, toast, toasts, dismissToast, TOAST_MS, type Toast, type ToastTone } from "./toast.js";
 export { tooltips, TOOLTIP_HIDE_MS } from "./tooltip.js";
 export { searchFields } from "./search.js";
-export { copyButtons, COPIED_MS } from "./copy.js";
+export { copyButtons, COPIED_MS, type CopyRequest } from "./copy.js";
 export { viewToggles, viewKey, type ViewChange, type ViewMode } from "./view-toggle.js";
 export {
   activeFilters,

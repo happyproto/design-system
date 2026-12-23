@@ -191,6 +191,25 @@ describe("dialogs", () => {
     cleanup();
   });
 
+  test("a hand-written dialog it opened gives focus back and says how it closed; one opened elsewhere is left alone", () => {
+    const cleanup = bind(dialogs());
+    const events = heard("hv-dialog-close");
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      '<button id="opener" data-hv-open="plain">Open</button><dialog id="plain"><button id="done" data-hv-close="done">Done</button></dialog>',
+    );
+    const dialog = $<HTMLDialogElement>("plain");
+    $("opener").click();
+    $("done").focus();
+    $("done").click();
+    expect(document.activeElement).toBe($("opener"));
+    dialog.showModal();
+    dialog.close("by hand");
+    expect(events.map((e) => e.detail)).toEqual([{ returnValue: "done" }]);
+    events.stop();
+    cleanup();
+  });
+
   test("a press that starts and ends on the backdrop closes a sheet; inside it doesn't", () => {
     const cleanup = bind(dialogs());
     const dialog = render("sheet");

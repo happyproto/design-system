@@ -499,8 +499,8 @@
 .hv-table--keep-case thead th {
   text-transform: none;
 }
-/* A stacked table: at 720px and below, each row is a card and each cell
- * shows its column from data-label. */
+/* A stacked table: at 720px and below, each row is a card, and each cell
+ * shows its column from data-label above its value. */
 @media (max-width: 720px) {
   .hv-table--stack thead {
     position: absolute;
@@ -512,7 +512,8 @@
   }
   .hv-table--stack,
   .hv-table--stack tbody,
-  .hv-table--stack tr {
+  .hv-table--stack tr,
+  .hv-table--stack td {
     display: block;
   }
   .hv-table--stack tr {
@@ -522,9 +523,6 @@
     background: var(--hv-surface);
   }
   .hv-table--stack td {
-    display: grid;
-    grid-template-columns: minmax(5rem, 30%) minmax(0, 1fr);
-    gap: var(--hv-space-3);
     padding-block: var(--hv-space-1);
     background: none;
     overflow-wrap: anywhere;
@@ -532,18 +530,66 @@
   .hv-table--stack td[data-label]::before {
     content: attr(data-label);
     content: attr(data-label) / "";
+    display: block;
     color: var(--hv-muted);
     font-size: var(--hv-text-2xs);
-    line-height: 20px;
+    line-height: 16px;
     text-transform: lowercase;
   }
   .hv-table--stack.hv-table--keep-case td[data-label]::before {
     text-transform: none;
   }
-  .hv-table--stack td:not([data-label]) {
+  .hv-table--stack .hv-actions-cell {
+    text-align: left;
+  }
+}
+
+/* The same, when the table's hv-table-wrap, or another container named
+ * hv-table, is 40rem wide or less. A container doesn't size to its content,
+ * so the wrap takes its parent's width. */
+.hv-table-wrap:has(> .hv-table--stack-container) {
+  container: hv-table / inline-size;
+  inline-size: 100%;
+}
+@container hv-table (max-width: 40rem) {
+  .hv-table--stack-container thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .hv-table--stack-container,
+  .hv-table--stack-container tbody,
+  .hv-table--stack-container tr,
+  .hv-table--stack-container td {
     display: block;
   }
-  .hv-table--stack .hv-actions-cell {
+  .hv-table--stack-container tr {
+    padding-block: var(--hv-space-2);
+  }
+  .hv-table--stack-container tbody tr:nth-child(even) {
+    background: var(--hv-surface);
+  }
+  .hv-table--stack-container td {
+    padding-block: var(--hv-space-1);
+    background: none;
+    overflow-wrap: anywhere;
+  }
+  .hv-table--stack-container td[data-label]::before {
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    display: block;
+    color: var(--hv-muted);
+    font-size: var(--hv-text-2xs);
+    line-height: 16px;
+    text-transform: lowercase;
+  }
+  .hv-table--stack-container.hv-table--keep-case td[data-label]::before {
+    text-transform: none;
+  }
+  .hv-table--stack-container .hv-actions-cell {
     text-align: left;
   }
 }
@@ -1474,6 +1520,18 @@ svg.hv-logotype {
   letter-spacing: -0.01em;
   text-wrap: balance;
   overflow-wrap: anywhere;
+}
+.hv-page-intro-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hv-space-3) var(--hv-space-6);
+}
+.hv-page-intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hv-space-2);
 }
 .hv-page-intro-title--mono {
   font-family: var(--hv-font-mono);
@@ -2892,7 +2950,9 @@ a.hv-nav-item[aria-current="page"]:hover {
 }
 [data-hv-copy]:not([data-copied]) > [data-icon="copied"],
 [data-hv-copy]:not([data-failed]) > [data-icon="failed"],
-[data-hv-copy]:is([data-copied], [data-failed]) > [data-icon="copy"] {
+[data-hv-copy]:not([aria-busy="true"]) > [data-icon="pending"],
+[data-hv-copy]:is([data-copied], [data-failed]) > [data-icon="copy"],
+[data-hv-copy][aria-busy="true"]:has(> [data-icon="pending"]) > [data-icon="copy"] {
   display: none;
 }
 [data-hv-copy][data-failed] {

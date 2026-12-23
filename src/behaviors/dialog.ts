@@ -95,9 +95,9 @@ export function dialogs(root: Document | HTMLElement = document): Cleanup {
         },
         close(event) {
           const dialog = event.target;
-          if (!managed(dialog)) return;
+          if (!(dialog instanceof HTMLDialogElement) || !(managed(dialog) || OPENER in dialog)) return;
           const opener = (dialog as Remembered)[OPENER];
-          (dialog as Remembered)[OPENER] = null;
+          delete (dialog as Remembered)[OPENER];
           if (opener?.isConnected) opener.focus();
           dialog.dispatchEvent(
             new CustomEvent<DialogClose>("hv-dialog-close", { bubbles: true, detail: { returnValue: dialog.returnValue } }),
