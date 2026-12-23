@@ -270,3 +270,54 @@ test.describe("with the bar showing", () => {
     expect(margin).toBe("0px");
   });
 });
+
+for (const main of ["focusable", "not focusable"] as const) {
+  test.describe(`with the bar showing and the main ${main}`, () => {
+    test.use({ viewport: { width: 1280, height: 800 } });
+
+    test.beforeEach(async ({ page }) => {
+      await page.goto("/app/");
+      await dirty(page);
+      if (main === "not focusable") await page.evaluate(() => document.querySelector("#main")?.removeAttribute("tabindex"));
+    });
+
+    test("pressing a tall textarea's label leaves the page where it was", async ({ page }) => {
+      const [y, x, at] = await page.evaluate(() => {
+        document
+          .querySelector("#client [data-hv-save-bar]")
+          ?.insertAdjacentHTML("beforebegin", '<div class="hv-field"><label for="notes">Notes</label><textarea id="notes" style="display: block; width: 100%; height: 648px"></textarea></div>');
+        const area = document.querySelector("#notes");
+        if (area) window.scrollTo(0, area.getBoundingClientRect().top + window.scrollY - 100);
+        const label = document.querySelector('label[for="notes"]')?.getBoundingClientRect();
+        return [Math.round(window.scrollY), Math.round((label?.left ?? NaN) + 8), Math.round((label?.top ?? NaN) + (label?.height ?? NaN) / 2)];
+      });
+      await page.mouse.click(x!, at!);
+      await expect(page.locator("#notes")).toBeFocused();
+      await frames(page);
+      expect(await scrollY(page)).toBe(y);
+    });
+
+    test("a press that focuses a tall editor from script leaves the page where it was", async ({ page }) => {
+      const [y, x] = await page.evaluate(() => {
+        document
+          .querySelector("#client [data-hv-save-bar]")
+          ?.insertAdjacentHTML(
+            "beforebegin",
+            '<div style="display: flex"><div id="gutter" style="inline-size: 40px">1</div><div id="editor" contenteditable="true" aria-label="Source" style="flex: 1; block-size: 648px"></div></div>',
+          );
+        const editor = document.querySelector<HTMLElement>("#editor");
+        const gutter = document.querySelector<HTMLElement>("#gutter");
+        gutter?.addEventListener("mousedown", (event) => {
+          event.preventDefault();
+          editor?.focus();
+        });
+        if (editor) window.scrollTo(0, editor.getBoundingClientRect().top + window.scrollY - 100);
+        return [Math.round(window.scrollY), Math.round((gutter?.getBoundingClientRect().left ?? NaN) + 20)];
+      });
+      await page.mouse.click(x!, 300);
+      await expect(page.locator("#editor")).toBeFocused();
+      await frames(page);
+      expect(await scrollY(page)).toBe(y);
+    });
+  });
+}

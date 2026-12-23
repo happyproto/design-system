@@ -84,12 +84,16 @@ function busy(button: HTMLButtonElement, on: boolean): void {
 
 const shownBars = (doc: Document): HTMLElement[] => [...doc.querySelectorAll<HTMLElement>(`${BAR} > .hv-save-bar:not([hidden])`)];
 
-/** Whether a shown bar covers `target`, as WebKit leaves a focused control that scroll-margin should have cleared. */
-function covered(target: Element): boolean {
+/**
+ * Whether a shown bar covers `target`, as WebKit leaves a focused control that
+ * scroll-margin should have cleared. With "all", none of it may show above the bar.
+ */
+function covered(target: Element, extent: "any" | "all"): boolean {
   const box = target.getBoundingClientRect();
   return shownBars(target.ownerDocument).some((region) => {
     const bar = region.getBoundingClientRect();
-    return box.bottom > bar.top && box.top < bar.bottom && box.right > bar.left && box.left < bar.right;
+    const across = box.right > bar.left && box.left < bar.right;
+    return across && box.bottom > bar.top && (extent === "all" ? box.top >= bar.top : box.top < bar.bottom);
   });
 }
 
@@ -211,21 +215,20 @@ export function saveBars(root: Document | HTMLElement = document): Cleanup {
       const form = formFrom(target);
       return form ? barOf(form) : null;
     };
-    let pressed: Node | null = null;
+    let pressing = false;
     const bubbling = listen(root, {
       focusin(event) {
         const bar = barFor(event.target);
         if (bar) baseline(bar);
         const target = event.target;
-        // A control focused by pressing it is where the pointer left it.
-        const byPointer = pressed !== null && target instanceof Node && target.contains(pressed);
-        pressed = null;
-        if (!(target instanceof Element) || byPointer || !target.closest(".hv-main, .hv-site-main") || target.closest(`${BAR}, dialog`)) return;
+        if (!(target instanceof Element) || !target.closest(".hv-main, .hv-site-main") || target.closest(`${BAR}, dialog`)) return;
+        // Focus during a press moves a control only if the bar hides all of it.
+        const extent = pressing ? "all" : "any";
         const view = doc.defaultView;
         // The browser scrolls to a focused control after focusin; look once it has had two frames to.
         view?.requestAnimationFrame(() =>
           view.requestAnimationFrame(() => {
-            if (doc.activeElement === target && covered(target)) target.scrollIntoView({ block: "nearest" });
+            if (doc.activeElement === target && covered(target, extent)) target.scrollIntoView({ block: "nearest" });
           }),
         );
       },
@@ -238,6 +241,7 @@ export function saveBars(root: Document | HTMLElement = document): Cleanup {
         if (bar) track(bar);
       },
       click(event) {
+        setTimeout(() => (pressing = false));
         const button = event.target instanceof Element ? event.target.closest("[data-hv-discard], [data-hv-save]") : null;
         const bar = button?.closest<Bar>(BAR);
         if (!(button instanceof HTMLButtonElement) || !bar || button.disabled) return;
@@ -249,11 +253,14 @@ export function saveBars(root: Document | HTMLElement = document): Cleanup {
     const capturing = listen(
       root,
       {
-        pointerdown(event) {
-          pressed = event.target instanceof Node ? event.target : null;
+        pointerdown() {
+          pressing = true;
+        },
+        pointercancel() {
+          pressing = false;
         },
         keydown() {
-          pressed = null;
+          pressing = false;
         },
         reset(event) {
           const bar = barFor(event.target);
