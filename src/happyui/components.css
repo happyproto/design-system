@@ -428,7 +428,7 @@
 .hv-stat dd {
   text-align: center;
   font-size: 32px;
-  font-weight: 700;
+  font-weight: var(--hv-weight-bold);
   line-height: 36px;
   font-variant-numeric: tabular-nums;
 }
@@ -437,7 +437,7 @@
   text-align: center;
   margin-top: var(--hv-space-1);
   font-size: var(--hv-text-2xs);
-  font-weight: 400;
+  font-weight: var(--hv-weight-regular);
   line-height: var(--hv-leading-snug);
   color: var(--hv-fg);
 }
@@ -445,7 +445,7 @@
   display: block;
   margin-top: var(--hv-space-1);
   font-size: var(--hv-text-2xs);
-  font-weight: 400;
+  font-weight: var(--hv-weight-regular);
   line-height: var(--hv-leading-snug);
   color: var(--hv-muted);
   text-align: center;
@@ -479,7 +479,7 @@
   text-align: left;
   vertical-align: middle;
   font-size: var(--hv-text-sm);
-  font-weight: 400;
+  font-weight: var(--hv-weight-regular);
   line-height: 20px;
 }
 .hv-table thead th {
@@ -1174,7 +1174,7 @@ svg.hv-logotype {
   margin: 0;
   font-size: var(--hv-text-page);
   font-weight: var(--hv-weight-semibold);
-  line-height: 1.2;
+  line-height: var(--hv-leading-tight);
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -1277,7 +1277,7 @@ svg.hv-logotype {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  line-height: 1.5;
+  line-height: var(--hv-leading-normal);
   overflow-x: clip;
 }
 .hv-site-header-inner,
@@ -1708,7 +1708,7 @@ svg.hv-logotype {
 }
 .hv-section-intro-title--sub {
   font-size: 22px;
-  line-height: 1.2;
+  line-height: var(--hv-leading-tight);
 }
 .hv-section-intro-line {
   max-width: 44ch;

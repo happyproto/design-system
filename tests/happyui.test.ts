@@ -36,7 +36,7 @@ function declared(body: string): Theme {
 const dark = declared(block(tokens, ".hv-root,\n.hv-theme-dark"));
 const lightOverrides = declared(block(tokens, ':root[data-theme="light"] .hv-root'));
 const lightSystem = declared(block(tokens, ':root:not([data-theme="dark"]) .hv-root', "  "));
-const themes: Record<string, Theme> = { dark, light: { ...dark, ...lightOverrides } };
+const themes: { dark: Theme; light: Theme } = { dark, light: { ...dark, ...lightOverrides } };
 
 function resolve(theme: Theme, name: string): string {
   let value = theme[name];
@@ -143,7 +143,7 @@ describe("HappyUI contrast (APCA)", () => {
   }
 
   test("light: a link is 3:1 from the text around it, so it reads as a link without an underline", () => {
-    expect(ratio(resolve(themes.light!, "--hv-accent"), resolve(themes.light!, "--hv-fg"))).toBeGreaterThanOrEqual(3);
+    expect(ratio(resolve(themes.light, "--hv-accent"), resolve(themes.light, "--hv-fg"))).toBeGreaterThanOrEqual(3);
   });
 });
 

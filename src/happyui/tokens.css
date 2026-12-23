@@ -82,6 +82,7 @@
   --hv-weight-regular: 400;
   --hv-weight-medium: 500;
   --hv-weight-semibold: 600;
+  --hv-weight-bold: 700;
 
   /* Sizes. DECISION (Dec 23, settles Nov 28): nothing under 12px. Figma has
    * 2xs at 10px and xs at 12px. */

@@ -226,7 +226,7 @@ beats a component's own font. Components that only ever hold data, such as
 | `--hv-fg`, `--hv-fg-secondary`, `--hv-muted` | Text, from most to least prominent: values and headings, then nav and secondary actions, then labels and hints |
 | `--hv-primary`, `--hv-primary-fg`, `--hv-primary-hover`, `--hv-primary-hover-fg` | The primary button: cyan on dark, deep teal on light |
 | `--hv-edge`, `--hv-shadow-card` | A card's 1px inside edge, and its lift in the light theme |
-| `--hv-weight-regular`, `--hv-weight-medium`, `--hv-weight-semibold` | 400 for reading, 500 for labels and controls, 600 for titles |
+| `--hv-weight-regular`, `--hv-weight-medium`, `--hv-weight-semibold`, `--hv-weight-bold` | 400 for reading, 500 for labels and controls, 600 for titles, and 700 for stat figures |
 | `--hv-leading-tight`, `--hv-leading-snug`, `--hv-leading-normal` | Line heights for titles, short runs, and paragraphs |
 
 HappyUI is gated at **WCAG AA**: text at 4.5:1 on every ground in both themes,
