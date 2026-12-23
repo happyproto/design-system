@@ -4,6 +4,8 @@ import type { HTMLAttributes } from "astro/types";
 export interface Crumb {
   label: string;
   href?: string;
+  /** Sets the label in Space Mono, for a crumb that's data, such as an NSID. */
+  mono?: boolean;
 }
 
 interface Props extends Omit<HTMLAttributes<"nav">, "aria-label"> {
@@ -25,9 +27,9 @@ const bar = variant === "bar";
         return (
           <li>
             {crumb.href && !(bar && last) ? (
-              <a href={crumb.href}>{crumb.label}</a>
+              <a href={crumb.href} class:list={[{ "hv-mono": crumb.mono }]}>{crumb.label}</a>
             ) : (
-              <span aria-current={last ? "page" : undefined}>{crumb.label}</span>
+              <span aria-current={last ? "page" : undefined} class:list={[{ "hv-mono": crumb.mono }]}>{crumb.label}</span>
             )}
           </li>
         );

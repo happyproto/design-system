@@ -75,6 +75,13 @@ test("Crumbs marks only a trailing crumb without a link as the page", async () =
   expect(html).toContain('<span aria-current="page">here</span>');
 });
 
+test("Crumbs sets a mono crumb's label in hv-mono, linked or not", async () => {
+  const html = await render(Crumbs, { props: { crumbs: [{ label: "lexicons", href: "/l/" }, { label: "games.example.score", href: "/l/s/", mono: true }, { label: "games.example.score", mono: true }] } });
+  expect(html).toContain('<li><a href="/l/">lexicons</a></li>');
+  expect(html).toContain('<a href="/l/s/" class="hv-mono">games.example.score</a>');
+  expect(html).toContain('<span aria-current="page" class="hv-mono">games.example.score</span>');
+});
+
 test("PageIntro renders crumbs, a mono title and a lede", async () => {
   const html = await render(PageIntro, { props: { title: "com.example.thing", mono: true, lede: "Lede", crumbs: [{ label: "a" }] } });
   expect(html).toContain('class="hv-page-intro-title hv-page-intro-title--mono"');
