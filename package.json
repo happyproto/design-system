@@ -30,6 +30,7 @@
     "./happyui/dist/*": "./dist/happyui/*",
     "./logotype.light.svg": "./src/assets/logotype.light.svg",
     "./logotype.dark.svg": "./src/assets/logotype.dark.svg",
+    "./logotype.svg": "./src/assets/logotype.svg",
     "./astro/*": "./src/astro/*",
     "./behaviors": {
       "types": "./dist/behaviors/index.d.ts",

@@ -913,6 +913,9 @@ select.hv-select,
   block-size: var(--hv-space-8);
   inline-size: auto;
 }
+svg.hv-logotype {
+  color: var(--hv-fg);
+}
 .hv-logotype-on-light {
   display: none;
 }

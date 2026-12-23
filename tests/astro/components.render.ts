@@ -88,10 +88,10 @@ test("Icon is a hidden 16px stroke glyph", async () => {
   expect(html).toContain('<path d="M3 8.5l3 3 7-7">');
 });
 
-test("Logotype draws one mark per ground", async () => {
-  const html = await render(Logotype, { props: { onDark: "/d.svg", onLight: "/l.svg", alt: "Brand" } });
-  expect(html).toContain('class="hv-logotype hv-logotype-on-dark" src="/d.svg" alt="Brand"');
-  expect(html).toContain('class="hv-logotype hv-logotype-on-light" src="/l.svg" alt="Brand"');
+test("Logotype draws its mark inline, named by alt", async () => {
+  const svg = '<svg viewBox="0 0 10 10"><path fill="currentColor" d="M0 0h10v10z"/></svg>';
+  const html = await render(Logotype, { props: { svg, alt: 'A "B" & <C>', class: "wide" } });
+  expect(html).toBe('<svg class="hv-logotype wide" role="img" aria-label="A &#34;B&#34; &#38; &#60;C>" viewBox="0 0 10 10"><path fill="currentColor" d="M0 0h10v10z"/></svg>');
 });
 
 test("ThemeSwitch offers System, Light and Dark under its storage key, as its own radio group", async () => {

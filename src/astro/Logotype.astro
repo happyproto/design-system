@@ -1,17 +1,15 @@
 ---
 interface Props {
-  /** The mark drawn for dark grounds. */
-  onDark: string;
-  /** The mark drawn for light grounds. */
-  onLight: string;
+  /** The mark's SVG markup, as an `?raw` import gives it. What it draws in `currentColor` follows the theme. */
+  svg: string;
   alt: string;
-  width?: number;
-  height?: number;
   class?: string;
 }
 
-const { onDark, onLight, alt, width, height, class: extra } = Astro.props;
+const { svg, alt, class: extra } = Astro.props;
+const attribute = (value: string) => value.replace(/[&"<]/g, (c) => `&#${c.charCodeAt(0)};`);
+const classes = extra ? `hv-logotype ${extra}` : "hv-logotype";
+const mark = svg.replace(/<svg\b/, () => `<svg class="${attribute(classes)}" role="img" aria-label="${attribute(alt)}"`);
 ---
 
-<img class:list={["hv-logotype hv-logotype-on-dark", extra]} src={onDark} alt={alt} width={width} height={height} />
-<img class:list={["hv-logotype hv-logotype-on-light", extra]} src={onLight} alt={alt} width={width} height={height} />
+<Fragment set:html={mark} />

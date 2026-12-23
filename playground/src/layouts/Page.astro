@@ -4,6 +4,7 @@ import { ClientRouter } from "astro:transitions";
 import SiteHeader from "../../../src/astro/SiteHeader.astro";
 import SiteFooter from "../../../src/astro/SiteFooter.astro";
 import Logotype from "../../../src/astro/Logotype.astro";
+import logotype from "../../../src/assets/logotype.svg?raw";
 import ThemeScript from "../../../src/astro/ThemeScript.astro";
 import ThemeSwitch from "../../../src/astro/ThemeSwitch.astro";
 
@@ -35,7 +36,7 @@ const { title, current } = Astro.props;
         { key: "app", href: "/app/", label: "App" },
       ]}
     >
-      <Logotype slot="brand" onDark="/logotype.light.svg" onLight="/logotype.dark.svg" alt="HappyView" width={1000} height={233} />
+      <Logotype slot="brand" svg={logotype} alt="HappyProto" />
       <ThemeSwitch slot="actions" />
     </SiteHeader>
     <main id="main" class="hv-site-main" tabindex="-1"><slot /></main>

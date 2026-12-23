@@ -132,6 +132,9 @@ time (the other is `display: none`, so out of the accessibility tree), and an
 empty `alt` on either leaves the logotype, and any link around it, unnamed in
 that theme.
 
+`logotype.svg` draws the wordmark in `currentColor` instead, for the
+`Logotype` component (see Astro components), so one file follows the theme.
+
 Class names are public API on the same terms as token names (below). A test
 fails the build if `components.css` writes a literal colour or names a token
 that does not exist.
@@ -201,6 +204,7 @@ import "@happyview/design-system/happyui.css";
 import { ClientRouter } from "astro:transitions";
 import SiteHeader from "@happyview/design-system/astro/SiteHeader.astro";
 import Logotype from "@happyview/design-system/astro/Logotype.astro";
+import logotype from "@happyview/design-system/logotype.svg?raw";
 import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 ---
 
@@ -211,7 +215,7 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
   </head>
   <body class="hv-root hv-site">
     <SiteHeader links={links} current="docs" tag="docs">
-      <Logotype slot="brand" onDark="/logo.light.svg" onLight="/logo.dark.svg" alt="HappyView" />
+      <Logotype slot="brand" svg={logotype} alt="HappyProto" />
     </SiteHeader>
     <main id="main" class="hv-site-main" tabindex="-1"><slot /></main>
   </body>
@@ -228,7 +232,7 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 | `Crumbs` | A breadcrumb `nav` with `//` between crumbs; a trailing crumb without a link is the current page |
 | `Callout` | A note beside the content; `tone` is `note`, `tip`, `caution` or `danger` |
 | `Icon` | A 16px line glyph from the typed set in `behaviors/icons.ts` |
-| `Logotype` | A product's mark for dark grounds (`onDark`) and for light ones (`onLight`), swapped by theme |
+| `Logotype` | A product's mark, drawn inline from its SVG markup (`svg`, as an `?raw` import gives it) and named by `alt`. What it draws in `currentColor` follows the theme. |
 | `ScrollFade` | A horizontal scroller whose edges fade while there's more to see; give it a `label` to make it a focusable region |
 | `ThemeScript` | The script that paints a stored theme before first paint; goes in `<head>` |
 | `ThemeSwitch` | System, Light and Dark |

@@ -393,7 +393,7 @@ describe("brand mark", () => {
   test("is the logotype's own cyan, in both themes", () => {
     // The token exists so the brand's most visible colour has a name. If the
     // logotype's fill and the token disagree, one of them is wrong.
-    for (const file of ["logotype.light.svg", "logotype.dark.svg"]) {
+    for (const file of ["logotype.light.svg", "logotype.dark.svg", "logotype.svg"]) {
       const svg = readFileSync(
         new URL(`../src/assets/${file}`, import.meta.url),
         "utf8",
