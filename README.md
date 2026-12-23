@@ -230,13 +230,15 @@ beats a component's own font. Components that only ever hold data, such as
 | `--hv-leading-tight`, `--hv-leading-snug`, `--hv-leading-normal` | Line heights for titles, short runs, and paragraphs |
 
 HappyUI is gated at **WCAG AA**: text at 4.5:1 on every ground in both themes,
-and control edges and the focus ring at 3:1 (`tests/happyui.test.ts`). Its
-reading colours (`--hv-fg`, `--hv-fg-secondary`, `--hv-muted`, and
-`--hv-accent`) also clear **APCA Lc 60** on every ground, since WCAG 2
-overstates contrast on dark grounds. Links in running text, such as a paragraph,
-helper text, a callout, or a notice, are underlined, and in the light theme a
-link is 3:1 from the text around it. No text is under 12px, and only the components above set Space
-Mono. The `--hp-*` tokens keep their AAA gate.
+and control edges and the focus ring at 3:1 (`tests/happyui.test.ts`). Since
+WCAG 2 overstates contrast on dark grounds, its reading colours (`--hv-fg`,
+`--hv-fg-secondary`, `--hv-muted`, and `--hv-accent`) are also held to **APCA
+Lc 60** on every ground. That is a floor, not APCA conformance: APCA asks for
+about Lc 75 and up at 12px to 14px. Links in running text, such as a
+paragraph, helper text, a callout, or a notice, are underlined, and in the
+light theme a link is 3:1 from the text around it. No text is under 12px, and
+only the components above set Space Mono. The `--hp-*` tokens keep their AAA
+gate.
 
 `--hv-chart-1` to `--hv-chart-6` colour chart series. They are the `--hp-*`
 palette's chart colours, theme for theme, so its separation and colour-vision
