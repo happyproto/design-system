@@ -17,7 +17,7 @@ declare global {
   }
 }
 
-const BAR = "[data-hv-save-bar]";
+export const BAR = "[data-hv-save-bar]";
 const STATE = Symbol.for("happyui:save-state");
 const BASELINE = Symbol.for("happyui:save-baseline");
 

@@ -1,6 +1,6 @@
 import { openDialog } from "./dialog.js";
 import { all, listen, once, type Cleanup } from "./lifecycle.js";
-import { barOf, discard, formFrom, formOf, settleFocus, unsavedBars } from "./save-bar.js";
+import { BAR, barOf, discard, formFrom, formOf, settleFocus, unsavedBars } from "./save-bar.js";
 
 const PENDING = Symbol.for("happyui:unsaved-pending");
 
@@ -44,11 +44,13 @@ const trimmed = (path: string): string => (path.length > 1 && path.endsWith("/")
 export type KeptPath = `/${string}`;
 
 /**
- * Sets the paths `bar` keeps its changes on, for paths only known in script.
- * The guard reads them at each move; no paths keeps none.
+ * Sets the paths a bar, or its form, keeps its changes on, for paths only known
+ * in script. The guard reads them at each move; no paths keeps none.
  */
-export function setKeep(bar: HTMLElement, paths: readonly KeptPath[]): void {
-  if (paths.length) bar.dataset["hvKeep"] = paths.join(" ");
+export function setKeep(target: HTMLElement, paths: readonly KeptPath[]): void {
+  const bar = target.matches(BAR) ? target : target instanceof HTMLFormElement ? barOf(target) : target.querySelector<HTMLElement>(BAR);
+  if (!bar) return;
+  if (paths.length) bar.dataset["hvKeep"] = paths.map((path) => path.replace(/\s/g, (space) => encodeURIComponent(space))).join(" ");
   else delete bar.dataset["hvKeep"];
 }
 

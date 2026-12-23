@@ -524,6 +524,16 @@ describe("unsaved guard, with paths set from script", () => {
     $("keep").click();
     expect(await answer).toBe(false);
   });
+
+  test("takes a bar's form, and encodes a space so the path stays whole", async () => {
+    setKeep($<HTMLFormElement>("f"), ["/a b/*"]);
+    expect($("bar").dataset["hvKeep"]).toBe("/a%20b/*");
+    expect(await confirmDiscard(document, "/a%20b/x")).toBe(true);
+    const answer = confirmDiscard(document, "/a");
+    expect($<HTMLDialogElement>("bar-discard").open).toBe(true);
+    $("keep").click();
+    expect(await answer).toBe(false);
+  });
 });
 
 describe("guardHistory", () => {
