@@ -55,7 +55,8 @@ export function confirmDiscard(doc: Document = document): Promise<boolean> {
           const unsaved = unsavedBars(doc);
           for (const bar of unsaved) discard(bar);
           const first = unsaved[0];
-          if (first && (!doc.activeElement || doc.activeElement === doc.body)) settleFocus(first);
+          const focus = doc.activeElement;
+          if (first && (!focus || focus === doc.body || dialog.contains(focus))) settleFocus(first);
         }
         resolve(yes);
       },

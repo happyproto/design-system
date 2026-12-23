@@ -17,6 +17,9 @@ import ListControls from "../../../../src/astro/ListControls.astro";
 import ListFilters from "../../../../src/astro/ListFilters.astro";
 import ViewToggle from "../../../../src/astro/ViewToggle.astro";
 import CodeBlock from "../../../../src/astro/CodeBlock.astro";
+import Field from "../../../../src/astro/Field.astro";
+import Input from "../../../../src/astro/Input.astro";
+import SaveBar from "../../../../src/astro/SaveBar.astro";
 import type { SidebarGroup } from "../../../../src/astro/nav.ts";
 
 const at = (path: string) => `/shell/${path}/`;
@@ -180,6 +183,25 @@ return { game = game, players = #game.players }
             </div>
             <CodeBlock label="getGame.lua" code={script} marks={{ 3: "error" }} copyLabel="Copy getGame.lua" />
           </section>
+        ) : page.label === "General" ? (
+          <form id="general" class="hv-stack">
+            <Field label="Instance name">
+              <Input name="name" value="example-instance" />
+            </Field>
+            <Field label="Description">
+              <Input name="description" value="Scores and achievements for example games." />
+            </Field>
+            <Field label="Contact email">
+              <Input name="contact" type="email" value="admin@example.com" />
+            </Field>
+            <Field label="Domain">
+              <Input name="domain" value="games.example.com" />
+            </Field>
+            <Field label="Time zone">
+              <Input name="zone" value="America/Chicago" />
+            </Field>
+            <SaveBar label="Save settings" />
+          </form>
         ) : page.label === "Analytics" ? (
           <ul class="chart-swatches" aria-label="Chart series">
             {[1, 2, 3, 4, 5, 6].map((n) => (
