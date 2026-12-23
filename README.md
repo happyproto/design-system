@@ -159,11 +159,20 @@ Latin and Latin Extended woff2 files it names. Copy both from a pinned version.
 
 | Class | What it is |
 | --- | --- |
-| `hv-button` | A button holding an `hv-button-body`, secondary by default; `hv-button--primary`, `--danger`, `--ghost`, `--sm` and `--lg` (44px, off-Figma, for the site's hero actions) |
-| `hv-icon-button` | A button that is an icon alone; `--ghost`, `--danger`, `--well` and `--sm` |
-| `hv-field` | A label (`hv-field-label`), an `hv-input`, `hv-select` or `hv-textarea`, and `hv-field-helper` or `hv-field-error` |
+| `hv-button` | A button holding an `hv-button-body`, secondary by default (or `hv-button--secondary`); `--primary`, `--danger`, `--ghost`, `--sm` and `--lg` (44px, off-Figma, for the site's hero actions) |
+| `hv-icon-button` | A button that is an icon alone, secondary by default (or `hv-icon-button--secondary`); `--ghost`, `--danger`, `--well` and `--sm` |
+| `hv-well-button` | A recessed button holding an `hv-well-label`, for a picker |
+| `hv-field` | A label (`hv-field-label`), an `hv-input`, `hv-select` or `hv-textarea`, and `hv-field-helper` or `hv-field-error`; `hv-field--invalid` rules its control in red |
 | `hv-check` | A checkbox and its label |
-| `hv-badge` | A pill; `--accent`, `--success`, `--warning` and `--danger` |
+| `hv-setting` / `hv-switch` | A settings row (`hv-setting-text`, `hv-setting-label`) and its switch, in an `hv-switch-control` |
+| `hv-badge` | A pill, neutral by default (or `hv-badge--neutral`); `--accent`, `--success`, `--warning` and `--danger` |
+| `hv-segmented` | Pressed-or-not `hv-segment` buttons in a row |
+| `hv-tabs` | Tabs (`hv-tab`) over a rule, as links or as a tablist with `hv-tab-panel`s |
+| `hv-pager` | Previous and Next around an `hv-pager-status` |
+| `hv-menu` | A button and its `hv-menu-list` of `hv-menu-item`s; `hv-menu--fill` fills a field |
+| `hv-dialog` | A `<dialog>` that slides in from the end edge: `hv-sheet-head`, `hv-sheet-body` and `hv-dialog-actions`; `--wide` |
+| `hv-toasts` | The stack of `hv-toast`s in the corner |
+| `hv-tooltip` | The one tooltip the `tooltips` behaviour moves around |
 | `hv-notice` | A one-line note; `--danger` |
 | `hv-row` / `hv-card` | A ruled row or card: `hv-row-main`, `hv-row-head`, `hv-row-title`, `hv-row-foot`, and `hv-row-link` or `hv-row-button` to open it |
 | `hv-facts` / `hv-stats` | Labelled values (`hv-fact`) and stat tiles (`hv-stat`) |
@@ -223,6 +232,20 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 | `ScrollFade` | A horizontal scroller whose edges fade while there's more to see; give it a `label` to make it a focusable region |
 | `ThemeScript` | The script that paints a stored theme before first paint; goes in `<head>` |
 | `ThemeSwitch` | System, Light and Dark |
+| `Button` | An `hv-button`; a link with `href`. `variant`, `size`, `icon` (at `start` or `end`), `loading` and `disabled` |
+| `IconButton` | An `hv-icon-button`, named by its required `label`, which is also its tooltip |
+| `Badge` | An `hv-badge`; `tone` |
+| `Field` | A label, the control in its slot, and `helper` or `error`. It gives the control an id if it has none, and sets `aria-describedby` and `aria-invalid` on it. |
+| `Input`, `Select`, `Textarea` | The controls, with HappyUI's classes |
+| `Switch` | A settings row with a `role="switch"` button; `checked`, `description`, `error`, `loading`, `disabled`, and an `after` slot |
+| `Segmented` | A labelled group of `aria-pressed` buttons |
+| `Tabs` | Links between pages, the current one marked `aria-current` |
+| `PanelTabs` | ARIA tabs, each with its own panel from the slot named by its `key` |
+| `State` | `loading`, `skeleton`, `empty`, `error` or `refused` (an error or refusal is an alert), with an `action` slot |
+| `Pager` | Previous and Next: links with `href`, otherwise buttons marked `data-hv-page` |
+| `Dialog` | A native `<dialog>`: `variant="dialog"` asks a question with Cancel and `confirm`; `variant="sheet"` holds content and an `actions` slot. `dismiss` is `any`, `escape` or `none`. |
+| `Menu` | A menu button (`appearance` is `button`, `primary`, `well` or `icon`) and its items, with links, radio items, details and separators |
+| `Toaster` | Where `toast()` shows its notes and failures, and the live regions that read them out |
 
 The frame classes go on the page itself: `hv-site` on `<body>` makes a
 full-height column, `hv-site-main` is the content between the header and the
@@ -239,7 +262,8 @@ same markup, so it looks and behaves the same as the component would:
   `hv-button` with an `hv-button-body` inside it, or `hv-badge hv-badge--warning`.
 - **Composites** are rendered once on the page by the component, inside a
   `<template>`, and cloned with `fill()`. It fills each `data-hv-slot` element:
-  a string sets its text, a node replaces its children, and `null` removes it.
+  a string sets its text, a node replaces its children, `true` keeps it as it
+  is, and `false` or `null` removes it.
 
   ```astro
   <template id="row"><li class="hv-row"><span data-hv-slot="name"></span><Badge data-hv-slot="state" /></li></template>
@@ -273,6 +297,13 @@ registers it; a page that renders the markup itself calls the same functions.
 | `scrollFade(root?)` | Sets `data-start` and `data-end` on `[data-hv-scroll-fade]` while there's more to scroll |
 | `themeSwitch(root?)` | Keeps `[data-hv-theme-switch]` radios in step with the stored theme |
 | `getTheme(key?)`, `setTheme(choice, key?)` | Read and change the stored theme: `system`, `light` or `dark` |
+| `switches(root?)` | Flips a `[data-hv-switch]` on click unless it's disabled or busy. Fires `hv-switch-change` with `{ checked }`. |
+| `segmented(root?)` | Presses the clicked button in a `[data-hv-segmented]` group. Fires `hv-segment-change` with `{ value }`. |
+| `dialogs(root?)` | `[data-hv-open="<id>"]` opens a dialog; `[data-hv-close]` closes it with its value as `returnValue`; a press on the backdrop closes it unless it has `data-hv-static`. Focus goes back to the opener. Fires `hv-dialog-close` with `{ returnValue }`. `openDialog(dialog)` opens one from code. |
+| `menus(root?)` | Opens a `[data-hv-menu]` from its button or the arrow keys; arrows, Home and End move, Escape and Tab close, and a press outside closes. Choosing checks a radio item. Fires `hv-menu-select` with `{ value, label }`. |
+| `toast(text, tone?)` | Shows a `done` note or an `error` in the `Toaster` and returns a function that takes it away. The same text twice is one toast; past three, notes go before failures. Notes leave after `TOAST_MS`; failures stay until dismissed. |
+| `toaster(root?)` | Renders the toasts, fills the live regions a frame later, dismisses on Escape, and sits inside an open dialog above its footer |
+| `tooltips(root?)` | Shows `[data-tooltip]` on hover and keyboard focus; Escape hides it |
 | `fill(template, values)`, `icon(name)` | Browser rendering, above |
 
 The components are written for Astro's `ClientRouter`. A behaviour delegates
@@ -310,12 +341,12 @@ The dashboard's plan (HAP-803) asked nine questions. In short:
    root, as well as inside each component's `<script>`.
 3. **The interim**: today's `hv-*` classes keep working; a rename or removal
    is a major version.
-4. **Scope and order**: this release has the site pieces and the theme. The
+4. **Scope and order**: this release has the site pieces, the theme, and the
    dashboard's primitives (button, field, switch, segmented, tabs, state,
-   pager, dialog and sheet, menu, toast, tooltip) follow, with their current
-   class names. The app shell and the dashboard's icons come next, then the
-   save bar, list input, typeahead, code block and chart tokens. Pieces only
-   one product needs stay in that product.
+   pager, dialog and sheet, menu, toast, and tooltip) with their current class
+   names. The app shell and the dashboard's icons come next, then the save
+   bar, list input, typeahead, code block, and chart tokens. Pieces only one
+   product needs stay in that product.
 5. **CSP**: external modules; set `assetsInlineLimit` to `0`.
 6. **Theme**: yes, `ThemeScript` and `ThemeSwitch`.
 7. **Charts**: they stay in each app for now; their colours become tokens.

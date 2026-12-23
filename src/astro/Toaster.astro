@@ -1,0 +1,32 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "./Icon.astro";
+
+interface Props extends HTMLAttributes<"section"> {
+  label?: string;
+}
+
+const { label = "Notifications", class: extra, ...rest } = Astro.props;
+---
+
+<section class:list={["hv-toasts", extra]} aria-label={label} data-hv-toaster {...rest}>
+  <template>
+    <div class="hv-toast">
+      <Icon name="check" data-hv-slot="done" />
+      <Icon name="alert" data-hv-slot="error" />
+      <p class="hv-toast-text" data-hv-slot="text"></p>
+      <button type="button" class="hv-icon-button hv-icon-button--ghost hv-icon-button--sm" aria-label="Dismiss" data-tooltip="Dismiss" data-hv-toast-dismiss>
+        <Icon name="close" />
+      </button>
+    </div>
+  </template>
+  <p class="hv-visually-hidden" role="status" aria-live="polite"></p>
+  <p class="hv-visually-hidden" role="alert" aria-live="assertive"></p>
+</section>
+
+<script>
+  import { onPage, toaster, tooltips } from "../behaviors/index.ts";
+
+  onPage(toaster);
+  onPage(tooltips);
+</script>

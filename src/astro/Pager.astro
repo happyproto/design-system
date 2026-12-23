@@ -1,0 +1,31 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Button from "./Button.astro";
+
+export type PagerSide = "prev" | "next";
+
+interface Props extends HTMLAttributes<"nav"> {
+  label: string;
+  /** The first and last item shown, counted from 1. */
+  start: number;
+  end: number;
+  total?: number;
+  /** Makes Previous and Next links. Without it they're buttons marked `data-hv-page`. */
+  href?: Partial<Record<PagerSide, string>>;
+  /** The sides with nowhere to go. In links, a side without an href is off too. */
+  disabled?: PagerSide[];
+}
+
+const { label, start, end, total, href, disabled = [], class: extra, ...rest } = Astro.props;
+const count = new Intl.NumberFormat("en-US");
+const side = (which: PagerSide) =>
+  href
+    ? { href: href[which] ?? "", rel: which, disabled: !href[which] || disabled.includes(which) }
+    : { "data-hv-page": which, disabled: disabled.includes(which) };
+---
+
+<nav class:list={["hv-pager", extra]} aria-label={label} {...rest}>
+  <Button icon="chevron-left" {...side("prev")}>Previous</Button>
+  <span class="hv-pager-status">{count.format(start)}–{count.format(end)}{total !== undefined && ` of ${count.format(total)}`}</span>
+  <Button icon="chevron-right" iconAt="end" {...side("next")}>Next</Button>
+</nav>

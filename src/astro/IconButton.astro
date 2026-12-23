@@ -1,0 +1,43 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "./Icon.astro";
+import type { IconName } from "../behaviors/icons.ts";
+
+export type IconButtonVariant = "secondary" | "ghost" | "danger" | "well";
+
+interface Common {
+  /** Its accessible name, also shown as its tooltip. */
+  label: string;
+  icon: IconName;
+  variant?: IconButtonVariant;
+  size?: "sm" | "md";
+  loading?: boolean;
+  disabled?: boolean;
+}
+
+type Props = Common &
+  ((Omit<HTMLAttributes<"a">, "href"> & { href: string }) | (HTMLAttributes<"button"> & { href?: undefined }));
+
+const { label, icon, variant = "secondary", size = "md", loading = false, disabled = false, href, class: extra, ...rest } = Astro.props;
+const Tag = href === undefined ? "button" : "a";
+const attrs = href === undefined ? { type: (rest as HTMLAttributes<"button">).type ?? "button", disabled } : { href: disabled ? undefined : href };
+const off = loading || (href !== undefined && disabled);
+---
+
+<Tag
+  class:list={["hv-icon-button", `hv-icon-button--${variant}`, { "hv-icon-button--sm": size === "sm" }, extra]}
+  aria-label={label}
+  data-tooltip={label}
+  aria-busy={loading ? "true" : undefined}
+  aria-disabled={off ? "true" : undefined}
+  {...rest}
+  {...attrs}
+>
+  {loading ? <span class="hv-spinner" aria-hidden="true" /> : <Icon name={icon} />}
+</Tag>
+
+<script>
+  import { onPage, tooltips } from "../behaviors/index.ts";
+
+  onPage(tooltips);
+</script>

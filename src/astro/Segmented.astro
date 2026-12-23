@@ -1,0 +1,32 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+export interface Segment {
+  value: string;
+  label: string;
+}
+
+interface Props extends HTMLAttributes<"div"> {
+  label: string;
+  options: Segment[];
+  value: string;
+}
+
+const { label, options, value, class: extra, ...rest } = Astro.props;
+---
+
+<div class:list={["hv-segmented", extra]} role="group" aria-label={label} data-hv-segmented {...rest}>
+  {
+    options.map((option) => (
+      <button type="button" class="hv-segment" value={option.value} aria-pressed={String(option.value === value)}>
+        {option.label}
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  import { onPage, segmented } from "../behaviors/index.ts";
+
+  onPage(segmented);
+</script>

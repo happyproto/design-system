@@ -1,0 +1,12 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"input"> {
+  /** `compact` is a short right-aligned number; `setting` sits in a setting row. */
+  variant?: "default" | "compact" | "setting";
+}
+
+const { variant = "default", type = "text", class: extra, ...rest } = Astro.props;
+---
+
+<input class:list={["hv-input", variant !== "default" && `hv-input--${variant}`, extra]} type={type} {...rest} />

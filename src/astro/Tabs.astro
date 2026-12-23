@@ -1,0 +1,38 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+export interface TabLink {
+  key: string;
+  label: string;
+  href: string;
+  disabled?: boolean;
+}
+
+interface Props extends HTMLAttributes<"nav"> {
+  label: string;
+  items: TabLink[];
+  current?: string;
+}
+
+const { label, items, current, class: extra, ...rest } = Astro.props;
+---
+
+<nav class:list={["hv-tabs", extra]} aria-label={label} {...rest}>
+  <ul>
+    {
+      items.map((item) => (
+        <li>
+          {item.disabled ? (
+            <span class="hv-tab" aria-disabled="true">
+              {item.label}
+            </span>
+          ) : (
+            <a class="hv-tab" href={item.href} aria-current={item.key === current ? "page" : undefined}>
+              {item.label}
+            </a>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</nav>

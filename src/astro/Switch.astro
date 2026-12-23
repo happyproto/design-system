@@ -1,0 +1,52 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { uid } from "./uid.ts";
+
+interface Props extends HTMLAttributes<"div"> {
+  /** Named by its on state: "Index records from the network". */
+  label: string;
+  description?: string;
+  checked?: boolean;
+  disabled?: boolean;
+  /** Saving: a spinner beside it, and `aria-busy` so it ignores clicks. */
+  loading?: boolean;
+  error?: string;
+}
+
+const { label, description, checked = false, disabled = false, loading = false, error, class: extra, ...rest } = Astro.props;
+const control = rest.id ? `${rest.id}-switch` : uid("switch");
+const descriptionId = description ? `${control}-description` : undefined;
+const errorId = error ? `${control}-error` : undefined;
+---
+
+<div class:list={["hv-setting", extra]} {...rest}>
+  <div class="hv-setting-text">
+    <label for={control} class="hv-setting-label">{label}</label>
+    {description && <p id={descriptionId} class="hv-sub">{description}</p>}
+    {error && <p id={errorId} class="hv-field-error">{error}</p>}
+  </div>
+  <div class="hv-switch-control">
+    {loading && <span class="hv-spinner" aria-hidden="true" />}
+    <button
+      id={control}
+      type="button"
+      role="switch"
+      class="hv-switch"
+      aria-checked={String(checked)}
+      aria-describedby={[errorId, descriptionId].filter(Boolean).join(" ") || undefined}
+      aria-invalid={error ? "true" : undefined}
+      aria-busy={loading ? "true" : undefined}
+      disabled={disabled}
+      data-hv-switch
+    >
+      <span class="hv-switch-thumb" aria-hidden="true"></span>
+    </button>
+    <slot name="after" />
+  </div>
+</div>
+
+<script>
+  import { onPage, switches } from "../behaviors/index.ts";
+
+  onPage(switches);
+</script>
