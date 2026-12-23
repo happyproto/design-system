@@ -71,6 +71,17 @@ test.describe("a code block", () => {
     expect(copied.endsWith("\n")).toBe(false);
   });
 
+  test("copies text the page promises later instead", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/shell/scripts/");
+    await page.evaluate(() =>
+      document.addEventListener("hv-copy", (event) => (event.detail.value = new Promise((resolve) => setTimeout(() => resolve("# getGame"), 300)))),
+    );
+    await page.click("[data-hv-copy]");
+    await expect(page.locator("[data-hv-copy-said]")).toHaveText("Copied");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("# getGame");
+  });
+
   test("leaves its line numbers out of a selection", async ({ page }) => {
     await page.goto("/shell/scripts/");
     const selected = await page.evaluate(() => {

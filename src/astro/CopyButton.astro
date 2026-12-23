@@ -2,14 +2,15 @@
 import Icon from "./Icon.astro";
 
 interface Props {
-  value: string;
+  /** Leave it out where the page answers the button's `hv-copy` event. */
+  value?: string;
   /** Its name: what it copies. */
   label: string;
   copiedText?: string;
   failedText?: string;
 }
 
-const { value, label, copiedText = "Copied", failedText = "Couldn't copy" } = Astro.props;
+const { value = "", label, copiedText = "Copied", failedText = "Couldn't copy" } = Astro.props;
 ---
 
 <span class="hv-copy">

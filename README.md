@@ -299,7 +299,7 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 | `ListControls` | A list's sort field, its direction, and Filters, for `id`: `sorts`, `sort`, `descending`, and `filters`. The labels are props. |
 | `ListFilters` | The panel Filters opens, for the same `id`: a menu for each `choice` filter, and two ends for each `dates` or `numbers` range, then Clear filters |
 | `CodeBlock` | Read-only code with numbered lines under a head naming it, which also names the scrolling code. `marks` marks lines by number; `copyLabel` adds a copy button. |
-| `CopyButton` | An icon button that copies its `value`, then shows a check and says Copied (`copiedText`). Where the clipboard refuses or there is none, it shows a warning and says Couldn't copy (`failedText`). |
+| `CopyButton` | An icon button that copies its `value`, then shows a check and says Copied (`copiedText`). For text the page has to fetch, leave `value` out and answer its `hv-copy` event. Where the clipboard refuses or there is none, it shows a warning and says Couldn't copy (`failedText`). |
 
 The frame classes go on the page itself: `hv-site` on `<body>` makes a
 full-height column, `hv-site-main` is the content between the header and the
@@ -374,7 +374,7 @@ components, and a git dependency needs no build step.
 | `viewToggles(root?)` | A `[data-hv-view-toggle]` press switches its list between `list` and `table`, keeps the choice under `viewKey(list)` (`hv.view.<list>`), sets `data-view` on the element it controls, and fires `hv-view-change` with `{ list, view }`. |
 | `listControls(root?)` | Each change to a list's sort, direction, or filters updates their labels and fires `hv-list-change` on the controls with `{ list, state }`. `readList(id)` reads the state; `setListState(id, state)` puts one in without firing. |
 | `applyList(items, state, sorts, filters, tieBreak)` | The items that pass every filter, sorted, with missing values last; `passes()` and `activeFilters()` are its parts. |
-| `copyButtons(root?)` | A `[data-hv-copy]` press copies its value, then shows `data-copied`, or `data-failed` if the copy fails, for `COPIED_MS`. |
+| `copyButtons(root?)` | A `[data-hv-copy]` press copies its value, then shows `data-copied`, or `data-failed` if the copy fails, for `COPIED_MS`. It first sends a bubbling `hv-copy` event; a listener that sets `event.detail.value` to a `Promise<string>` has that copied instead. |
 | `pickMenuItem(menu, value)` | Checks a menu's radio item by value, as a choice from its list would. |
 | `fill(template, values)`, `icon(ref)`, `glyph(ref)` | Browser rendering, above. `glyph()` gives an icon's `<svg>` attributes and path; `iconProps(ref)` gives the `Icon` props for an `IconRef`. |
 

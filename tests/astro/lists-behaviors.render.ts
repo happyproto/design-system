@@ -315,6 +315,48 @@ describe("copyButtons", () => {
     vi.unstubAllGlobals();
   });
 
+  const answer = (value: Promise<string>) =>
+    document.addEventListener("hv-copy", (event) => (event.detail.value = value), { once: true });
+
+  test("copies what an hv-copy listener promises, as a ClipboardItem within the press", async () => {
+    vi.useFakeTimers();
+    const write = vi.fn((items: { data: Record<string, Promise<Blob>> }[]) => items[0]!.data["text/plain"]!.then(() => undefined));
+    vi.stubGlobal("navigator", { clipboard: { write, writeText: vi.fn() } });
+    vi.stubGlobal("ClipboardItem", class { constructor(readonly data: Record<string, Promise<Blob>>) {} });
+    document.body.innerHTML = failing;
+    bind(copyButtons());
+    answer(new Promise((resolve) => setTimeout(() => resolve("# Install"), 50)));
+    $("copy").click();
+    expect(write).toHaveBeenCalledOnce();
+    expect($("copy").hasAttribute("data-copied")).toBe(false);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(await write.mock.calls[0]![0][0]!.data["text/plain"]!.then((blob) => blob.text())).toBe("# Install");
+    expect($("copy").hasAttribute("data-copied")).toBe(true);
+    vi.unstubAllGlobals();
+  });
+
+  test("without ClipboardItem, writes the promised text once it arrives, and fails if it doesn't", async () => {
+    vi.useFakeTimers();
+    const writeText = vi.fn(() => Promise.resolve());
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    vi.stubGlobal("ClipboardItem", undefined);
+    document.body.innerHTML = failing;
+    bind(copyButtons());
+    answer(Promise.resolve("# Install"));
+    $("copy").click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(writeText).toHaveBeenCalledWith("# Install");
+    expect($("copy").hasAttribute("data-copied")).toBe(true);
+    await vi.advanceTimersByTimeAsync(COPIED_MS);
+    answer(Promise.reject(new Error("offline")));
+    $("copy").click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(writeText).toHaveBeenCalledOnce();
+    expect($("copy").hasAttribute("data-failed")).toBe(true);
+    expect($("said").textContent).toBe("Couldn't copy");
+    vi.unstubAllGlobals();
+  });
+
   test("shows that it failed where there's no clipboard", () => {
     vi.stubGlobal("navigator", {});
     document.body.innerHTML = failing;
