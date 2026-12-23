@@ -3,6 +3,9 @@ import { listen, once, type Cleanup } from "./lifecycle.js";
 /** How long a copy button shows how the copy went. */
 export const COPIED_MS = 1600;
 
+/** How long a copy button waits for promised text before it gives up. */
+export const COPY_WAIT_MS = 10_000;
+
 /**
  * The `hv-copy` event a copy button sends as it's pressed. A listener may set
  * `value` to a promise of the text, for text the page has to fetch first.
@@ -40,10 +43,16 @@ const filled = (text: string): string => {
   return text;
 };
 
+const inTime = (text: Promise<string>): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("No text in time")), COPY_WAIT_MS);
+    text.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+
 // Safari copies only during the press, so later text goes in as a promised ClipboardItem.
 async function write(clipboard: Clipboard, value: CopyRequest["value"]): Promise<void> {
   if (typeof value === "string") return clipboard.writeText(value);
-  const text = value.then(filled);
+  const text = inTime(value).then(filled);
   if (typeof ClipboardItem !== "function") return clipboard.writeText(await text);
   return clipboard.write([new ClipboardItem({ "text/plain": text.then((t) => new Blob([t], { type: "text/plain" })) })]);
 }
@@ -52,7 +61,7 @@ async function write(clipboard: Clipboard, value: CopyRequest["value"]): Promise
  * Copy buttons under `root`: a press on `[data-hv-copy]` puts its value, or
  * what an `hv-copy` listener promises instead, on the clipboard, then shows
  * its check and says so for `COPIED_MS`. A button waiting on a promise is
- * `aria-busy`. Where there's nothing to copy, the clipboard refuses, the
+ * `aria-busy`, for `COPY_WAIT_MS` at most. Where there's nothing to copy, the clipboard refuses, the
  * promise fails, or there is no clipboard, it shows that it failed and says so.
  */
 export function copyButtons(root: Document | HTMLElement = document): Cleanup {

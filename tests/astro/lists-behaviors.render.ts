@@ -7,6 +7,7 @@ import {
   applyList,
   copyButtons,
   COPIED_MS,
+  COPY_WAIT_MS,
   listControls,
   menus,
   passes,
@@ -400,6 +401,24 @@ describe("copyButtons", () => {
     expect($("copy").hasAttribute("data-copied")).toBe(true);
     expect(writeText).toHaveBeenCalledOnce();
     document.removeEventListener("hv-copy", listener);
+    vi.unstubAllGlobals();
+  });
+
+  test("gives up on a promise that never settles, and says it couldn't copy", async () => {
+    vi.useFakeTimers();
+    const write = vi.fn((items: { data: Record<string, Promise<Blob>> }[]) => items[0]!.data["text/plain"]!.then(() => undefined));
+    vi.stubGlobal("navigator", { clipboard: { write, writeText: vi.fn() } });
+    vi.stubGlobal("ClipboardItem", class { constructor(readonly data: Record<string, Promise<Blob>>) {} });
+    document.body.innerHTML = failing;
+    bind(copyButtons());
+    answer(new Promise(() => {}));
+    $("copy").click();
+    await vi.advanceTimersByTimeAsync(COPY_WAIT_MS - 1);
+    expect($("copy").getAttribute("aria-busy")).toBe("true");
+    await vi.advanceTimersByTimeAsync(1);
+    expect($("copy").hasAttribute("aria-busy")).toBe(false);
+    expect($("copy").hasAttribute("data-failed")).toBe(true);
+    expect($("said").textContent).toBe("Couldn't copy");
     vi.unstubAllGlobals();
   });
 
