@@ -8,15 +8,21 @@ interface Props {
   lede?: string;
   mono?: boolean;
   titleProps?: HTMLAttributes<"h1">;
+  crumbsProps?: Omit<HTMLAttributes<"nav">, "aria-label">;
 }
 
-const { title, crumbs, lede, mono = false, titleProps = {} } = Astro.props;
+const { title, crumbs, lede, mono = false, titleProps = {}, crumbsProps = {} } = Astro.props;
 const { class: titleClass, ...heading } = titleProps;
+const actions = Astro.slots.has("actions");
+const Head = actions ? "div" : Fragment;
 ---
 
 <header class="hv-page-intro">
-  {crumbs && <Crumbs crumbs={crumbs} />}
-  <h1 class:list={["hv-page-intro-title", { "hv-page-intro-title--mono": mono }, titleClass]} {...heading}>{title}</h1>
+  {crumbs && <Crumbs crumbs={crumbs} {...crumbsProps} />}
+  <Head {...actions ? { class: "hv-page-intro-head" } : {}}>
+    <h1 class:list={["hv-page-intro-title", { "hv-page-intro-title--mono": mono }, titleClass]} {...heading}>{title}</h1>
+    {actions && <div class="hv-page-intro-actions"><slot name="actions" /></div>}
+  </Head>
   {lede && <p class="hv-page-intro-lede">{lede}</p>}
   <slot />
 </header>

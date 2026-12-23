@@ -1,21 +1,23 @@
 ---
+import type { HTMLAttributes } from "astro/types";
+
 export interface Crumb {
   label: string;
   href?: string;
 }
 
-interface Props {
+interface Props extends Omit<HTMLAttributes<"nav">, "aria-label"> {
   crumbs: Crumb[];
   label?: string;
   /** `bar` is the app top bar's trail, whose last crumb is always the page. */
   variant?: "page" | "bar";
 }
 
-const { crumbs, label = "Breadcrumb", variant = "page" } = Astro.props;
+const { crumbs, label = "Breadcrumb", variant = "page", class: extra, ...rest } = Astro.props;
 const bar = variant === "bar";
 ---
 
-<nav class={bar ? "hv-breadcrumb" : "hv-crumbs"} aria-label={label}>
+<nav class:list={[bar ? "hv-breadcrumb" : "hv-crumbs", extra]} aria-label={label} {...rest}>
   <ol>
     {
       crumbs.map((crumb, i) => {

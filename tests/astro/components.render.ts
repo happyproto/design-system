@@ -86,6 +86,19 @@ test("PageIntro passes attributes to its h1", async () => {
   expect(html).toContain('<h1 class="hv-page-intro-title extra" id="install" data-pagefind-meta="title">Install</h1>');
 });
 
+test("PageIntro sets its actions beside the h1, and keeps the h1 bare without them", async () => {
+  const html = await render(PageIntro, { props: { title: "Install" }, slots: { actions: "<button>Copy</button>" } });
+  expect(html).toMatch(/<div class="hv-page-intro-head"><h1 class="hv-page-intro-title">Install<\/h1>\s*<div class="hv-page-intro-actions"><button>Copy<\/button><\/div><\/div>/);
+  const bare = await render(PageIntro, { props: { title: "Install" } });
+  expect(bare).not.toContain("hv-page-intro-head");
+  expect(bare).toMatch(/<header class="hv-page-intro">\s*<h1 class="hv-page-intro-title">Install<\/h1>/);
+});
+
+test("PageIntro passes attributes to its crumbs", async () => {
+  const html = await render(PageIntro, { props: { title: "Install", crumbs: [{ label: "docs" }], crumbsProps: { "data-pagefind-ignore": "", class: "extra" } } });
+  expect(html).toContain('<nav class="hv-crumbs extra" aria-label="Breadcrumb" data-pagefind-ignore>');
+});
+
 test("SectionIntro renders an h3 with the sub class at level 3", async () => {
   const html = await render(SectionIntro, { props: { id: "s", title: "Sub", level: 3 }, slots: { default: "Line" } });
   expect(html).toContain('<h3 id="s" class="hv-section-intro-title hv-section-intro-title--sub">');

@@ -1519,6 +1519,18 @@ svg.hv-logotype {
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
+.hv-page-intro-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hv-space-3) var(--hv-space-6);
+}
+.hv-page-intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hv-space-2);
+}
 .hv-page-intro-title--mono {
   font-family: var(--hv-font-mono);
   font-size: clamp(22px, 4vw, var(--hv-text-subtitle));
