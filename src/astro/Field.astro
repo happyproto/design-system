@@ -24,10 +24,9 @@ const errorId = error ? `${id}-error` : undefined;
 const helperId = helper ? `${id}-helper` : undefined;
 const describedBy = [errorId, helperId, control && read(control[2]!, "aria-describedby")].filter(Boolean).join(" ") || undefined;
 const wired = control
-  ? html.replace(
-      control[0],
-      `<${control[1]}${own ? "" : ` id="${id}"`}${describedBy ? ` aria-describedby="${describedBy}"` : ""}${error ? ' aria-invalid="true"' : ""}${control[2]!.replace(error ? /\saria-(describedby|invalid)="[^"]*"/g : /\saria-describedby="[^"]*"/g, "")}>`,
-    )
+  ? html.slice(0, control.index) +
+    `<${control[1]}${own ? "" : ` id="${id}"`}${describedBy ? ` aria-describedby="${describedBy}"` : ""}${error ? ' aria-invalid="true"' : ""}${control[2]!.replace(error ? /\saria-(describedby|invalid)="[^"]*"/g : /\saria-describedby="[^"]*"/g, "")}>` +
+    html.slice(control.index + control[0].length)
   : html;
 ---
 

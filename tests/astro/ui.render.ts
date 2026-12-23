@@ -100,6 +100,14 @@ describe("Field", () => {
     expect(html).toContain(`<textarea id="${id}" aria-describedby="${id}-helper hint" class="hv-input hv-textarea" aria-invalid="true">`);
   });
 
+  test("keeps every character of the control's attributes", async () => {
+    const html = await render(Field, {
+      props: { label: "Price" },
+      slots: { default: `<input class="hv-input" id="price" value="a$$b$&c$'d"> after` },
+    });
+    expect(html).toContain(`<input class="hv-input" id="price" value="a$$b$&c$'d"> after`);
+  });
+
   test("wires the thin controls", async () => {
     expect(await render(Input, { props: { name: "n", variant: "compact" } })).toBe('<input class="hv-input hv-input--compact" type="text" name="n">');
     expect(await render(Textarea, { props: { name: "t", value: "a" } })).toBe('<textarea class="hv-input hv-textarea" name="t">a</textarea>');
