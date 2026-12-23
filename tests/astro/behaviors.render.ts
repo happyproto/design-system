@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { fill, getTheme, icon, onPage, once, scrollFade, selectTab, setTheme, tabs, themeSwitch } from "../../src/behaviors/index.js";
+import { fill, getTheme, glyph, icon, onPage, once, scrollFade, selectTab, setTheme, tabs, themeSwitch } from "../../src/behaviors/index.js";
 
 const pageLoad = () => document.dispatchEvent(new Event("astro:page-load"));
 const beforeSwap = () => document.dispatchEvent(new Event("astro:before-swap"));
@@ -218,6 +218,20 @@ test("fill sets text, swaps nodes and drops empty slots", () => {
   expect(li.querySelector('[data-hv-slot="name"]')!.textContent).toBe("<x>");
   expect(li.querySelector("svg.hv-icon")).not.toBeNull();
   expect(li.querySelector("i")).toBeNull();
+});
+
+test("icon builds a grid glyph with the Icon component's attributes", () => {
+  for (const name of ["check", "menu-24", "more", "caret-24"] as const) {
+    const svg = icon(name);
+    const { attrs, d } = glyph(name);
+    expect(svg.getAttribute("class")).toBe("hv-icon");
+    for (const [key, value] of Object.entries(attrs)) expect(svg.getAttribute(key)).toBe(value);
+    expect(svg.querySelector("path")!.getAttribute("d")).toBe(d);
+  }
+  expect(icon("menu-24").getAttribute("viewBox")).toBe("0 0 24 24");
+  expect(icon("menu-24").getAttribute("stroke-width")).toBe("1.75");
+  expect(icon("caret-24").getAttribute("fill")).toBe("currentColor");
+  expect(icon("caret-24").getAttribute("stroke")).toBe("none");
 });
 
 test("scrollFade marks the edges that have more to scroll", () => {

@@ -1,12 +1,13 @@
 ---
 import type { HTMLAttributes } from "astro/types";
-import { icons, ICON_ATTRS, type IconName } from "../behaviors/icons.js";
+import { glyph, type IconName } from "../behaviors/icons.js";
 
 interface Props extends HTMLAttributes<"svg"> {
   name: IconName;
 }
 
 const { name, class: extra, ...rest } = Astro.props;
+const { attrs, d } = glyph(name);
 ---
 
-<svg class:list={["hv-icon", extra]} {...ICON_ATTRS} {...rest}><path d={icons[name]} /></svg>
+<svg class:list={["hv-icon", extra]} {...attrs} {...rest}><path d={d} /></svg>

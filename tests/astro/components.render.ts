@@ -10,6 +10,7 @@ import SectionIntro from "../../src/astro/SectionIntro.astro";
 import SiteFooter from "../../src/astro/SiteFooter.astro";
 import SiteHeader from "../../src/astro/SiteHeader.astro";
 import ThemeSwitch from "../../src/astro/ThemeSwitch.astro";
+import { glyph, ICON_ATTRS, icons } from "../../src/behaviors/icons.js";
 
 let container: AstroContainer;
 beforeAll(async () => {
@@ -86,6 +87,29 @@ test("Icon is a hidden 16px stroke glyph", async () => {
   expect(html).toContain('viewBox="0 0 16 16"');
   expect(html).toContain('aria-hidden="true"');
   expect(html).toContain('<path d="M3 8.5l3 3 7-7">');
+});
+
+describe("icons on their own grid", () => {
+  test("a 16-unit glyph keeps ICON_ATTRS", async () => {
+    expect(glyph("check")).toEqual({ attrs: { ...ICON_ATTRS }, d: icons.check });
+  });
+
+  test("a 24-unit glyph carries its viewBox and stroke, and a solid one fills", async () => {
+    const line = await render(Icon, { props: { name: "menu-24" } });
+    expect(line).toBe(
+      '<svg class="hv-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>',
+    );
+    expect(await render(Icon, { props: { name: "more" } })).toContain('stroke-width="3"');
+    const solid = await render(Icon, { props: { name: "caret-24" } });
+    expect(solid).toContain('fill="currentColor" stroke="none"');
+  });
+
+  test("names are kebab-case and the 16-unit names keep their glyphs", () => {
+    for (const name of Object.keys(icons)) expect(name).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+    for (const name of ["alert", "arrow", "caret", "check", "chevron-down", "close", "code", "external", "lock", "menu", "play", "spaces"] as const) {
+      expect(typeof icons[name]).toBe("string");
+    }
+  });
 });
 
 test("Logotype draws its mark inline, named by alt", async () => {
