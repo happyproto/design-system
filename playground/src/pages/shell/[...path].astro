@@ -7,6 +7,7 @@ import AccountMenu from "../../../../src/astro/AccountMenu.astro";
 import Crumbs from "../../../../src/astro/Crumbs.astro";
 import IconButton from "../../../../src/astro/IconButton.astro";
 import Logotype from "../../../../src/astro/Logotype.astro";
+import logotype from "../../../../src/assets/logotype.svg?raw";
 import Menu from "../../../../src/astro/Menu.astro";
 import State from "../../../../src/astro/State.astro";
 import ThemeScript from "../../../../src/astro/ThemeScript.astro";
@@ -93,7 +94,7 @@ const lexicons = ["games.example.getGame", "games.example.listGames", "games.exa
       />
       <Sidebar slot="sidebar" groups={groups} current={path} top={[{ label: "Docs", icon: "book", href: "https://happyview.dev", external: true }]} />
       <a slot="brand" class="brand" href="/" aria-label="Playground">
-        <Logotype onDark="/logotype.light.svg" onLight="/logotype.dark.svg" alt="" width={1000} height={233} />
+        <Logotype svg={logotype} alt="" />
       </a>
       <Crumbs slot="crumbs" variant="bar" crumbs={page.label === "Lexicons" ? [{ label: "Lexicons", href: path }, { label: lexicons[0]! }] : [{ label: page.label }]} />
       <Fragment slot="end">
