@@ -2986,7 +2986,8 @@ a.hv-nav-item[aria-current="page"]:hover {
 @media (max-width: 720px) {
   .hv-input,
   .hv-select,
-  .hv-search .hv-input {
+  .hv-search .hv-input,
+  .hv-gate-field input {
     font-size: 16px;
   }
 }
