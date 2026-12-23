@@ -292,7 +292,7 @@ registers it; a page that renders the markup itself calls the same functions.
 
 | Function | What it does |
 | --- | --- |
-| `onPage(setup)` | Runs `setup` on every `astro:page-load` and the cleanup it returns on the next `astro:before-swap`. Registering a function twice runs it once. |
+| `onPage(setup)` | Runs `setup` once the page has parsed and after each `ClientRouter` navigation, and the cleanup it returns before the next swap. The same function registered twice runs once. A setup or cleanup that throws is reported, and the rest still run. |
 | `tabs(root?)` | ARIA tabs for every `[data-hv-tabs]`: click, arrow keys, Home and End. Fires `hv-tab-change`. `selectTab(tab)` selects one from code. |
 | `scrollFade(root?)` | Sets `data-start` and `data-end` on `[data-hv-scroll-fade]` while there's more to scroll |
 | `themeSwitch(root?)` | Keeps `[data-hv-theme-switch]` radios in step with the stored theme |
@@ -306,12 +306,16 @@ registers it; a page that renders the markup itself calls the same functions.
 | `tooltips(root?)` | Shows `[data-tooltip]` on hover and keyboard focus; Escape hides it |
 | `fill(template, values)`, `icon(name)` | Browser rendering, above |
 
-The components are written for Astro's `ClientRouter`. A behaviour delegates
-its events from `root` (the document by default) and keys on `data-hv-*`
-attributes, so markup rendered later works without another call. Each returns
-a cleanup function, and binding one twice to the same root is a no-op, even if
-a page loads two copies of the module. Nothing outlives its page: listeners,
-observers and timers go on `astro:before-swap`.
+The components work with or without Astro's `ClientRouter`. A behaviour
+delegates its events from `root` (the document by default) and keys on
+`data-hv-*` attributes, so markup rendered later works without another call.
+Each returns a cleanup function, and binding one twice to the same root is a
+no-op, even through two different wrapper functions or two copies of the
+module. Nothing outlives its page: listeners, observers and timers go on
+`astro:before-swap`.
+
+A setup registered on one page runs on every page after it, so a setup for one
+page's markup should return early when that markup isn't there.
 
 ### Content Security Policy
 

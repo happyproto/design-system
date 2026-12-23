@@ -14,27 +14,38 @@ function pages(): Pages {
   const host = globalThis as unknown as Record<symbol, Pages | undefined>;
   const existing = host[PAGES];
   if (existing) return existing;
-  const state: Pages = { setups: new Set(), cleanups: new Map(), loaded: false };
+  const state: Pages = { setups: new Set(), cleanups: new Map(), loaded: document.readyState !== "loading" };
   host[PAGES] = state;
-  document.addEventListener("astro:page-load", () => {
+  const start = () => {
     state.loaded = true;
     for (const setup of state.setups) run(state, setup);
-  });
+  };
+  if (!state.loaded) document.addEventListener("DOMContentLoaded", start, { once: true });
+  document.addEventListener("astro:page-load", start);
   document.addEventListener("astro:before-swap", () => {
     state.loaded = false;
-    for (const cleanup of state.cleanups.values()) cleanup();
+    for (const cleanup of state.cleanups.values()) attempt(cleanup);
     state.cleanups.clear();
   });
   return state;
 }
 
+function attempt<T>(fn: () => T): T | undefined {
+  try {
+    return fn();
+  } catch (error) {
+    reportError(error);
+  }
+}
+
 function run(state: Pages, setup: Setup): void {
-  if (!state.cleanups.has(setup)) state.cleanups.set(setup, setup() ?? noop);
+  if (!state.cleanups.has(setup)) state.cleanups.set(setup, attempt(setup) ?? noop);
 }
 
 /**
- * Runs `setup` on every `astro:page-load` and its cleanup on the next
- * `astro:before-swap`. Registering the same function twice runs it once.
+ * Runs `setup` once the page has parsed and again after each ClientRouter
+ * navigation, and its cleanup before the next swap. Registering the same
+ * function twice runs it once.
  */
 export function onPage(setup: Setup): void {
   const state = pages();

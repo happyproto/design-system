@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { fill, getTheme, icon, onPage, once, scrollFade, selectTab, setTheme, tabs, themeSwitch } from "../../src/behaviors/index.js";
 
 const pageLoad = () => document.dispatchEvent(new Event("astro:page-load"));
@@ -38,6 +38,62 @@ describe("onPage", () => {
     const setup = vi.fn();
     onPage(setup);
     expect(setup).toHaveBeenCalledTimes(1);
+  });
+
+  test("keeps going when a setup or a cleanup throws", () => {
+    const reportError = vi.fn();
+    vi.stubGlobal("reportError", reportError);
+    const cleanup = vi.fn();
+    const failing = vi.fn().mockImplementationOnce(() => {
+      throw new Error("cleanup");
+    });
+    onPage(
+      vi.fn().mockImplementationOnce(() => {
+        throw new Error("setup");
+      }),
+    );
+    onPage(() => failing);
+    onPage(() => cleanup);
+    pageLoad();
+    beforeSwap();
+    expect(cleanup).toHaveBeenCalledTimes(1);
+    expect(reportError.mock.calls.map(([error]) => (error as Error).message)).toEqual(["setup", "cleanup"]);
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("onPage before the page has parsed", () => {
+  const PAGES = Symbol.for("happyui:pages");
+  const host = globalThis as unknown as Record<symbol, unknown>;
+  let saved: unknown;
+
+  beforeEach(() => {
+    saved = host[PAGES];
+    delete host[PAGES];
+    vi.spyOn(document, "readyState", "get").mockReturnValue("loading");
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    host[PAGES] = saved;
+  });
+
+  test("sets up once the HTML has parsed, without a router", () => {
+    const setup = vi.fn();
+    onPage(setup);
+    expect(setup).not.toHaveBeenCalled();
+    document.dispatchEvent(new Event("DOMContentLoaded"));
+    expect(setup).toHaveBeenCalledTimes(1);
+  });
+
+  test("doesn't wait for the router's first page-load, and doesn't run again on it", () => {
+    const setup = vi.fn();
+    onPage(setup);
+    document.dispatchEvent(new Event("DOMContentLoaded"));
+    pageLoad();
+    expect(setup).toHaveBeenCalledTimes(1);
+    beforeSwap();
+    pageLoad();
+    expect(setup).toHaveBeenCalledTimes(2);
   });
 });
 
