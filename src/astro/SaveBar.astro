@@ -18,7 +18,8 @@ interface Props extends HTMLAttributes<"div"> {
   quiet?: boolean;
   /**
    * Paths the page keeps the form's changes on, so moving to one doesn't ask:
-   * a path, or one ending `/*` for it and every path below.
+   * a whole pathname, `base` included, or one ending `/*` for it and every
+   * path below. Write a space as `%20`.
    */
   keep?: `/${string}`[];
 }

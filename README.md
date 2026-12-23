@@ -291,7 +291,7 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 | `NavGroup` | A group of `NavItem`s, named by `name`: `collapsible`, plain, or `headless` (its label for screen readers only) |
 | `NavItem` | A sidebar link with an icon: `current`, `external` (a new tab, said so with `newTabLabel`), or without `href`, a page not built yet (marked with `soonLabel`) |
 | `AccountMenu` | The top bar's `Menu` for who is signed in: `identity` and its `items` |
-| `SaveBar` | Discard and Save for a form, shown while it has changes, and the "Discard unsaved changes?" dialog the guard asks with. Inside a form, or naming one with `form`, it counts the form's changes itself. `isNew` shows it from the start; an `actions` slot goes before Save. `keep` lists the paths the page keeps the form's changes on (see [Forms](#forms)). |
+| `SaveBar` | Discard and Save for a form, shown while it has changes, and the "Discard unsaved changes?" dialog the guard asks with. Inside a form, or naming one with `form`, it counts the form's changes itself. `isNew` shows it from the start; an `actions` slot goes before Save. `keep` lists the paths, `base` included, the page keeps the form's changes on (see [Forms](#forms)). |
 | `UnsavedGuard` | The script that holds Back and Forward over unsaved changes. With `ClientRouter`, it goes in `<head>` before `<ClientRouter />`. |
 | `ListInput` | An editable list of strings, one `name`d input a row, with an empty row last to type the next into. `items`, `itemLabel`, `placeholder`, `type`, `split`, `helper` and `error`. |
 | `Typeahead` | A labelled combobox; the `typeahead()` behaviour fills its list from the page's own `suggest` |
@@ -436,6 +436,9 @@ A `ClientRouter` swap, Back and Forward included, renders the page anew, so it
 counts only a bar and form inside a `transition:persist` element, and asks
 otherwise. A full page load still asks too. Where two bars hold changes, a move
 asks about, and discards, only the ones that don't keep its path.
+
+Each path is the whole pathname, Astro's `base` included. The entries are split
+on whitespace, so a path with a space in it is written with `%20`.
 
 ```astro
 <form id="lexicon" transition:persist="lexicon-form">
