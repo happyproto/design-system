@@ -82,7 +82,7 @@ function apca(text: string, ground: string): number {
 
 const TEXT = ["--hv-fg", "--hv-fg-secondary", "--hv-muted", "--hv-accent", "--hv-success-text", "--hv-danger-text", "--hv-warning-text"];
 const READING = ["--hv-fg", "--hv-fg-secondary", "--hv-muted", "--hv-accent"];
-const GROUNDS = ["--hv-bg", "--hv-surface", "--hv-raised", "--hv-well"];
+const GROUNDS = ["--hv-bg", "--hv-surface", "--hv-raised", "--hv-well", "--hv-chrome"];
 const PAIRS: [string, string][] = [
   ["--hv-accent-surface-fg", "--hv-accent-surface"],
   ["--hv-accent-fg", "--hv-accent-fill"],
@@ -147,31 +147,62 @@ describe("HappyUI contrast (APCA)", () => {
   });
 });
 
+/** The px each length in a font or font-size value comes to, em and % against HappyUI's 14px body. */
+const UNIT_PX = new Map([["px", 1], ["rem", 16], ["em", 14], ["%", 0.14]]);
+
+function fontPx(value: string): number[] {
+  return [...value.replace(/\/\s*[^\s,]+/g, "").matchAll(/(\d*\.?\d+)(px|rem|em|%)/g)].map((m) => Number(m[1]) * (UNIT_PX.get(m[2] ?? "") ?? 0));
+}
+
+/** Each rule's selectors and its declarations, innermost rules only. */
+function rules(css: string): { selectors: string[]; body: string }[] {
+  return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+    selectors: (m[1] ?? "").split(",").map((part) => part.trim().replace(/\s+/g, " ")),
+    body: m[2] ?? "",
+  }));
+}
+
+const SIZE = /(?:^|[;\s])font(?:-size)?\s*:\s*([^;]+)/g;
+const MONO = /(?:^|[;\s])font(?:-family)?\s*:[^;]*(?:var\(--hv-font-mono\)|Space Mono)/;
+const tooSmall = (css: string) => rules(css).filter(({ body }) => [...body.matchAll(SIZE)].some((m) => fontPx(m[1] ?? "").some((px) => px < 12)));
+const monoSelectors = (css: string) => rules(css).filter(({ body }) => MONO.test(body)).flatMap(({ selectors }) => selectors);
+
 describe("HappyUI type", () => {
   test("no size token is under 12px", () => {
     const sizes = Object.entries(dark).filter(([name]) => name.startsWith("--hv-text-"));
-    expect(sizes.filter(([, value]) => parseFloat(value) < 12)).toEqual([]);
+    expect(sizes.filter(([, value]) => fontPx(value).some((px) => px < 12))).toEqual([]);
   });
 
   test("no rule sets text under 12px", () => {
-    const literal = [...styles.matchAll(/font-size:\s*([\d.]+)px/g)].map((m) => Number(m[1]));
-    expect(literal.filter((px) => px < 12)).toEqual([]);
+    expect(tooSmall(styles)).toEqual([]);
+  });
+
+  test("the size check reads px, rem, em, and the font shorthand", () => {
+    for (const body of ["font-size: 11px;", "font-size: 0.7rem;", "font-size: 0.8em;", "font: 400 10px/1.2 var(--hv-font-sans);"]) {
+      expect(tooSmall(`.x {${body}}`)).toHaveLength(1);
+    }
+    expect(tooSmall(".x { font: inherit; font-size: clamp(22px, 4vw, 30px); line-height: 1.2; }")).toEqual([]);
   });
 
   test("Space Mono sets data and code, not words", () => {
-    const mono = [...styles.matchAll(/([^{}]+)\{[^}]*font-family:\s*var\(--hv-font-mono\)/g)].map((m) => m[1]!.trim());
-    expect(mono).toEqual([
-      ".hv-root .hv-mono",
-      ".hv-row-open",
-      ".hv-identity-did",
-      ".hv-gate-status code",
-      ".hv-site-tag",
-      ".hv-page-intro-title--mono",
-      ".hv-page-header-subtitle",
-      ".hv-section-intro-eyebrow",
-      ".hv-typeahead-detail",
-      ".hv-code pre",
-    ]);
+    expect(monoSelectors(styles).sort()).toEqual(
+      [
+        ".hv-root .hv-mono",
+        ".hv-row-open",
+        ".hv-identity-did",
+        ".hv-gate-status code",
+        ".hv-site-tag",
+        ".hv-page-intro-title--mono",
+        ".hv-page-header-subtitle",
+        ".hv-section-intro-eyebrow",
+        ".hv-typeahead-detail",
+        ".hv-code pre",
+      ].sort(),
+    );
+  });
+
+  test("the mono check reads the font shorthand and the family's own name", () => {
+    expect(monoSelectors(".a { font: 400 12px/1.2 var(--hv-font-mono); } .b { font-family: \"Space Mono\", monospace; } .c { font: inherit; }")).toEqual([".a", ".b"]);
   });
 });
 
