@@ -27,21 +27,29 @@ export function setTheme(choice: ThemeChoice, key: string = DEFAULT_THEME_KEY): 
 
 const SWITCH = "[data-hv-theme-switch]";
 
-/** Checks each `[data-hv-theme-switch]` radio that matches the stored choice, and stores a new one on change. */
+/**
+ * Checks each `[data-hv-theme-switch]` radio that matches the stored choice,
+ * and stores a new one on change, keeping every switch on the page in step.
+ */
 export function themeSwitch(root: Document | HTMLElement = document): Cleanup {
   return once(root, "theme-switch", () => {
-    for (const group of root.querySelectorAll<HTMLElement>(SWITCH)) {
-      const choice = getTheme(group.dataset.key);
-      for (const radio of group.querySelectorAll<HTMLInputElement>('input[type="radio"]')) {
-        radio.checked = radio.value === choice;
+    const sync = () => {
+      for (const group of root.querySelectorAll<HTMLElement>(SWITCH)) {
+        const choice = getTheme(group.dataset.key);
+        for (const radio of group.querySelectorAll<HTMLInputElement>('input[type="radio"]')) {
+          radio.checked = radio.value === choice;
+        }
       }
-    }
+    };
+    sync();
     return listen(root, {
       change(event) {
         const radio = event.target;
         if (!(radio instanceof HTMLInputElement) || !isChoice(radio.value)) return;
         const group = radio.closest<HTMLElement>(SWITCH);
-        if (group) setTheme(radio.value, group.dataset.key);
+        if (!group) return;
+        setTheme(radio.value, group.dataset.key);
+        sync();
       },
     });
   });

@@ -2,6 +2,7 @@
 import Icon from "./Icon.astro";
 import type { ThemeChoice } from "../behaviors/theme.js";
 import type { IconName } from "../behaviors/icons.js";
+import { uid } from "./uid.js";
 
 interface Props {
   storageKey?: string;
@@ -9,6 +10,7 @@ interface Props {
 }
 
 const { storageKey = "hv-theme", label = "Theme" } = Astro.props;
+const name = uid(storageKey);
 const options: { value: ThemeChoice; label: string; icon: IconName }[] = [
   { value: "system", label: "System", icon: "screen" },
   { value: "light", label: "Light", icon: "sun" },
@@ -21,7 +23,7 @@ const options: { value: ThemeChoice; label: string; icon: IconName }[] = [
   {
     options.map((option) => (
       <label title={option.label}>
-        <input type="radio" name={storageKey} value={option.value} checked={option.value === "system"} />
+        <input type="radio" name={name} value={option.value} checked={option.value === "system"} />
         <Icon name={option.icon} />
         <span class="hv-visually-hidden">{option.label}</span>
       </label>

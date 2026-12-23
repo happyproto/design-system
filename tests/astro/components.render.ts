@@ -94,10 +94,14 @@ test("Logotype draws one mark per ground", async () => {
   expect(html).toContain('class="hv-logotype hv-logotype-on-light" src="/l.svg" alt="Brand"');
 });
 
-test("ThemeSwitch offers System, Light and Dark under its storage key", async () => {
+test("ThemeSwitch offers System, Light and Dark under its storage key, as its own radio group", async () => {
   const html = await render(ThemeSwitch, { props: { storageKey: "hp-theme" } });
   expect(html).toContain('data-hv-theme-switch data-key="hp-theme"');
-  for (const value of ["system", "light", "dark"]) expect(html).toContain(`name="hp-theme" value="${value}"`);
+  const names = [...html.matchAll(/name="(hp-theme-[^"]+)" value="(\w+)"/g)];
+  expect(names.map(([, , value]) => value)).toEqual(["system", "light", "dark"]);
+  expect(new Set(names.map(([, name]) => name)).size).toBe(1);
+  const other = await render(ThemeSwitch, { props: { storageKey: "hp-theme" } });
+  expect(other).not.toContain(`name="${names[0]![1]}"`);
 });
 
 test("ScrollFade is a focusable named region when it has a label", async () => {

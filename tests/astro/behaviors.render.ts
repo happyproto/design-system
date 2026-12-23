@@ -193,6 +193,22 @@ describe("theme", () => {
     expect(document.documentElement.dataset.theme).toBe("light");
     cleanup();
   });
+
+  test("two switches on a page stay in step", () => {
+    const group = (name: string) => `
+      <fieldset data-hv-theme-switch data-key="k">
+        <input type="radio" name="${name}" value="system" checked>
+        <input type="radio" name="${name}" value="light">
+        <input type="radio" name="${name}" value="dark">
+      </fieldset>`;
+    document.body.innerHTML = group("a") + group("b");
+    const cleanup = themeSwitch();
+    const radio = (name: string, value: string) => document.querySelector<HTMLInputElement>(`input[name="${name}"][value="${value}"]`)!;
+    radio("a", "dark").click();
+    expect(radio("b", "dark").checked).toBe(true);
+    expect(radio("b", "system").checked).toBe(false);
+    cleanup();
+  });
 });
 
 test("fill sets text, swaps nodes and drops empty slots", () => {
