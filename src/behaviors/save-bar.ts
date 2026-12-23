@@ -82,8 +82,19 @@ function busy(button: HTMLButtonElement, on: boolean): void {
   }
 }
 
+const shownBars = (doc: Document): HTMLElement[] => [...doc.querySelectorAll<HTMLElement>(`${BAR} > .hv-save-bar:not([hidden])`)];
+
+/** Whether a shown bar covers `target`, as WebKit leaves a focused control that scroll-margin should have cleared. */
+function covered(target: Element): boolean {
+  const box = target.getBoundingClientRect();
+  return shownBars(target.ownerDocument).some((region) => {
+    const bar = region.getBoundingClientRect();
+    return box.bottom > bar.top && box.top < bar.bottom && box.right > bar.left && box.left < bar.right;
+  });
+}
+
 function pad(doc: Document): void {
-  const shown = [...doc.querySelectorAll<HTMLElement>(`${BAR} > .hv-save-bar:not([hidden])`)];
+  const shown = shownBars(doc);
   const height = Math.max(0, ...shown.map((region) => region.offsetHeight));
   if (shown.length) doc.documentElement.style.setProperty("--hv-save-bar-h", `${height}px`);
   else doc.documentElement.style.removeProperty("--hv-save-bar-h");
@@ -204,6 +215,15 @@ export function saveBars(root: Document | HTMLElement = document): Cleanup {
       focusin(event) {
         const bar = barFor(event.target);
         if (bar) baseline(bar);
+        const target = event.target;
+        if (!(target instanceof Element) || !target.closest(".hv-main, .hv-site-main") || target.closest(BAR)) return;
+        const view = doc.defaultView;
+        // The browser scrolls to a focused control after focusin; look once it has had two frames to.
+        view?.requestAnimationFrame(() =>
+          view.requestAnimationFrame(() => {
+            if (doc.activeElement === target && covered(target)) target.scrollIntoView({ block: "nearest" });
+          }),
+        );
       },
       input(event) {
         const bar = barFor(event.target);
