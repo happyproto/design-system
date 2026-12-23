@@ -261,6 +261,27 @@ test.describe("on a form whose bar keeps its changes on the form's own tabs", ()
   });
 });
 
+test("without transition:persist, a tab the bar keeps still asks, by Back and by a link", async ({ page }) => {
+  const name = page.locator('#unkept input[name="name"]');
+  await page.goto("/app/unkept/");
+  await page.click('a.hv-tab[href="/app/unkept/access/"]');
+  await expect(page.locator('a.hv-tab[aria-current="page"]')).toHaveText("Access");
+  await page.waitForFunction(() => [":save-bar", ":unsaved-guard", ":unsaved-history"].every((key) => Reflect.get(document, Symbol.for(`happyui${key}`))));
+  await name.fill("Changed client");
+  await expect(unsaved(page)).toHaveCount(1);
+  await page.evaluate(() => history.back());
+  await expect(question(page)).toHaveCount(1);
+  await page.click('dialog[data-hv-unsaved] [data-hv-close="cancel"]');
+  await expect(page).toHaveURL(/\/app\/unkept\/access\/$/);
+  await expect(name).toHaveValue("Changed client");
+  await page.click('a.hv-tab[href="/app/unkept/"]');
+  await expect(question(page)).toHaveCount(1);
+  await page.click('dialog[data-hv-unsaved] [data-hv-close="confirm"]');
+  await expect(page.locator('a.hv-tab[aria-current="page"]')).toHaveText("Details");
+  await expect(name).toHaveValue("Example client");
+  await expect(unsaved(page)).toHaveCount(0);
+});
+
 test.describe("with the bar showing", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 

@@ -32,7 +32,8 @@ export function formFrom(target: EventTarget | null): HTMLFormElement | null {
   return owner instanceof HTMLFormElement ? owner : target.closest("form");
 }
 
-const formOf = (bar: HTMLElement): HTMLFormElement | null => {
+/** The form a save bar saves: the one it names, or the one it's in. */
+export const formOf = (bar: HTMLElement): HTMLFormElement | null => {
   const id = bar.dataset["hvForm"];
   const form = id ? bar.ownerDocument.getElementById(id) : bar.closest("form");
   return form instanceof HTMLFormElement ? form : null;

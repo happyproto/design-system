@@ -1,6 +1,6 @@
 import { openDialog } from "./dialog.js";
 import { all, listen, once, type Cleanup } from "./lifecycle.js";
-import { barOf, discard, formFrom, settleFocus, unsavedBars } from "./save-bar.js";
+import { barOf, discard, formFrom, formOf, settleFocus, unsavedBars } from "./save-bar.js";
 
 const PENDING = Symbol.for("happyui:unsaved-pending");
 
@@ -51,23 +51,23 @@ function keeps(bar: HTMLElement, to: URL): boolean {
   });
 }
 
-/** The unsaved bars a move to `to` leaves behind: all of them, without a `to`. */
-const leaving = (doc: Document, to?: URL): HTMLElement[] => unsavedBars(doc).filter((bar) => !to || !keeps(bar, to));
+/** How a move happens: a ClientRouter swap renders the page anew, so only persisted forms come through it. */
+type Move = "swap" | "stay";
 
-/**
- * Asks "Discard unsaved changes?" in the first unsaved save bar's dialog, and
- * discards every bar's changes if the answer is yes. Resolves true then, or
- * straight away when nothing is unsaved. Call it before navigating from code.
- * Given where the move goes, `to`, it leaves out the bars that keep their
- * changes there.
- */
-export function confirmDiscard(doc: Document = document, to?: string | URL): Promise<boolean> {
-  const at = to === undefined ? undefined : new URL(to, doc.baseURI);
-  const bars = leaving(doc, at);
+const PERSISTED = "[data-astro-transition-persist]";
+
+const persisted = (bar: HTMLElement): boolean => [bar, formOf(bar)].every((el) => !el || el.closest(PERSISTED) !== null);
+
+/** The unsaved bars a move to `to` leaves behind: all of them, without a `to`. */
+const leaving = (doc: Document, to: URL | undefined, move: Move): HTMLElement[] =>
+  unsavedBars(doc).filter((bar) => !to || !keeps(bar, to) || (move === "swap" && !persisted(bar)));
+
+function ask(doc: Document, at: URL | undefined, move: Move): Promise<boolean> {
+  const bars = leaving(doc, at, move);
   const dialog = bars[0]?.querySelector<HTMLDialogElement>("dialog[data-hv-unsaved]");
   if (!dialog) return Promise.resolve(true);
   const pending = pendingOf(doc);
-  if (pending?.dialog.isConnected) return pending.dialog.open ? pending.answer : pending.answer.then(() => confirmDiscard(doc, at));
+  if (pending?.dialog.isConnected) return pending.dialog.open ? pending.answer : pending.answer.then(() => ask(doc, at, move));
   const answer = new Promise<boolean>((resolve) => {
     dialog.addEventListener(
       "hv-dialog-close",
@@ -75,7 +75,7 @@ export function confirmDiscard(doc: Document = document, to?: string | URL): Pro
         Reflect.deleteProperty(doc, PENDING);
         const yes = event.detail.returnValue === "confirm";
         if (yes) {
-          const unsaved = leaving(doc, at);
+          const unsaved = leaving(doc, at, move);
           for (const bar of unsaved) discard(bar);
           const first = unsaved[0];
           const focus = doc.activeElement;
@@ -89,6 +89,17 @@ export function confirmDiscard(doc: Document = document, to?: string | URL): Pro
   Reflect.set(doc, PENDING, { dialog, answer });
   openDialog(dialog);
   return answer;
+}
+
+/**
+ * Asks "Discard unsaved changes?" in the first unsaved save bar's dialog, and
+ * discards every bar's changes if the answer is yes. Resolves true then, or
+ * straight away when nothing is unsaved. Call it before navigating from code.
+ * Given where the move goes, `to`, it leaves out the bars that keep their
+ * changes there.
+ */
+export function confirmDiscard(doc: Document = document, to?: string | URL): Promise<boolean> {
+  return ask(doc, to === undefined ? undefined : new URL(to, doc.baseURI), "stay");
 }
 
 const leaves = (event: MouseEvent): HTMLAnchorElement | HTMLAreaElement | null => {
@@ -108,7 +119,8 @@ const leaves = (event: MouseEvent): HTMLAnchorElement | HTMLAreaElement | null =
  * Asks before unsaved changes are left behind: a link out, a ClientRouter
  * navigation, and, through the browser's own prompt, closing or reloading the
  * tab. A form saving itself leaves without asking, and so does a move to a
- * path its bar keeps. Back and Forward within ClientRouter need `guardHistory` too.
+ * path its bar keeps, if a ClientRouter swap carries the form through with
+ * `transition:persist`. Back and Forward within ClientRouter need `guardHistory` too.
  */
 export function unsavedGuard(): Cleanup {
   return once(document, "unsaved-guard", () => {
@@ -123,13 +135,13 @@ export function unsavedGuard(): Cleanup {
     const preparing = (event: Event) => {
       if (!isPreparation(event) || event.navigationType === "traverse") return;
       const to = event.to instanceof URL ? event.to : undefined;
-      if (leaving(document, to).length === 0) return;
+      if (leaving(document, to, "swap").length === 0) return;
       const source = event.sourceElement;
       const form = source instanceof HTMLFormElement ? source : source && "form" in source ? formFrom(source) : null;
       if (form && barOf(form)) return;
       const load = event.loader;
       // Kept editing: a load that never settles, which the router drops at its next navigation.
-      event.loader = async () => ((await confirmDiscard(document, to)) ? load() : new Promise<void>(() => {}));
+      event.loader = async () => ((await ask(document, to, "swap")) ? load() : new Promise<void>(() => {}));
     };
 
     addEventListener("beforeunload", beforeunload);
@@ -139,7 +151,7 @@ export function unsavedGuard(): Cleanup {
       {
         click(event) {
           const link = unsavedBars().length ? leaves(event) : null;
-          if (!link || leaving(document, new URL(link.href)).length === 0) return;
+          if (!link || leaving(document, new URL(link.href), "stay").length === 0) return;
           event.preventDefault();
           void confirmDiscard(document, link.href).then((yes) => yes && link.click());
         },
@@ -201,7 +213,7 @@ export function guardHistory(): Cleanup {
       }
       // A move within the page, to or from one of its anchors, or to a path the unsaved bars keep, leaves nothing behind.
       const to = location.href;
-      if (pageOf() === page || now === undefined || place === undefined || now === place || leaving(document, new URL(to)).length === 0) {
+      if (pageOf() === page || now === undefined || place === undefined || now === place || leaving(document, new URL(to), "swap").length === 0) {
         place = now ?? place;
         page = pageOf();
         return;
@@ -211,7 +223,7 @@ export function guardHistory(): Cleanup {
       undoingTo = place;
       history.go(-distance);
       checkSoon(300);
-      void confirmDiscard(document, to).then((yes) => {
+      void ask(document, new URL(to), "swap").then((yes) => {
         if (!yes) return;
         if (undoingTo === undefined) history.go(distance);
         else redo = distance;

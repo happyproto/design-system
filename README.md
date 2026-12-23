@@ -432,9 +432,10 @@ so Back and Forward ask too.
 A form that spans several paths, such as one tab each, names them in the bar's
 `keep`: a path, or one ending `/*` for it and every path below. Links, Back and
 Forward, and `ClientRouter` moves to those paths don't ask, and the changes stay.
-The page has to keep the form across the move, with `transition:persist` or its
-own routing, and a full page load still asks. Where two bars hold changes, a
-move asks about, and discards, only the ones that don't keep its path.
+A `ClientRouter` swap, Back and Forward included, renders the page anew, so it
+counts only a bar and form inside a `transition:persist` element, and asks
+otherwise. A full page load still asks too. Where two bars hold changes, a move
+asks about, and discards, only the ones that don't keep its path.
 
 ```astro
 <form id="lexicon" transition:persist="lexicon-form">

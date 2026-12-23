@@ -70,6 +70,14 @@ const parts = () => ({
   save: document.querySelector<HTMLButtonElement>("[data-hv-save]")!,
 });
 
+/** Wraps `el` the way `transition:persist` renders. */
+const persist = (el: HTMLElement) => {
+  const wrap = document.createElement("div");
+  wrap.dataset["astroTransitionPersist"] = el.id;
+  el.before(wrap);
+  wrap.append(el);
+};
+
 const form = (options: Parameters<typeof bar>[0] = {}) => {
   document.body.innerHTML = `<form id="f"><input id="name" name="name" value="alpha"><input id="on" type="checkbox" name="on">${bar(options)}</form>`;
   const f = $<HTMLFormElement>("f");
@@ -436,17 +444,39 @@ describe("unsaved guard, with paths a bar keeps", () => {
     expect($<HTMLDialogElement>("bar-discard").open).toBe(true);
   });
 
-  test("lets a ClientRouter navigation to a kept path through", () => {
-    const prepare = (to: URL) => {
-      const loader = vi.fn(async () => {});
-      const event = Object.assign(new Event("astro:before-preparation"), { navigationType: "push", to, loader });
-      document.dispatchEvent(event);
-      return { event, loader };
-    };
+  const prepare = (to: URL) => {
+    const loader = vi.fn(async () => {});
+    const event = Object.assign(new Event("astro:before-preparation"), { navigationType: "push", to, loader });
+    document.dispatchEvent(event);
+    return { event, loader };
+  };
+
+  test("lets a ClientRouter navigation to a kept path through when the form persists", () => {
+    persist($("f"));
     const tab = prepare(new URL("/lexicons/abc/fields", location.href));
     expect(tab.event.loader).toBe(tab.loader);
     const away = prepare(new URL("/lexicons/abcd", location.href));
     expect(away.event.loader).not.toBe(away.loader);
+  });
+
+  test("asks before a ClientRouter navigation to a kept path when the form doesn't persist", async () => {
+    const tab = prepare(new URL("/lexicons/abc/fields", location.href));
+    expect(tab.event.loader).not.toBe(tab.loader);
+    const done = tab.event.loader();
+    expect($<HTMLDialogElement>("bar-discard").open).toBe(true);
+    $("yes").click();
+    await done;
+    expect(tab.loader).toHaveBeenCalledTimes(1);
+    expect(unsavedBars()).toEqual([]);
+  });
+
+  test("asks when the form persists but a bar outside it doesn't", () => {
+    const bar = $("bar");
+    bar.dataset["hvForm"] = "f";
+    document.body.append(bar);
+    persist($("f"));
+    const tab = prepare(new URL("/lexicons/abc/fields", location.href));
+    expect(tab.event.loader).not.toBe(tab.loader);
   });
 
   test("with another unsaved bar that doesn't keep the path, asks for that one and discards only its changes", async () => {
@@ -488,6 +518,7 @@ describe("guardHistory", () => {
     const go = vi.spyOn(history, "go").mockImplementation(() => {});
     const router = vi.fn();
     addEventListener("popstate", router);
+    persist($("f"));
     $("bar").dataset["hvKeep"] = "/p2";
     type($("name"), "beta");
     pop(2);
@@ -499,6 +530,15 @@ describe("guardHistory", () => {
     expect(go).toHaveBeenLastCalledWith(1);
     expect($<HTMLDialogElement>("bar-discard").open).toBe(true);
     removeEventListener("popstate", router);
+  });
+
+  test("holds Back to a path the bar keeps when its form doesn't persist", () => {
+    const go = vi.spyOn(history, "go").mockImplementation(() => {});
+    $("bar").dataset["hvKeep"] = "/p2";
+    type($("name"), "beta");
+    pop(2);
+    expect(go).toHaveBeenLastCalledWith(1);
+    expect($<HTMLDialogElement>("bar-discard").open).toBe(true);
   });
 
   test("undoes Back over unsaved changes ahead of the router, and redoes it once they're discarded", async () => {
