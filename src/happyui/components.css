@@ -1361,6 +1361,7 @@ svg.hv-logotype {
   font-size: var(--hv-text-xs);
 }
 .hv-crumbs li + li::before {
+  content: "//";
   content: "//" / "";
   margin-right: var(--hv-space-2);
   color: var(--hv-muted);
