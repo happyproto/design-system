@@ -16,6 +16,11 @@ interface Props extends HTMLAttributes<"div"> {
   isNew?: boolean;
   /** The page says how a save went itself, so the bar doesn't toast. */
   quiet?: boolean;
+  /**
+   * Paths the page keeps the form's changes on, so moving to one doesn't ask:
+   * a path, or one ending `/*` for it and every path below.
+   */
+  keep?: `/${string}`[];
 }
 
 const {
@@ -25,6 +30,7 @@ const {
   savedText = "Saved",
   isNew = false,
   quiet = false,
+  keep = [],
   id = uid("save"),
   class: extra,
   ...rest
@@ -38,6 +44,7 @@ const {
   data-hv-form={form}
   data-new={isNew ? "" : undefined}
   data-quiet={quiet ? "" : undefined}
+  data-hv-keep={keep.length ? keep.join(" ") : undefined}
   data-saved-text={savedText}
   {...rest}
 >

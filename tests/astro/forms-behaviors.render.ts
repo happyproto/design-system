@@ -383,6 +383,78 @@ describe("unsaved guard", () => {
   });
 });
 
+describe("unsaved guard, with paths a bar keeps", () => {
+  beforeEach(() => {
+    form({ attrs: 'data-hv-keep="/lexicons/abc/* /settings"' });
+    document.body.insertAdjacentHTML("beforeend", '<a id="tab" href="/lexicons/abc/fields">Fields</a><a id="away" href="/lexicons/abcd">Away</a>');
+    bind(saveBars());
+    bind(dialogs());
+    bind(unsavedGuard());
+    type($("name"), "beta");
+  });
+
+  test("moves to a kept path without asking, and keeps the changes", async () => {
+    for (const to of ["/lexicons/abc", "/lexicons/abc/", "/lexicons/abc/fields/1?x=1#y", "/settings/", "/settings?tab=2", new URL("/settings", location.href)]) {
+      expect(await confirmDiscard(document, to)).toBe(true);
+      expect($<HTMLDialogElement>("bar-discard").open).toBe(false);
+    }
+    expect($<HTMLInputElement>("name").value).toBe("beta");
+    expect(unsavedBars()).toHaveLength(1);
+  });
+
+  test("still asks before anywhere else, and without a destination", async () => {
+    for (const to of ["/lexicons/abcd", "/lexicons", "/settings/more", "https://elsewhere.example/settings", undefined]) {
+      const answer = confirmDiscard(document, to);
+      expect($<HTMLDialogElement>("bar-discard").open).toBe(true);
+      $("keep").click();
+      expect(await answer).toBe(false);
+      await flush();
+    }
+    expect(unsavedBars()).toHaveLength(1);
+  });
+
+  test("lets a link to a kept path through, and holds one out", () => {
+    const seen: boolean[] = [];
+    const record = (event: Event) => {
+      seen.push(event.defaultPrevented);
+      event.preventDefault();
+    };
+    document.addEventListener("click", record);
+    $("tab").click();
+    $("away").click();
+    document.removeEventListener("click", record);
+    expect(seen).toEqual([false, true]);
+    expect($<HTMLDialogElement>("bar-discard").open).toBe(true);
+  });
+
+  test("lets a ClientRouter navigation to a kept path through", () => {
+    const prepare = (to: URL) => {
+      const loader = vi.fn(async () => {});
+      const event = Object.assign(new Event("astro:before-preparation"), { navigationType: "push", to, loader });
+      document.dispatchEvent(event);
+      return { event, loader };
+    };
+    const tab = prepare(new URL("/lexicons/abc/fields", location.href));
+    expect(tab.event.loader).toBe(tab.loader);
+    const away = prepare(new URL("/lexicons/abcd", location.href));
+    expect(away.event.loader).not.toBe(away.loader);
+  });
+
+  test("with another unsaved bar that doesn't keep the path, asks for that one and discards only its changes", async () => {
+    document.body.insertAdjacentHTML("beforeend", `<form id="g"><input id="other" name="other" value="x">${bar().replaceAll('id="', 'id="g-')}</form>`);
+    bind(saveBars());
+    type($("other"), "y");
+    const answer = confirmDiscard(document, "/settings");
+    expect($<HTMLDialogElement>("bar-discard").open).toBe(false);
+    expect($<HTMLDialogElement>("g-bar-discard").open).toBe(true);
+    $("g-yes").click();
+    expect(await answer).toBe(true);
+    expect($<HTMLInputElement>("other").value).toBe("x");
+    expect($<HTMLInputElement>("name").value).toBe("beta");
+    expect(unsavedBars()).toEqual([$("bar")]);
+  });
+});
+
 describe("guardHistory", () => {
   const pop = (index: number, url = `/p${index}/`) => {
     history.replaceState({ index }, "", url);
@@ -401,6 +473,23 @@ describe("guardHistory", () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  test("lets Back through to a path the unsaved bar keeps, and holds the next one out", () => {
+    const go = vi.spyOn(history, "go").mockImplementation(() => {});
+    const router = vi.fn();
+    addEventListener("popstate", router);
+    $("bar").dataset["hvKeep"] = "/p2";
+    type($("name"), "beta");
+    pop(2);
+    expect(router).toHaveBeenCalledTimes(1);
+    expect(go).not.toHaveBeenCalled();
+    expect($<HTMLDialogElement>("bar-discard").open).toBe(false);
+    pop(1);
+    expect(router).toHaveBeenCalledTimes(1);
+    expect(go).toHaveBeenLastCalledWith(1);
+    expect($<HTMLDialogElement>("bar-discard").open).toBe(true);
+    removeEventListener("popstate", router);
   });
 
   test("undoes Back over unsaved changes ahead of the router, and redoes it once they're discarded", async () => {

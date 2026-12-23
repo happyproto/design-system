@@ -197,6 +197,70 @@ test.describe("on the app page, after a client-side visit", () => {
   });
 });
 
+test.describe("on a form whose bar keeps its changes on the form's own tabs", () => {
+  const name = (page: Page) => page.locator('#kept input[name="name"]');
+  const on = async (page: Page, path: string, tab: string) => {
+    await expect(page).toHaveURL(new RegExp(`${path.replaceAll("/", "\\/")}$`));
+    await expect(page.locator(`a.hv-tab[aria-current="page"]`)).toHaveText(tab);
+  };
+  const stillChanged = async (page: Page) => {
+    await expect(question(page)).toHaveCount(0);
+    await expect(name(page)).toHaveValue("Changed client");
+    await expect(unsaved(page)).toHaveCount(1);
+    await expect(page.locator("#kept .hv-save-bar")).toBeVisible();
+  };
+  const change = async (page: Page) => {
+    await page.waitForFunction(() => [":save-bar", ":unsaved-guard", ":unsaved-history"].every((key) => Reflect.get(document, Symbol.for(`happyui${key}`))));
+    await name(page).fill("Changed client");
+    await expect(unsaved(page)).toHaveCount(1);
+  };
+
+  test("a tab the bar keeps neither asks nor discards, by a link, Back, or Forward", async ({ page }) => {
+    await page.goto("/app/kept/");
+    await change(page);
+    await page.click('a.hv-tab[href="/app/kept/access/"]');
+    await on(page, "/app/kept/access/", "Access");
+    await stillChanged(page);
+    await page.evaluate(() => history.back());
+    await on(page, "/app/kept/", "Details");
+    await stillChanged(page);
+    await page.evaluate(() => history.forward());
+    await on(page, "/app/kept/access/", "Access");
+    await stillChanged(page);
+  });
+
+  test("a ClientRouter move from code to a kept tab doesn't ask, and one elsewhere does", async ({ page }) => {
+    await page.goto("/app/kept/");
+    await change(page);
+    await page.evaluate(() => void Reflect.get(window, "navigate")("/app/kept/access/"));
+    await on(page, "/app/kept/access/", "Access");
+    await stillChanged(page);
+    await page.evaluate(() => void Reflect.get(window, "navigate")("/app/"));
+    await expect(question(page)).toHaveCount(1);
+    await page.click('dialog[data-hv-unsaved] [data-hv-close="cancel"]');
+    await on(page, "/app/kept/access/", "Access");
+    await stillChanged(page);
+  });
+
+  test("a link off the kept paths still asks, and so does Forward off them", async ({ page }) => {
+    await page.goto("/app/kept/");
+    await page.click("#out");
+    await expect(page).toHaveURL(/\/app\/$/);
+    await page.evaluate(() => history.back());
+    await on(page, "/app/kept/", "Details");
+    await change(page);
+    await page.click("#out");
+    await expect(question(page)).toHaveCount(1);
+    await page.click('dialog[data-hv-unsaved] [data-hv-close="cancel"]');
+    await on(page, "/app/kept/", "Details");
+    await stillChanged(page);
+    await page.evaluate(() => history.forward());
+    await expect(question(page)).toHaveCount(1);
+    await page.click('dialog[data-hv-unsaved] [data-hv-close="confirm"]');
+    await expect(page).toHaveURL(/\/app\/$/);
+  });
+});
+
 test.describe("with the bar showing", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 

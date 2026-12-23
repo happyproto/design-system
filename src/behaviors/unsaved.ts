@@ -20,6 +20,7 @@ const pendingOf = (doc: Document): Pending | undefined => {
 /** What the guard reads from ClientRouter's `astro:before-preparation`. */
 interface Preparation extends Event {
   navigationType: "push" | "replace" | "traverse";
+  to?: unknown;
   sourceElement?: Element;
   loader: () => Promise<void>;
 }
@@ -34,17 +35,38 @@ const placeOf = (): number | undefined => {
 
 const pageOf = (): string => location.pathname + location.search;
 
+const trimmed = (path: string): string => (path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path);
+
+/** Whether `bar` keeps its changes at `to`: its `data-hv-keep` names the path, or one above it with `/*`. */
+function keeps(bar: HTMLElement, to: URL): boolean {
+  const origin = bar.ownerDocument.location.origin;
+  if (to.origin !== origin) return false;
+  const path = trimmed(to.pathname);
+  return (bar.dataset["hvKeep"] ?? "").split(/\s+/).some((kept) => {
+    if (!kept.startsWith("/")) return false;
+    const below = kept.endsWith("/*");
+    const at = trimmed(new URL(below ? kept.slice(0, -2) || "/" : kept, origin).pathname);
+    return path === at || (below && path.startsWith(at === "/" ? "/" : `${at}/`));
+  });
+}
+
+/** The unsaved bars a move to `to` leaves behind: all of them, without a `to`. */
+const leaving = (doc: Document, to?: URL): HTMLElement[] => unsavedBars(doc).filter((bar) => !to || !keeps(bar, to));
+
 /**
  * Asks "Discard unsaved changes?" in the first unsaved save bar's dialog, and
  * discards every bar's changes if the answer is yes. Resolves true then, or
  * straight away when nothing is unsaved. Call it before navigating from code.
+ * Given where the move goes, `to`, it leaves out the bars that keep their
+ * changes there.
  */
-export function confirmDiscard(doc: Document = document): Promise<boolean> {
-  const bars = unsavedBars(doc);
+export function confirmDiscard(doc: Document = document, to?: string | URL): Promise<boolean> {
+  const at = to === undefined ? undefined : new URL(to, doc.baseURI);
+  const bars = leaving(doc, at);
   const dialog = bars[0]?.querySelector<HTMLDialogElement>("dialog[data-hv-unsaved]");
   if (!dialog) return Promise.resolve(true);
   const pending = pendingOf(doc);
-  if (pending?.dialog.isConnected) return pending.dialog.open ? pending.answer : pending.answer.then(() => confirmDiscard(doc));
+  if (pending?.dialog.isConnected) return pending.dialog.open ? pending.answer : pending.answer.then(() => confirmDiscard(doc, at));
   const answer = new Promise<boolean>((resolve) => {
     dialog.addEventListener(
       "hv-dialog-close",
@@ -52,7 +74,7 @@ export function confirmDiscard(doc: Document = document): Promise<boolean> {
         Reflect.deleteProperty(doc, PENDING);
         const yes = event.detail.returnValue === "confirm";
         if (yes) {
-          const unsaved = unsavedBars(doc);
+          const unsaved = leaving(doc, at);
           for (const bar of unsaved) discard(bar);
           const first = unsaved[0];
           const focus = doc.activeElement;
@@ -84,8 +106,8 @@ const leaves = (event: MouseEvent): HTMLAnchorElement | HTMLAreaElement | null =
 /**
  * Asks before unsaved changes are left behind: a link out, a ClientRouter
  * navigation, and, through the browser's own prompt, closing or reloading the
- * tab. A form saving itself leaves without asking. Back and Forward within
- * ClientRouter need `guardHistory` too.
+ * tab. A form saving itself leaves without asking, and so does a move to a
+ * path its bar keeps. Back and Forward within ClientRouter need `guardHistory` too.
  */
 export function unsavedGuard(): Cleanup {
   return once(document, "unsaved-guard", () => {
@@ -98,13 +120,15 @@ export function unsavedGuard(): Cleanup {
       if (!event.defaultPrevented) submitted = true;
     };
     const preparing = (event: Event) => {
-      if (!isPreparation(event) || event.navigationType === "traverse" || unsavedBars().length === 0) return;
+      if (!isPreparation(event) || event.navigationType === "traverse") return;
+      const to = event.to instanceof URL ? event.to : undefined;
+      if (leaving(document, to).length === 0) return;
       const source = event.sourceElement;
       const form = source instanceof HTMLFormElement ? source : source && "form" in source ? formFrom(source) : null;
       if (form && barOf(form)) return;
       const load = event.loader;
       // Kept editing: a load that never settles, which the router drops at its next navigation.
-      event.loader = async () => ((await confirmDiscard()) ? load() : new Promise<void>(() => {}));
+      event.loader = async () => ((await confirmDiscard(document, to)) ? load() : new Promise<void>(() => {}));
     };
 
     addEventListener("beforeunload", beforeunload);
@@ -114,9 +138,9 @@ export function unsavedGuard(): Cleanup {
       {
         click(event) {
           const link = unsavedBars().length ? leaves(event) : null;
-          if (!link) return;
+          if (!link || leaving(document, new URL(link.href)).length === 0) return;
           event.preventDefault();
-          void confirmDiscard().then((yes) => yes && link.click());
+          void confirmDiscard(document, link.href).then((yes) => yes && link.click());
         },
         submit(event) {
           const form = event.target;
@@ -174,8 +198,9 @@ export function guardHistory(): Cleanup {
         else checkSoon(50);
         return;
       }
-      // A move within the page, to or from one of its anchors, leaves nothing behind.
-      if (pageOf() === page || now === undefined || place === undefined || now === place || unsavedBars().length === 0) {
+      // A move within the page, to or from one of its anchors, or to a path the unsaved bars keep, leaves nothing behind.
+      const to = location.href;
+      if (pageOf() === page || now === undefined || place === undefined || now === place || leaving(document, new URL(to)).length === 0) {
         place = now ?? place;
         page = pageOf();
         return;
@@ -185,7 +210,7 @@ export function guardHistory(): Cleanup {
       undoingTo = place;
       history.go(-distance);
       checkSoon(300);
-      void confirmDiscard().then((yes) => {
+      void confirmDiscard(document, to).then((yes) => {
         if (!yes) return;
         if (undoingTo === undefined) history.go(distance);
         else redo = distance;
