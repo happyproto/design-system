@@ -161,9 +161,23 @@ the same `prefers-color-scheme` and `data-theme` rules as the tokens above.
 Inside `hv-root` or `hv-site`, `hidden` hides an element whatever display its
 class sets; `hidden="until-found"` is left to the browser.
 
+A site that imports the parts on their own imports `happyui/fonts.css` once,
+in the layout every page shares. Its faces are then in the first stylesheet,
+and text doesn't reflow when a later one declares them.
+
+The parts are unlayered, so they beat layered styles such as Starlight's. To
+put one under a site's own layers, import it into a layer:
+
+```css
+@layer happyui.base, site;
+@import "@happyview/design-system/happyui/base.css" layer(happyui.base);
+```
+
 For a page with no bundler, `happyui/dist/happyui.css` is one file with the
 tokens on `:root` instead of `.hv-root`, beside a `fonts/` folder holding the
 Latin and Latin Extended woff2 files it names. Copy both from a pinned version.
+`happyui/dist/tokens.css` is the tokens alone on `:root`, for a page that
+styles its own elements with them.
 
 | Class | What it is |
 | --- | --- |
@@ -177,14 +191,14 @@ Latin and Latin Extended woff2 files it names. Copy both from a pinned version.
 | `hv-segmented` | Pressed-or-not `hv-segment` buttons in a row |
 | `hv-tabs` | Tabs (`hv-tab`) over a rule, as links or as a tablist with `hv-tab-panel`s |
 | `hv-pager` | Previous and Next around an `hv-pager-status` |
-| `hv-menu` | A button and its `hv-menu-list` of `hv-menu-item`s; `hv-menu--fill` fills a field |
+| `hv-menu` | A button and its `hv-menu-list` of `hv-menu-item`s; `hv-menu--fill` fills a field. An item's `hv-menu-check` holds a glyph or a 12px icon. |
 | `hv-dialog` | A `<dialog>` that slides in from the end edge: `hv-sheet-head`, `hv-sheet-body` and `hv-dialog-actions`; `--wide` |
 | `hv-toasts` | The stack of `hv-toast`s in the corner |
 | `hv-tooltip` | The one tooltip the `tooltips` behaviour moves around |
 | `hv-notice` | A one-line note; `--danger` |
 | `hv-row` / `hv-card` | A ruled row or card: `hv-row-main`, `hv-row-head`, `hv-row-title`, `hv-row-foot`, and `hv-row-link` or `hv-row-button` to open it |
 | `hv-facts` / `hv-stats` | Labelled values (`hv-fact`) and stat tiles (`hv-stat`) |
-| `hv-table` | A grid table in an `hv-table-wrap` |
+| `hv-table` | A grid table in an `hv-table-wrap`, with lowercase headers as Figma has them; `hv-table--keep-case` keeps them as written. `hv-table--stack` makes each row a card at 720px and below, each cell labelled by its `data-label`; give its elements their `role`s (`table`, `rowgroup`, `row`, `columnheader`, and `cell`), which some browsers drop once a table isn't laid out as one. |
 | `hv-checklist` | Checks that pass or say what's wrong: `hv-checklist-ok`, `-warn` or `-failed` |
 | `hv-timeline` | Steps down a rail: `hv-timeline-step` with `data-status` of `done`, `running` or `failed` |
 | `hv-gate` | A page before the app: `hv-gate-column`, `-logo`, `-title`, `-purpose`, `-form`, `-label`, `-field` with an `-affix`, `-status`, `-consent` and `-note` |
@@ -194,13 +208,22 @@ Latin and Latin Extended woff2 files it names. Copy both from a pinned version.
 | `hv-sidebar` | `hv-sidebar-head`, `hv-sidebar-context`, `hv-sidebar-nav`, and `hv-sidebar-foot` |
 | `hv-nav-group` | A sidebar group: an `hv-nav-group-heading` holding an `hv-nav-group-toggle` or an `hv-nav-group-label`, then an `hv-nav-list` of `hv-nav-item`s (`hv-nav-soon`, `hv-nav-trailing`); `hv-nav-list--top` comes before the groups |
 | `hv-topbar` | The app's top bar: `hv-menu-toggle`, `hv-breadcrumb-slot` holding an `hv-breadcrumb`, and `hv-topbar-end` |
-| `hv-save-bar` | A bar that sticks to the foot of the screen while its form has changes: `hv-save-bar-status` and `hv-save-bar-actions`, in an `hv-save-bar-slot` |
+| `hv-save-bar` | A bar that sticks to the foot of the screen while its form has changes: `hv-save-bar-status` and `hv-save-bar-actions`, in an `hv-save-bar-slot`. While a `SaveBar` shows, a control focused in `hv-main` or `hv-site-main` scrolls clear of it; another bar with the class doesn't do this. |
 | `hv-list-input` | A fieldset of `hv-list-input-row`s in an `hv-list-input-rows` list, each an `hv-input` and its remove button |
 | `hv-typeahead` | An `hv-field` whose `hv-typeahead-box` holds the input and an `hv-typeahead-list` of `hv-typeahead-option`s, each an `hv-typeahead-label` and an optional `hv-typeahead-detail` |
+| `hv-search` | An `hv-field` whose `hv-search-box` holds a search input and its `hv-search-clear`; 215px, or its row with `hv-search--wide` |
+| `hv-toolbar` | Controls above a list, lined up along their bottoms, with an `hv-toolbar-end` and an `hv-count`. At 720px and below its search takes the row and its fields fill the next. |
+| `hv-filter-panel` | A list's filters under its toolbar: an `hv-filter-grid` of fields and `hv-range`s (`hv-range-row`, `hv-range-end`), then `hv-section-actions` |
+| `hv-code` | A code block: an `hv-code-head`, then `hv-code-line`s with an `hv-code-gutter`; `data-mark` of `error` or `warning` |
 
 HappyUI is gated at **WCAG AA**: text at 4.5:1 on every ground in both themes,
 and control edges and the focus ring at 3:1 (`tests/happyui.test.ts`). The
 `--hp-*` tokens keep their AAA gate.
+
+`--hv-chart-1` to `--hv-chart-6` colour chart series. They are the `--hp-*`
+palette's chart colours, theme for theme, so its separation and colour-vision
+gates hold for them, and each clears 3:1 on `--hv-bg` and `--hv-surface`,
+where charts sit.
 
 ## Astro components
 
@@ -236,10 +259,10 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 
 | Component | What it renders |
 | --- | --- |
-| `SiteHeader` | The sticky site bar: a skip link (`skipLabel`), a `brand` slot, an optional tag, nav links with `aria-current`, and an `actions` slot. Below 640px the links wrap to a scrolling row. Its height, border included, is `--hv-topbar-h`. |
+| `SiteHeader` | The sticky site bar: a skip link (`skipLabel`), a `brand` slot, an optional tag, nav links with `aria-current`, and an `actions` slot. Below 640px, or 800px with `wrapAt="50rem"`, the links wrap to a scrolling row. A logotype in the brand slot is 26px tall, 22px once the links wrap. Its height, border included, is `--hv-topbar-h`. |
 | `SiteFooter` | Labelled columns of links (each with an optional `note`, or `mono`), then the default slot as the base row |
 | `SiteSection` | A ruled band of a page; `split` puts the heading beside the content from 1120px, `4/8` (or `true`) or `5/7` |
-| `PageIntro` | `Crumbs`, the page's `h1` (`mono` for identifiers) and a lede, padded by `--hv-page-intro-padding` |
+| `PageIntro` | `Crumbs`, the page's `h1` (`mono` for identifiers, `titleProps` for its attributes) and a lede, padded by `--hv-page-intro-padding` |
 | `SectionIntro` | A section's `h2` (or `h3` with `level={3}`) with an optional icon and `eyebrow`, and a line from the default slot, which can hold paragraphs. `class` and `lineClass` pass through. |
 | `Crumbs` | A breadcrumb `nav` with `//` between crumbs; a trailing crumb without a link is the current page. `variant="bar"` is the app top bar's `hv-breadcrumb`, whose last crumb is always the page. |
 | `Callout` | A note beside the content, with an optional `title`; `tone` is `note`, `tip`, `caution` or `danger`, and names an untitled one |
@@ -247,7 +270,7 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 | `Logotype` | A product's mark, drawn inline from its SVG markup (`svg`, as an `?raw` import gives it) and named by `alt`. What it draws in `currentColor` follows the theme. An empty `alt` hides it from assistive tech, for when a link or heading around it already has the name. |
 | `ScrollFade` | A horizontal scroller whose edges fade while there's more to see; give it a `label` to make it a focusable region |
 | `ThemeScript` | The script that paints a stored theme before first paint; goes in `<head>` |
-| `ThemeSwitch` | System, Light and Dark |
+| `ThemeSwitch` | System, Light and Dark. Its init script checks the stored choice as soon as the switch is parsed, and after each swap. |
 | `Button` | An `hv-button`; a link with `href`. `variant`, `size`, `icon` (at `start` or `end`), `loading` and `disabled` |
 | `IconButton` | An `hv-icon-button`, named by its required `label`, which is also its tooltip |
 | `Badge` | An `hv-badge`; `tone` |
@@ -259,7 +282,7 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 | `PanelTabs` | ARIA tabs, each with its own panel from the slot named by its `key` |
 | `State` | `loading`, `skeleton`, `empty`, `error` or `refused` (an error or refusal is an alert), with an `action` slot |
 | `Pager` | Previous and Next: links with `href`, otherwise buttons marked `data-hv-page` |
-| `Dialog` | A native `<dialog>`: `variant="dialog"` asks a question with Cancel and `confirm`; `variant="sheet"` holds content and an `actions` slot. `dismiss` is `any`, `escape` or `none`. |
+| `Dialog` | A native `<dialog>`: `variant="dialog"` asks a question with Cancel and `confirm`; `variant="sheet"` holds content and an `actions` slot. `dismiss` is `any`, `escape` or `none`. A dialog's body describes it, unless `description="none"`, for a form that would otherwise be read out whole. |
 | `Menu` | A menu button (`appearance` is `button`, `primary`, `well` or `icon`) and its items, with links, radio items, details and separators. A disabled link item has no `href`. |
 | `Toaster` | Where `toast()` shows its notes and failures, and the live regions that read them out |
 | `AppShell` | The dashboard's frame. Slots: `switcher` and `context` at the head of the sidebar, `sidebar` for its nav, `brand` at its foot, `crumbs` and `end` in the top bar, `banner` above the page, the page itself, and `overlay` for pieces outside the main column, such as the `Toaster`. `storageKey` (default `hv.sidebar.hidden`) keeps a wide screen's choice to hide the sidebar. Up to 960px the sidebar is a drawer with its own close button. `skipLabel`, `menuLabel`, `hideSidebarLabel`, `showSidebarLabel`, and `closeLabel` name the skip link and the buttons. |
@@ -271,6 +294,12 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 | `UnsavedGuard` | The script that holds Back and Forward over unsaved changes. With `ClientRouter`, it goes in `<head>` before `<ClientRouter />`. |
 | `ListInput` | An editable list of strings, one `name`d input a row, with an empty row last to type the next into. `items`, `itemLabel`, `placeholder`, `type`, `split`, `helper` and `error`. |
 | `Typeahead` | A labelled combobox; the `typeahead()` behaviour fills its list from the page's own `suggest` |
+| `SearchField` | A search box with its own Clear button. Its `label` shows above it unless `hideLabel`; `wide` fills its row. |
+| `ViewToggle` | One button that shows a list as cards or a table. `list` keys the choice, `controls` names the element that gets `data-view`, and its name says what a press does. Its init script shows the kept view before first paint, and after each swap. |
+| `ListControls` | A list's sort field, its direction, and Filters, for `id`: `sorts`, `sort`, `descending`, and `filters`. The labels are props. |
+| `ListFilters` | The panel Filters opens, for the same `id`: a menu for each `choice` filter, and two ends for each `dates` or `numbers` range, then Clear filters |
+| `CodeBlock` | Read-only code with numbered lines under a head naming it, which also names the scrolling code. `marks` marks lines by number; `copyLabel` adds a copy button. |
+| `CopyButton` | An icon button that copies its `value`, then shows a check and says Copied (`copiedText`). Where the clipboard refuses or there is none, it shows a warning and says Couldn't copy (`failedText`). |
 
 The frame classes go on the page itself: `hv-site` on `<body>` makes a
 full-height column, `hv-site-main` is the content between the header and the
@@ -321,6 +350,7 @@ components, and a git dependency needs no build step.
 | Function | What it does |
 | --- | --- |
 | `onPage(setup)` | Runs `setup` once the page has parsed and after each `ClientRouter` navigation, and the cleanup it returns before the next swap. The same function registered twice runs once. A setup or cleanup that throws is reported, and the rest still run. |
+| `onVisible(selector, setup, options?)` | Runs `setup(element)` for each match the first time it comes into view, on every page as `onPage` does, and its cleanups before the next swap. `options` go to the `IntersectionObserver`. |
 | `tabs(root?)` | ARIA tabs for every `[data-hv-tabs]`: click, arrow keys, Home and End. Fires `hv-tab-change`. `selectTab(tab)` selects one from code. |
 | `scrollFade(root?)` | Sets `data-start` and `data-end` on `[data-hv-scroll-fade]` while there's more to scroll: sideways, or down when its value is `block` |
 | `themeSwitch(root?)` | Keeps `[data-hv-theme-switch]` radios in step with the stored theme |
@@ -340,6 +370,12 @@ components, and a git dependency needs no build step.
 | `confirmDiscard()`, `unsavedBars()` | `confirmDiscard` asks "Discard unsaved changes?" and resolves `true` once they're discarded, or straight away when there are none; call it before navigating from code. `unsavedBars` lists the bars holding changes. |
 | `listInputs(root?)` | Typing in the last row opens another, × removes a row, Backspace in an empty row goes to the one above, and a pasted list becomes rows. The list fires `input` when rows come or go, and a form reset puts its saved rows back. `listItems(list)` reads it; `splitItems(text, separators?)` splits a paste. |
 | `typeahead(root, options)` | Asks `suggest(query, signal)` as the field is typed in, after `delay` (`TYPEAHEAD_DELAY`) and from `minLength` characters, and lists the answer through `describe(item)`. Arrows move, Enter or a click picks, Escape closes. A pick fills the field with `value(item)` (its label by default), fires `input` and calls `onPick(item)`. |
+| `searchFields(root?)` | A search field's Clear shows while it holds text; a press empties it, fires `input`, and refocuses it. |
+| `viewToggles(root?)` | A `[data-hv-view-toggle]` press switches its list between `list` and `table`, keeps the choice under `viewKey(list)` (`hv.view.<list>`), sets `data-view` on the element it controls, and fires `hv-view-change` with `{ list, view }`. |
+| `listControls(root?)` | Each change to a list's sort, direction, or filters updates their labels and fires `hv-list-change` on the controls with `{ list, state }`. `readList(id)` reads the state; `setListState(id, state)` puts one in without firing. |
+| `applyList(items, state, sorts, filters, tieBreak)` | The items that pass every filter, sorted, with missing values last; `passes()` and `activeFilters()` are its parts. |
+| `copyButtons(root?)` | A `[data-hv-copy]` press copies its value, then shows `data-copied`, or `data-failed` if the copy fails, for `COPIED_MS`. |
+| `pickMenuItem(menu, value)` | Checks a menu's radio item by value, as a choice from its list would. |
 | `fill(template, values)`, `icon(ref)`, `glyph(ref)` | Browser rendering, above. `glyph()` gives an icon's `<svg>` attributes and path; `iconProps(ref)` gives the `Icon` props for an `IconRef`. |
 
 The components work with or without Astro's `ClientRouter`. A behaviour
@@ -450,14 +486,15 @@ The dashboard's plan (HAP-803) asked nine questions. In short:
    pager, dialog and sheet, menu, toast, and tooltip), the app shell (frame,
    sidebar, nav groups, top bar, crumbs, and account menu), and the
    dashboard's icons, all with their current class names, then the save bar,
-   its unsaved-changes guard, the list input, and the typeahead. The code
-   block and chart tokens come next. Pieces only one product needs stay in
-   that product, in the shell's slots.
+   its unsaved-changes guard, the list input, the typeahead, the search field,
+   toolbar, list controls, view toggle, code block, and chart tokens. Pieces
+   only one product needs stay in that product, in the shell's slots.
 5. **CSP**: external modules; set `assetsInlineLimit` to `0`.
 6. **Theme**: yes, `ThemeScript` and `ThemeSwitch`.
 7. **Charts**: they stay in each app for now; their colours become tokens.
 8. **Testing**: Vitest, with Astro's container API for components and
-   happy-dom for behaviours (`tests/astro`).
+   happy-dom for behaviours (`tests/astro`), and Playwright on the built
+   playground for focus, scroll, and layout (`tests/browser`).
 9. **Releases**: every `feat:` or `fix:` merged to `main` publishes a version.
 
 ## Theming
@@ -546,6 +583,7 @@ releases until the publisher is updated to match.
 bun install
 bun test          # the gates
 bun run test:astro # the Astro components and behaviours
+bun run build-playground && bun run test:browser # focus, scroll, and layout in Chromium
 bun run playground # http://localhost:5292, every component
 bun run typecheck
 bun run storybook # http://localhost:6006

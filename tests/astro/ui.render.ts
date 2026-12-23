@@ -241,6 +241,12 @@ describe("Dialog", () => {
     expect(html).toContain('<button data-hv-close="confirm" type="button" class="hv-button hv-button--danger"><span class="hv-button-body"><span>Remove service</span>');
   });
 
+  test("a form dialog can leave its body out of its description", async () => {
+    const html = await render(Dialog, { props: { id: "add", title: "Add a key", confirm: "Add key", description: "none" }, slots: { default: "<label>Name <input></label>" } });
+    expect(html).toContain('<dialog id="add" class="hv-dialog" aria-labelledby="add-title" data-hv-dialog="dialog" data-hv-static>');
+    expect(html).toContain('<div id="add-body" class="hv-dialog-body"><label>Name <input></label></div>');
+  });
+
   test("a dialog that can't be dismissed has no Close and stops Escape", async () => {
     const html = await render(Dialog, { props: { id: "key", title: "Your new key", confirm: "Done", cancel: false, dismiss: "none", size: "wide" } });
     expect(html).toContain('<dialog id="key" class="hv-dialog hv-dialog--wide" aria-labelledby="key-title" data-hv-dialog="dialog" data-hv-static closedby="none">');

@@ -31,9 +31,10 @@ export const TYPEAHEAD_DELAY = 150;
 export function typeahead<T>(target: HTMLElement, options: TypeaheadOptions<T>): Cleanup {
   const root = target.closest<HTMLElement>("[data-hv-typeahead]") ?? target;
   return once(root, "typeahead", () => {
-    const input = root.querySelector<HTMLInputElement>("input[role=combobox]")!;
-    const list = root.querySelector<HTMLElement>("[role=listbox]")!;
-    const template = root.querySelector<HTMLTemplateElement>("template[data-hv-typeahead-option]")!;
+    const input = root.querySelector("input[role=combobox]");
+    const list = root.querySelector("[role=listbox]");
+    const template = root.querySelector("template[data-hv-typeahead-option]");
+    if (!(input instanceof HTMLInputElement && list instanceof HTMLElement && template instanceof HTMLTemplateElement)) return () => {};
     const count = root.querySelector<HTMLElement>("[data-hv-typeahead-count]");
     let items: readonly T[] = [];
     let active = -1;
@@ -106,7 +107,7 @@ export function typeahead<T>(target: HTMLElement, options: TypeaheadOptions<T>):
         ask(false);
       },
       keydown(event) {
-        if (event.isComposing) return;
+        if (event.isComposing || event.keyCode === 229) return;
         const n = items.length;
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
@@ -116,8 +117,10 @@ export function typeahead<T>(target: HTMLElement, options: TypeaheadOptions<T>):
           }
           active = event.key === "ArrowDown" ? (active + 1) % n : active <= 0 ? n - 1 : active - 1;
         } else if (event.key === "Enter" && n && active >= 0) {
+          const item = items[active];
+          if (item === undefined) return;
           event.preventDefault();
-          return pick(items[active]!);
+          return pick(item);
         } else if (event.key === "Escape" && n) {
           event.preventDefault();
           event.stopPropagation();

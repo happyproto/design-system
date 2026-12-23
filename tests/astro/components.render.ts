@@ -45,6 +45,11 @@ describe("SiteHeader", () => {
     expect(html).toContain('<a class="hv-site-skip" href="#main">Zum Inhalt</a>');
   });
 
+  test("wraps its links at 40rem unless told 50rem", async () => {
+    expect(await render(SiteHeader, { props: { links } })).toMatch(/^<header class="hv-site-header">/);
+    expect(await render(SiteHeader, { props: { links, wrapAt: "50rem" } })).toMatch(/^<header class="hv-site-header" data-wrap-at="50rem">/);
+  });
+
   test("leaves out the nav and the actions when it has none", async () => {
     const html = await render(SiteHeader, { slots: { brand: "Brand" } });
     expect(html).not.toContain("hv-site-nav");
@@ -74,6 +79,11 @@ test("PageIntro renders crumbs, a mono title and a lede", async () => {
   expect(html).toContain('class="hv-page-intro-title hv-page-intro-title--mono"');
   expect(html).toContain('<p class="hv-page-intro-lede">Lede</p>');
   expect(html).toContain('class="hv-crumbs"');
+});
+
+test("PageIntro passes attributes to its h1", async () => {
+  const html = await render(PageIntro, { props: { title: "Install", titleProps: { id: "install", class: "extra", "data-pagefind-meta": "title" } } });
+  expect(html).toContain('<h1 class="hv-page-intro-title extra" id="install" data-pagefind-meta="title">Install</h1>');
 });
 
 test("SectionIntro renders an h3 with the sub class at level 3", async () => {
@@ -162,6 +172,7 @@ test("ThemeSwitch offers System, Light and Dark under its storage key, as its ow
   expect(new Set(names.map(([, name]) => name)).size).toBe(1);
   const other = await render(ThemeSwitch, { props: { storageKey: "hp-theme" } });
   expect(other).not.toContain(`name="${names[0]![1]}"`);
+  expect(html).toMatch(/<\/fieldset><script src="[^"]*theme-switch-init\.js[^"]*"><\/script>/);
 });
 
 test("ScrollFade is a focusable named region when it has a label", async () => {

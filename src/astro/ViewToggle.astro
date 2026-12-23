@@ -1,0 +1,56 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "./Icon.astro";
+import type { ViewMode } from "../behaviors/view-toggle.js";
+import init from "../behaviors/view-toggle-init.js?url&no-inline";
+
+interface Props extends Omit<HTMLAttributes<"button">, "type"> {
+  /** Names the list, and keys its kept view. */
+  list: string;
+  /** What the list holds, for the button's name: "lexicons". */
+  label: string;
+  /** The element that shows the view. */
+  controls: string;
+  value?: ViewMode;
+  /** Its name while cards show. */
+  tableLabel?: string;
+  /** Its name while the table shows. */
+  cardsLabel?: string;
+}
+
+const {
+  list,
+  label,
+  controls,
+  value = "list",
+  tableLabel = `Show ${label} as a table`,
+  cardsLabel = `Show ${label} as cards`,
+  class: extra,
+  ...rest
+} = Astro.props;
+const name = value === "table" ? cardsLabel : tableLabel;
+---
+
+<button
+  type="button"
+  class:list={["hv-icon-button hv-icon-button--secondary", extra]}
+  aria-label={name}
+  aria-controls={controls}
+  data-tooltip={name}
+  data-hv-view-toggle={list}
+  data-view={value}
+  data-label-list={tableLabel}
+  data-label-table={cardsLabel}
+  {...rest}
+>
+  <Icon grid={24} name="table" data-icon="list" />
+  <Icon grid={24} name="cards" data-icon="table" />
+</button>
+<script is:inline src={init}></script>
+
+<script>
+  import { onPage, tooltips, viewToggles } from "../behaviors/index.js";
+
+  onPage(viewToggles);
+  onPage(tooltips);
+</script>

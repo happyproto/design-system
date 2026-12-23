@@ -50,6 +50,15 @@
   --hv-success-surface: #142319;
   --hv-warning-surface: #2b2110;
 
+  /* Extension: chart series, the --hp palette's gated values. They clear
+   * 3:1 on the page and on surface cards, where charts sit. */
+  --hv-chart-1: oklch(0.5 0.089 223.1);
+  --hv-chart-2: oklch(0.582 0.122 69.1);
+  --hv-chart-3: oklch(0.64 0.115 223.1);
+  --hv-chart-4: oklch(0.734 0.154 69.1);
+  --hv-chart-5: oklch(0.8 0.134 223.1);
+  --hv-chart-6: oklch(0.902 0.07 69.1);
+
   /* Type: Space Grotesk for interface text, Space Mono for data. */
   --hv-font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --hv-font-mono: "Space Mono", ui-monospace, "SF Mono", Menlo, monospace;
@@ -139,6 +148,12 @@
   --hv-success-surface: #e3f2e7; /* DECISION */
   --hv-warning-surface: #fbf0d9; /* DECISION */
   --hv-shadow-pop: 0 8px 24px rgb(0 0 0 / 0.12);
+  --hv-chart-1: oklch(0.272 0.049 223.1);
+  --hv-chart-2: oklch(0.36 0.075 69.1);
+  --hv-chart-3: oklch(0.42 0.075 223.1);
+  --hv-chart-4: oklch(0.5 0.105 69.1);
+  --hv-chart-5: oklch(0.556 0.099 223.1);
+  --hv-chart-6: oklch(0.642 0.134 69.1);
 }
 
 /* The same values for a system set to light. Keep the two blocks in step. */
@@ -166,6 +181,12 @@
     --hv-success-surface: #e3f2e7;
     --hv-warning-surface: #fbf0d9;
     --hv-shadow-pop: 0 8px 24px rgb(0 0 0 / 0.12);
+    --hv-chart-1: oklch(0.272 0.049 223.1);
+    --hv-chart-2: oklch(0.36 0.075 69.1);
+    --hv-chart-3: oklch(0.42 0.075 223.1);
+    --hv-chart-4: oklch(0.5 0.105 69.1);
+    --hv-chart-5: oklch(0.556 0.099 223.1);
+    --hv-chart-6: oklch(0.642 0.134 69.1);
   }
 }
 

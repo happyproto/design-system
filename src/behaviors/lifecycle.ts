@@ -54,6 +54,57 @@ export function onPage(setup: Setup): void {
   if (state.loaded) run(state, setup);
 }
 
+type VisibleSetup = (element: Element) => Cleanup | void;
+
+const VISIBLE = Symbol.for("happyui:visible");
+
+function visible(): Map<string, Map<VisibleSetup, Setup>> {
+  const existing: unknown = Reflect.get(globalThis, VISIBLE);
+  if (existing instanceof Map) return existing;
+  const created = new Map<string, Map<VisibleSetup, Setup>>();
+  Reflect.set(globalThis, VISIBLE, created);
+  return created;
+}
+
+/**
+ * Runs `setup` for each element matching `selector` the first time it comes
+ * into view, on every page as `onPage` does, and its cleanup before the next
+ * swap. Without IntersectionObserver it runs at once.
+ */
+export function onVisible(selector: string, setup: VisibleSetup, options?: IntersectionObserverInit): void {
+  const bySelector = visible();
+  const bySetup = bySelector.get(selector) ?? new Map<VisibleSetup, Setup>();
+  bySelector.set(selector, bySetup);
+  const existing = bySetup.get(setup);
+  if (existing) return onPage(existing);
+  const page: Setup = () => {
+    const cleanups: Cleanup[] = [];
+    const start = (element: Element) => {
+      const cleanup = attempt(() => setup(element));
+      if (cleanup) cleanups.push(cleanup);
+    };
+    const elements = document.querySelectorAll(selector);
+    if (typeof IntersectionObserver === "undefined") {
+      elements.forEach(start);
+      return all(...cleanups);
+    }
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        start(entry.target);
+      }
+    }, options);
+    elements.forEach((element) => observer.observe(element));
+    return () => {
+      observer.disconnect();
+      for (const cleanup of cleanups) attempt(cleanup);
+    };
+  };
+  bySetup.set(setup, page);
+  onPage(page);
+}
+
 /**
  * Binds `attach` to `root` once per `key`, however many copies of this module
  * a page loads. The returned cleanup unbinds it.

@@ -296,6 +296,18 @@ describe("unsaved guard", () => {
     expect(document.activeElement).toBe(document.querySelector("[data-hv-save-settled]"));
   });
 
+  test("a yes still focused in the closed question, with nothing focused before it, leaves focus at the bar's place", async () => {
+    type($("name"), "beta");
+    $<HTMLInputElement>("name").blur();
+    const body = vi.spyOn(document.body, "focus").mockImplementation(() => {});
+    const answer = confirmDiscard();
+    $("yes").focus();
+    $("yes").click();
+    expect(await answer).toBe(true);
+    expect(document.activeElement).toBe(document.querySelector("[data-hv-save-settled]"));
+    body.mockRestore();
+  });
+
   test("leaves alone links that don't leave the page, and modified clicks", () => {
     type($("name"), "beta");
     for (const id of ["here", "blank", "file", "off", "opens"]) $(id).click();
@@ -594,6 +606,9 @@ describe("typeahead", () => {
     const composing = new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true, cancelable: true });
     input.dispatchEvent(composing);
     expect(composing.defaultPrevented).toBe(false);
+    const committing = new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, bubbles: true, cancelable: true });
+    input.dispatchEvent(committing);
+    expect(committing.defaultPrevented).toBe(false);
     expect(onPick).not.toHaveBeenCalled();
     expect(key(input, "Enter").defaultPrevented).toBe(true);
     expect(input.value).toBe("alex.test");

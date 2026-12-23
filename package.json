@@ -60,6 +60,7 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test:astro": "vitest run",
+    "test:browser": "playwright test",
     "playground": "astro dev --root playground --port 5292",
     "build-playground": "astro build --root playground"
   },
@@ -77,6 +78,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@playwright/test": "1.64.1",
     "@semantic-release/changelog": "^7.0.0",
     "@semantic-release/git": "^11.0.1",
     "@storybook/addon-a11y": "^10.6.0",

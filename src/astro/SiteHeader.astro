@@ -13,12 +13,13 @@ interface Props {
   label?: string;
   skipTo?: string;
   skipLabel?: string;
+  wrapAt?: "40rem" | "50rem";
 }
 
-const { links = [], current, home = "/", tag, label = "Site", skipTo = "#main", skipLabel = "Skip to content" } = Astro.props;
+const { links = [], current, home = "/", tag, label = "Site", skipTo = "#main", skipLabel = "Skip to content", wrapAt = "40rem" } = Astro.props;
 ---
 
-<header class="hv-site-header">
+<header class="hv-site-header" data-wrap-at={wrapAt === "40rem" ? undefined : wrapAt}>
   <a class="hv-site-skip" href={skipTo}>{skipLabel}</a>
   <div class="hv-site-header-inner">
     <a class="hv-site-home" href={home}>

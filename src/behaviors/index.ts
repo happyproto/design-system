@@ -1,4 +1,4 @@
-export { onPage, once, listen, all, type Cleanup, type Setup } from "./lifecycle.js";
+export { onPage, onVisible, once, listen, all, type Cleanup, type Setup } from "./lifecycle.js";
 export { fill, type SlotValue } from "./dom.js";
 export {
   glyph,
@@ -21,9 +21,25 @@ export { themeSwitch, getTheme, setTheme, DEFAULT_THEME_KEY, type ThemeChoice } 
 export { switches, type SwitchChange } from "./switch.js";
 export { segmented, type SegmentChange } from "./segmented.js";
 export { dialogs, openDialog, type DialogClose } from "./dialog.js";
-export { menus, type MenuSelect } from "./menu.js";
+export { menus, menuItemLabel, pickMenuItem, type MenuSelect } from "./menu.js";
 export { toaster, toast, toasts, dismissToast, TOAST_MS, type Toast, type ToastTone } from "./toast.js";
 export { tooltips, TOOLTIP_HIDE_MS } from "./tooltip.js";
+export { searchFields } from "./search.js";
+export { copyButtons, COPIED_MS } from "./copy.js";
+export { viewToggles, viewKey, type ViewChange, type ViewMode } from "./view-toggle.js";
+export {
+  activeFilters,
+  applyList,
+  passes,
+  type FilterDef,
+  type FilterField,
+  type FilterValue,
+  type ListState,
+  type RangeEnd,
+  type SortChoice,
+  type SortField,
+} from "./list-state.js";
+export { listControls, readList, setListState, type ListChange } from "./list-controls.js";
 export {
   appShell,
   navGroups,

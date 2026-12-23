@@ -496,6 +496,57 @@
 .hv-actions-cell > * + * {
   margin-left: var(--hv-space-2-5);
 }
+.hv-table--keep-case thead th {
+  text-transform: none;
+}
+/* A stacked table: at 720px and below, each row is a card and each cell
+ * shows its column from data-label. */
+@media (max-width: 720px) {
+  .hv-table--stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .hv-table--stack,
+  .hv-table--stack tbody,
+  .hv-table--stack tr {
+    display: block;
+  }
+  .hv-table--stack tr {
+    padding-block: var(--hv-space-2);
+  }
+  .hv-table--stack tbody tr:nth-child(even) {
+    background: var(--hv-surface);
+  }
+  .hv-table--stack td {
+    display: grid;
+    grid-template-columns: minmax(5rem, 30%) minmax(0, 1fr);
+    gap: var(--hv-space-3);
+    padding-block: var(--hv-space-1);
+    background: none;
+    overflow-wrap: anywhere;
+  }
+  .hv-table--stack td[data-label]::before {
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    color: var(--hv-muted);
+    font-size: var(--hv-text-2xs);
+    line-height: 20px;
+    text-transform: lowercase;
+  }
+  .hv-table--stack.hv-table--keep-case td[data-label]::before {
+    text-transform: none;
+  }
+  .hv-table--stack td:not([data-label]) {
+    display: block;
+  }
+  .hv-table--stack .hv-actions-cell {
+    text-align: left;
+  }
+}
 
 /* ---- States ---------------------------------------------------------- */
 
@@ -1225,8 +1276,8 @@ svg.hv-logotype {
   text-decoration: none;
 }
 .hv-site-home .hv-logotype {
-  inline-size: 112px;
-  block-size: auto;
+  block-size: 26px;
+  inline-size: auto;
 }
 .hv-site-tag {
   padding-left: var(--hv-space-3);
@@ -1263,10 +1314,16 @@ svg.hv-logotype {
   margin-left: auto;
 }
 @media (min-width: 640px) {
-  .hv-site-nav + .hv-site-actions {
+  :where(.hv-site-header:not([data-wrap-at])) .hv-site-nav + .hv-site-actions {
     margin-left: 0;
   }
 }
+@media (min-width: 800px) {
+  :where(.hv-site-header[data-wrap-at="50rem"]) .hv-site-nav + .hv-site-actions {
+    margin-left: 0;
+  }
+}
+/* The links wrap to their own row below 640px, or below 800px with data-wrap-at="50rem". */
 @media (max-width: 639px) {
   .hv-site:has(.hv-site-nav) {
     --hv-topbar-h: 102px;
@@ -1281,9 +1338,33 @@ svg.hv-logotype {
     height: 56px;
   }
   .hv-site-home .hv-logotype {
-    inline-size: 96px;
+    block-size: 22px;
   }
   .hv-site-nav {
+    order: 3;
+    width: calc(100% + 2 * var(--hv-site-gutter));
+    height: 44px;
+    margin-inline: calc(-1 * var(--hv-site-gutter));
+    padding-inline: var(--hv-space-1);
+    border-top: 1px solid var(--hv-border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+@media (min-width: 640px) and (max-width: 799px) {
+  .hv-site:has(:where(.hv-site-header[data-wrap-at="50rem"]) .hv-site-nav) {
+    --hv-topbar-h: 102px;
+  }
+  :where(.hv-site-header[data-wrap-at="50rem"]) .hv-site-header-inner {
+    flex-wrap: wrap;
+    row-gap: 0;
+    height: auto;
+    min-height: calc(var(--hv-topbar-h) - 1px);
+  }
+  :where(.hv-site-header[data-wrap-at="50rem"]) .hv-site-home {
+    height: 56px;
+  }
+  :where(.hv-site-header[data-wrap-at="50rem"]) .hv-site-nav {
     order: 3;
     width: calc(100% + 2 * var(--hv-site-gutter));
     height: 44px;
@@ -1945,8 +2026,15 @@ button.hv-tab {
   color: var(--hv-muted);
 }
 .hv-menu-check {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
   margin-left: auto;
   padding-left: var(--hv-space-3);
+}
+.hv-menu-check > svg {
+  width: 12px;
+  height: 12px;
 }
 
 /* A menu as a form field: full width, showing its value as text. */
@@ -2513,10 +2601,13 @@ a.hv-nav-item[aria-current="page"]:hover {
   flex-wrap: wrap;
   gap: var(--hv-space-2-5);
 }
-/* A control focused near the bottom scrolls clear of the bar; the bar's own
- * buttons don't move the page. */
-:where(:root:has(.hv-save-bar:not([hidden])))
-  :where(input, select, textarea, button, a[href], [tabindex], [contenteditable]):not(.hv-save-bar *) {
+/* While a SaveBar shows, a control focused near the bottom of the page's main
+ * scrolls clear of it; the bar's own buttons and the shell's sticky parts
+ * don't move the page. */
+:where(
+    :root:has([data-hv-save-bar] > .hv-save-bar:not([hidden])) :is(.hv-main, .hv-site-main)
+      :is(input, select, textarea, button, a[href], [tabindex], [contenteditable]):not([data-hv-save-bar] *)
+  ) {
   scroll-margin-bottom: calc(var(--hv-save-bar-h, 0px) + 32px);
 }
 
@@ -2606,4 +2697,204 @@ a.hv-nav-item[aria-current="page"]:hover {
   font-family: var(--hv-font-mono);
   font-size: var(--hv-text-2xs);
   color: var(--hv-muted);
+}
+
+/* ---- Search (Figma 23:13683) ----------------------------------------- */
+
+.hv-search-box {
+  position: relative;
+  width: 215px;
+  max-width: 100%;
+}
+.hv-search--wide {
+  flex: 1 1 auto;
+  min-width: min(15rem, 100%);
+}
+.hv-search--wide .hv-search-box {
+  width: 100%;
+}
+.hv-search .hv-input {
+  width: 100%;
+  padding-right: calc(var(--hv-space-1) + 28px);
+  font-size: var(--hv-text-2xs);
+}
+.hv-search .hv-input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.hv-search-clear {
+  position: absolute;
+  top: 50%;
+  right: var(--hv-space-1);
+  transform: translateY(-50%);
+}
+
+/* ---- Toolbar --------------------------------------------------------- */
+
+/* Controls line up along the bottom, so labelled and unlabelled ones sit level. */
+.hv-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--hv-space-2-5);
+}
+.hv-toolbar-end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: flex-end;
+  gap: var(--hv-space-2-5);
+  margin-left: auto;
+}
+.hv-count {
+  color: var(--hv-muted);
+  font-family: var(--hv-font-mono);
+  font-size: var(--hv-text-2xs);
+  line-height: 14px;
+}
+.hv-toolbar > .hv-count {
+  align-self: center;
+}
+@media (min-width: 721px) {
+  .hv-toolbar:has(> .hv-field) > .hv-count {
+    align-self: flex-end;
+    line-height: var(--hv-control-h);
+  }
+}
+/* On a phone a toolbar's search takes the row, and its fields fill the next. */
+@media (max-width: 720px) {
+  .hv-toolbar > .hv-search,
+  .hv-toolbar-end:has(> .hv-field) {
+    flex: 1 1 100%;
+  }
+  .hv-toolbar > .hv-search .hv-search-box {
+    width: 100%;
+  }
+  .hv-toolbar-end > .hv-field {
+    flex: 1 1 9rem;
+  }
+  .hv-toolbar-end > .hv-field .hv-select,
+  .hv-toolbar-end > .hv-field .hv-menu--fill,
+  .hv-toolbar-end > .hv-field .hv-menu--fill > .hv-button {
+    width: 100%;
+  }
+}
+
+/* ---- List controls --------------------------------------------------- */
+
+.hv-list-controls {
+  display: contents;
+}
+/* A two-way button shows the icon for its current state. */
+[data-hv-view-toggle][data-view="list"] > [data-icon="table"],
+[data-hv-view-toggle][data-view="table"] > [data-icon="list"],
+[data-hv-list-direction][data-direction="ascending"] > [data-icon="descending"],
+[data-hv-list-direction][data-direction="descending"] > [data-icon="ascending"] {
+  display: none;
+}
+.hv-filter-panel {
+  margin-bottom: var(--hv-space-3);
+  padding: var(--hv-space-3);
+  border-radius: var(--hv-radius-button);
+  background: var(--hv-surface);
+}
+/* Inputs line up whether or not a filter has sub-labels. */
+.hv-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  align-items: end;
+  gap: var(--hv-space-3);
+}
+.hv-range {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.hv-range > legend {
+  margin-bottom: var(--hv-space-1);
+  padding: 0;
+}
+.hv-range-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--hv-space-2);
+}
+.hv-range-row > * {
+  min-width: 0;
+}
+.hv-range-end .hv-field-label {
+  color: var(--hv-muted);
+  font-size: var(--hv-text-xs);
+}
+.hv-range .hv-input {
+  width: 100%;
+  min-width: 0;
+  color-scheme: inherit;
+}
+.hv-section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hv-space-2-5);
+  margin-top: var(--hv-space-3);
+}
+
+/* ---- Code block (Figma 34:14134) ------------------------------------- */
+
+.hv-code {
+  margin: 0;
+  border-radius: var(--hv-radius-button);
+  background: var(--hv-surface);
+  overflow: hidden;
+}
+.hv-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hv-space-3);
+  min-height: 28px;
+  padding: var(--hv-space-1) var(--hv-space-2);
+  background: var(--hv-raised);
+  font-size: var(--hv-text-2xs);
+  line-height: 20px;
+}
+.hv-code pre {
+  max-height: 70vh;
+  margin: 0;
+  padding: var(--hv-space-2) 0;
+  overflow: auto;
+  font-family: var(--hv-font-mono);
+  font-size: 11px;
+  line-height: 15.4px;
+}
+.hv-code-line {
+  display: block;
+  padding-right: var(--hv-space-4);
+  white-space: pre;
+}
+.hv-code-gutter {
+  display: inline-block;
+  width: 4em;
+  padding-right: var(--hv-space-4);
+  color: var(--hv-muted);
+  text-align: right;
+  user-select: none;
+}
+.hv-code-line[data-mark="error"] {
+  background: var(--hv-danger-surface);
+}
+.hv-code-line[data-mark="warning"] {
+  background: var(--hv-warning-surface);
+}
+
+.hv-copy {
+  display: contents;
+}
+[data-hv-copy]:not([data-copied]) > [data-icon="copied"],
+[data-hv-copy]:not([data-failed]) > [data-icon="failed"],
+[data-hv-copy]:is([data-copied], [data-failed]) > [data-icon="copy"] {
+  display: none;
+}
+[data-hv-copy][data-failed] {
+  color: var(--hv-danger-text);
 }

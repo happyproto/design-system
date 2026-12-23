@@ -12,6 +12,14 @@ import Menu from "../../../../src/astro/Menu.astro";
 import State from "../../../../src/astro/State.astro";
 import ThemeScript from "../../../../src/astro/ThemeScript.astro";
 import Toaster from "../../../../src/astro/Toaster.astro";
+import SearchField from "../../../../src/astro/SearchField.astro";
+import ListControls from "../../../../src/astro/ListControls.astro";
+import ListFilters from "../../../../src/astro/ListFilters.astro";
+import ViewToggle from "../../../../src/astro/ViewToggle.astro";
+import CodeBlock from "../../../../src/astro/CodeBlock.astro";
+import Field from "../../../../src/astro/Field.astro";
+import Input from "../../../../src/astro/Input.astro";
+import SaveBar from "../../../../src/astro/SaveBar.astro";
 import type { SidebarGroup } from "../../../../src/astro/nav.ts";
 
 const at = (path: string) => `/shell/${path}/`;
@@ -68,7 +76,21 @@ export function getStaticPaths() {
 
 const path = Astro.url.pathname.endsWith("/") ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const page = groups.flatMap((group) => group.items).find((item) => item.href === path) ?? groups[0]!.items[0]!;
-const lexicons = ["games.example.getGame", "games.example.listGames", "games.example.score", "games.example.player"];
+const lexicons = [
+  { nsid: "games.example.getGame", kind: "query", records: 0 },
+  { nsid: "games.example.listGames", kind: "query", records: 0 },
+  { nsid: "games.example.score", kind: "record", records: 48210 },
+  { nsid: "games.example.player", kind: "record", records: 1200 },
+  { nsid: "games.example.submitScore", kind: "procedure", records: 0 },
+  { nsid: "games.example.achievement", kind: "record", records: 9600 },
+];
+const kinds = ["query", "procedure", "record"].map((kind) => ({ value: kind, label: kind }));
+const script = `local game = db.get("games.example.getGame", { id = params.id })
+if not game then
+  return { error = "GameNotFound" }
+end
+return { game = game, players = #game.players }
+`;
 ---
 
 <!doctype html>
@@ -96,7 +118,7 @@ const lexicons = ["games.example.getGame", "games.example.listGames", "games.exa
       <a slot="brand" class="brand" href="/" aria-label="Playground">
         <Logotype svg={logotype} alt="" />
       </a>
-      <Crumbs slot="crumbs" variant="bar" crumbs={page.label === "Lexicons" ? [{ label: "Lexicons", href: path }, { label: lexicons[0]! }] : [{ label: page.label }]} />
+      <Crumbs slot="crumbs" variant="bar" crumbs={page.label === "Lexicons" ? [{ label: "Lexicons", href: path }, { label: lexicons[0]!.nsid }] : [{ label: page.label }]} />
       <Fragment slot="end">
         <IconButton variant="well" icon={{ grid: 24, name: "info" }} label="Docs" href="https://happyview.dev" target="_blank" rel="noreferrer" />
         <AccountMenu
@@ -113,24 +135,82 @@ const lexicons = ["games.example.getGame", "games.example.listGames", "games.exa
       <h1 class="title">{page.label}</h1>
       {
         page.label === "Lexicons" ? (
-          <div class="hv-table-wrap">
-            <table class="hv-table">
-              <thead>
-                <tr>
-                  <th>nsid</th>
-                  <th>records</th>
-                </tr>
-              </thead>
-              <tbody>
-                {lexicons.map((nsid, i) => (
-                  <tr>
-                    <td class="hv-mono">{nsid}</td>
-                    <td class="hv-num">{(i + 1) * 1200}</td>
-                  </tr>
+          <section class="hv-stack" aria-label="Lexicons">
+            <div class="hv-toolbar">
+              <SearchField label="Search lexicons" id="lexicon-search" />
+              <p class="hv-count" role="status" id="lexicon-count">{lexicons.length} lexicons</p>
+              <div class="hv-toolbar-end">
+                <ListControls id="lexicon-list" sorts={[{ id: "nsid", label: "NSID" }, { id: "records", label: "Records" }]} filters />
+                <ViewToggle list="lexicons" label="lexicons" controls="lexicon-view" />
+              </div>
+            </div>
+            <ListFilters id="lexicon-list" filters={[{ kind: "choice", id: "kind", label: "Kind", options: kinds }, { kind: "numbers", id: "records", label: "Records" }]} />
+            <div id="lexicon-view" class="lexicon-view" data-view="list">
+              <ul class="lexicon-cards">
+                {lexicons.map((l) => (
+                  <li class="lexicon-card" data-nsid={l.nsid} data-kind={l.kind} data-records={l.records}>
+                    <span class="hv-mono">{l.nsid}</span>
+                    <span class="hv-sub">{l.kind}</span>
+                  </li>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </ul>
+              <div class="hv-table-wrap lexicon-table">
+                <table class="hv-table hv-table--stack" role="table">
+                  <thead role="rowgroup">
+                    <tr role="row">
+                      <th role="columnheader">nsid</th>
+                      <th role="columnheader">kind</th>
+                      <th role="columnheader">records</th>
+                    </tr>
+                  </thead>
+                  <tbody role="rowgroup">
+                    {lexicons.map((l) => (
+                      <tr role="row" data-nsid={l.nsid} data-kind={l.kind} data-records={l.records}>
+                        <td role="cell" class="hv-mono" data-label="nsid">{l.nsid}</td>
+                        <td role="cell" data-label="kind">{l.kind}</td>
+                        <td role="cell" class="hv-num" data-label="records">{l.records}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        ) : page.label === "Scripts" ? (
+          <section class="hv-stack" aria-label="Scripts">
+            <div class="hv-toolbar">
+              <SearchField label="Search scripts" wide />
+            </div>
+            <CodeBlock label="getGame.lua" code={script} marks={{ 3: "error" }} copyLabel="Copy getGame.lua" />
+          </section>
+        ) : page.label === "General" ? (
+          <form id="general" class="hv-stack">
+            <Field label="Instance name">
+              <Input name="name" value="example-instance" />
+            </Field>
+            <Field label="Description">
+              <Input name="description" value="Scores and achievements for example games." />
+            </Field>
+            <Field label="Contact email">
+              <Input name="contact" type="email" value="admin@example.com" />
+            </Field>
+            <Field label="Domain">
+              <Input name="domain" value="games.example.com" />
+            </Field>
+            <Field label="Time zone">
+              <Input name="zone" value="America/Chicago" />
+            </Field>
+            <SaveBar label="Save settings" />
+          </form>
+        ) : page.label === "Analytics" ? (
+          <ul class="chart-swatches" aria-label="Chart series">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <li>
+                <span class={`chart-swatch chart-swatch-${n}`} />
+                <span class="hv-mono">--hv-chart-{n}</span>
+              </li>
+            ))}
+          </ul>
         ) : (
           <State kind="empty" title={`No ${page.label.toLowerCase()} yet`} />
         )
@@ -140,6 +220,48 @@ const lexicons = ["games.example.getGame", "games.example.listGames", "games.exa
   </body>
 </html>
 
+<script>
+  import { applyList, onPage, readList, type FilterDef, type SortField } from "../../../../src/behaviors/index.ts";
+
+  type Row = { nsid: string; kind: string; records: number };
+  const sorts: SortField<Row>[] = [
+    { id: "nsid", label: "NSID", get: (r) => r.nsid },
+    { id: "records", label: "Records", get: (r) => r.records },
+  ];
+  const filters: FilterDef<Row>[] = [
+    { kind: "choice", id: "kind", label: "Kind", options: [], get: (r) => r.kind },
+    { kind: "numbers", id: "records", label: "Records", get: (r) => r.records },
+  ];
+
+  onPage(() => {
+    const view = document.getElementById("lexicon-view");
+    const search = document.querySelector<HTMLInputElement>("#lexicon-search");
+    const count = document.getElementById("lexicon-count");
+    if (!view || !search || !count) return;
+    const rowOf = (el: HTMLElement): Row => ({ nsid: el.dataset["nsid"] ?? "", kind: el.dataset["kind"] ?? "", records: Number(el.dataset["records"]) });
+    const update = () => {
+      const state = readList("lexicon-list");
+      if (!state) return;
+      const query = search.value.trim().toLowerCase();
+      for (const list of view.querySelectorAll<HTMLElement>(".lexicon-cards, tbody")) {
+        const items = [...list.querySelectorAll<HTMLElement>("[data-nsid]")];
+        const kept = applyList(items.map(rowOf), state, sorts, filters, (a, b) => a.nsid.localeCompare(b.nsid)).filter((r) => r.nsid.toLowerCase().includes(query));
+        const order = kept.map((r) => r.nsid);
+        for (const item of items) item.hidden = !order.includes(item.dataset["nsid"] ?? "");
+        list.append(...items.sort((a, b) => order.indexOf(a.dataset["nsid"] ?? "") - order.indexOf(b.dataset["nsid"] ?? "")));
+        count.textContent = `${kept.length} lexicons`;
+      }
+    };
+    update();
+    document.addEventListener("hv-list-change", update);
+    search.addEventListener("input", update);
+    return () => {
+      document.removeEventListener("hv-list-change", update);
+      search.removeEventListener("input", update);
+    };
+  });
+</script>
+
 <style>
   .brand {
     display: inline-block;
@@ -148,6 +270,63 @@ const lexicons = ["games.example.getGame", "games.example.listGames", "games.exa
   .brand :global(.hv-logotype) {
     inline-size: 105px;
     block-size: auto;
+  }
+  .lexicon-view[data-view="list"] .lexicon-table,
+  .lexicon-view[data-view="table"] .lexicon-cards {
+    display: none;
+  }
+  .lexicon-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: var(--hv-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lexicon-card {
+    display: grid;
+    gap: var(--hv-space-1);
+    padding: var(--hv-space-4);
+    border-radius: var(--hv-radius-button);
+    background: var(--hv-surface);
+  }
+  .lexicon-card[hidden] {
+    display: none;
+  }
+  .chart-swatches {
+    display: grid;
+    gap: var(--hv-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .chart-swatches li {
+    display: flex;
+    align-items: center;
+    gap: var(--hv-space-3);
+  }
+  .chart-swatch {
+    width: 48px;
+    height: 16px;
+    border-radius: 2px;
+  }
+  .chart-swatch-1 {
+    background: var(--hv-chart-1);
+  }
+  .chart-swatch-2 {
+    background: var(--hv-chart-2);
+  }
+  .chart-swatch-3 {
+    background: var(--hv-chart-3);
+  }
+  .chart-swatch-4 {
+    background: var(--hv-chart-4);
+  }
+  .chart-swatch-5 {
+    background: var(--hv-chart-5);
+  }
+  .chart-swatch-6 {
+    background: var(--hv-chart-6);
   }
   .title {
     margin-bottom: var(--hv-space-5);
