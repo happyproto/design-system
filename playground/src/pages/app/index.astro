@@ -79,6 +79,9 @@ const triggers = ["record.index", "record.delete", "account.create"].map((value,
       <Field label="Region">
         <Select name="region" value="eu" options={[{ value: "us", label: "US East" }, { value: "eu", label: "EU Central" }]} />
       </Field>
+      <Field label="Rows per page" layout="inline" helper="Applies to every list.">
+        <Select name="rows" value="25" options={[{ value: "25", label: "25" }, { value: "50", label: "50" }]} />
+      </Field>
       <Field label="Allowed origins" helper="One a line.">
         <Textarea name="origins" value={"https://example.com\nhttps://app.example.com"} />
       </Field>
