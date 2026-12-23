@@ -1594,7 +1594,7 @@ svg.hv-logotype {
   margin: 0;
   color: var(--hv-accent);
   font-size: var(--hv-text-page);
-  font-weight: 400;
+  font-weight: var(--hv-weight-semibold);
   line-height: 32px;
   overflow-wrap: anywhere;
 }
@@ -1606,7 +1606,6 @@ svg.hv-logotype {
 .hv-page-header--detail .hv-page-header-title {
   display: block;
   color: var(--hv-fg);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-title);
   line-height: 40px;
 }
@@ -1634,7 +1633,6 @@ svg.hv-logotype {
 .hv-page-header--sheet .hv-page-header-title {
   display: block;
   color: var(--hv-fg);
-  font-family: var(--hv-font-mono);
   font-size: var(--hv-text-md);
   line-height: 20px;
 }

@@ -107,7 +107,7 @@ test("PageHeader puts a list page's glyph in its h1, and its actions beside the 
   expect(html).not.toContain("hv-page-header-subtitle");
 });
 
-test("PageHeader's detail page has a mono title, a subtitle with what follows it, and what goes under them", async () => {
+test("PageHeader's detail page has a title, a subtitle with what follows it, and what goes under them", async () => {
   const html = await render(PageHeader, {
     props: { variant: "detail", title: "Score", subtitle: "games.example.score", titleProps: { "data-slot": "title" }, hidden: true, "data-page": "lexicon" },
     slots: { subtitle: "<button>Copy</button>", default: "<p>Meta</p>" },
