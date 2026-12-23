@@ -495,7 +495,7 @@ The dashboard's plan (HAP-803) asked nine questions. In short:
 8. **Testing**: Vitest, with Astro's container API for components and
    happy-dom for behaviours (`tests/astro`), and Playwright on the built
    playground for focus, scroll, and layout (`tests/browser`), in Chromium,
-   with the unsaved-changes checks in WebKit too.
+   with the unsaved-changes and stacked-table checks in WebKit too.
 9. **Releases**: every `feat:` or `fix:` merged to `main` publishes a version.
 
 ## Theming
