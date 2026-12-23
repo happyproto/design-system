@@ -169,6 +169,32 @@ test.describe("on the app page, after a client-side visit", () => {
     await expect(question(page)).toHaveCount(0);
   });
 
+  test("Back twice over the question, then Discard, goes back one page", async ({ page }) => {
+    const start = await page.evaluate(() => {
+      const go = history.go.bind(history);
+      const moves: number[] = [];
+      Reflect.set(window, "moves", moves);
+      history.go = (delta?: number) => {
+        moves.push(delta ?? 0);
+        go(delta);
+      };
+      return Number(history.state?.index);
+    });
+    const undone = (count: number) =>
+      page.waitForFunction(([count, start]) => Reflect.get(window, "moves").length === count && history.state?.index === start, [count, start] as const);
+    await page.evaluate(() => history.back());
+    await undone(1);
+    await expect(question(page)).toHaveCount(1);
+    await page.evaluate(() => history.back());
+    await undone(2);
+    await expect(question(page)).toHaveCount(1);
+    await page.click('dialog[data-hv-unsaved] [data-hv-close="confirm"]');
+    await expect(page).toHaveURL(/127\.0\.0\.1:5291\/$/);
+    await page.waitForTimeout(500);
+    expect(page.url()).toMatch(/127\.0\.0\.1:5291\/$/);
+    expect(await page.evaluate(() => Reflect.get(window, "moves"))).toEqual([1, 1, -1]);
+  });
+
   test("a link that opens a dialog doesn't ask", async ({ page }) => {
     const before = page.url();
     await page.click('a[data-hv-open="record"]');

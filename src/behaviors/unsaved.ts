@@ -186,6 +186,9 @@ export function guardHistory(): Cleanup {
     let undoingTo: number | undefined;
     let redo = 0;
     let settle: ReturnType<typeof setTimeout> | undefined;
+    // One redo per question: the last move held while it was asked.
+    let asked: Promise<boolean> | undefined;
+    let held = 0;
 
     const landed = () => {
       undoingTo = undefined;
@@ -223,10 +226,15 @@ export function guardHistory(): Cleanup {
       undoingTo = place;
       history.go(-distance);
       checkSoon(300);
-      void ask(document, new URL(to), "swap").then((yes) => {
+      held = distance;
+      const answer = ask(document, new URL(to), "swap");
+      if (answer === asked) return;
+      asked = answer;
+      void answer.then((yes) => {
+        asked = undefined;
         if (!yes) return;
-        if (undoingTo === undefined) history.go(distance);
-        else redo = distance;
+        if (undoingTo === undefined) history.go(held);
+        else redo = held;
       });
     };
     const placed = () => {

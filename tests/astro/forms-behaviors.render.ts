@@ -541,6 +541,20 @@ describe("guardHistory", () => {
     expect($<HTMLDialogElement>("bar-discard").open).toBe(true);
   });
 
+  test("redoes a Back pressed twice over the question only once", async () => {
+    const go = vi.spyOn(history, "go").mockImplementation(() => {});
+    type($("name"), "beta");
+    pop(2);
+    pop(3);
+    pop(2);
+    pop(3);
+    expect($<HTMLDialogElement>("bar-discard").open).toBe(true);
+    go.mockClear();
+    $("yes").click();
+    await flush();
+    expect(go.mock.calls).toEqual([[-1]]);
+  });
+
   test("undoes Back over unsaved changes ahead of the router, and redoes it once they're discarded", async () => {
     const go = vi.spyOn(history, "go").mockImplementation(() => {});
     const router = vi.fn();
