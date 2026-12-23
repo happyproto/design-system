@@ -278,6 +278,7 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 | `Input`, `Select`, `Textarea` | The controls, with HappyUI's classes |
 | `Switch` | A settings row with a `role="switch"` button; `checked`, `description`, `error`, `loading`, `disabled`, and an `after` slot |
 | `Segmented` | A labelled group of `aria-pressed` buttons |
+| `PageHeader` | An app page's `h1` and an `actions` slot at the top right. A list page's title and its `icon` (an `IconRef`) are in the accent; `variant="detail"` sets a mono `title` over a mono `subtitle`, with a `subtitle` slot after it for a copy button. The default slot goes under the heading. `titleProps` passes attributes to the `h1`, and the rest go to the `header`. Under 720px the actions go under the heading. |
 | `Tabs` | Links between pages, the current one marked `aria-current` |
 | `PanelTabs` | ARIA tabs, each with its own panel from the slot named by its `key` |
 | `State` | `loading`, `skeleton`, `empty`, `error` or `refused` (an error or refusal is an alert), with an `action` slot |

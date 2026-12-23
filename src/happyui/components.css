@@ -1574,6 +1574,78 @@ svg.hv-logotype {
   color: var(--hv-accent);
 }
 
+/* ---- Page header (Figma 17:3775, and the lexicon details page's) ---- */
+
+.hv-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--hv-space-4);
+}
+.hv-page-header-heading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--hv-space-2-5);
+  min-width: 0;
+}
+.hv-page-header-title {
+  display: flex;
+  align-items: center;
+  gap: var(--hv-space-2-5);
+  margin: 0;
+  color: var(--hv-accent);
+  font-size: var(--hv-text-page);
+  font-weight: 400;
+  line-height: 32px;
+  overflow-wrap: anywhere;
+}
+.hv-page-header-title .hv-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+.hv-page-header--detail .hv-page-header-title {
+  display: block;
+  color: var(--hv-fg);
+  font-family: var(--hv-font-mono);
+  font-size: var(--hv-text-title);
+  line-height: 40px;
+}
+.hv-page-header-subtitle {
+  display: flex;
+  align-items: center;
+  gap: var(--hv-space-2);
+  margin: 0;
+  color: var(--hv-muted);
+  font-family: var(--hv-font-mono);
+  font-size: var(--hv-text-subtitle);
+  line-height: 30px;
+  overflow-wrap: anywhere;
+}
+.hv-page-header-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--hv-space-2-5);
+}
+/* An extension: Figma has no narrow frame, so the actions go under the
+ * heading, and a detail page's title steps down. */
+@media (max-width: 720px) {
+  .hv-page-header {
+    flex-direction: column;
+  }
+  .hv-page-header--detail .hv-page-header-title {
+    font-size: var(--hv-text-subtitle);
+    line-height: 30px;
+  }
+  .hv-page-header-subtitle {
+    font-size: var(--hv-text-md);
+    line-height: 20px;
+  }
+}
+
 /* ---- Site sections --------------------------------------------------- */
 
 .hv-site-section {
