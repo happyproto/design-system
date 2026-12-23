@@ -193,6 +193,7 @@ describe("HappyUI type", () => {
         ".hv-gate-status code",
         ".hv-site-tag",
         ".hv-page-intro-title--mono",
+        ".hv-page-header-title--mono",
         ".hv-page-header-subtitle",
         ".hv-section-intro-eyebrow",
         ".hv-typeahead-detail",

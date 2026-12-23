@@ -1641,6 +1641,10 @@ svg.hv-logotype {
   font-size: var(--hv-text-sm);
   line-height: 20px;
 }
+.hv-page-header-title--mono {
+  font-family: var(--hv-font-mono);
+  font-weight: var(--hv-weight-regular);
+}
 /* An extension: Figma has no narrow frame, so the actions go under the
  * heading, and a detail page's title steps down. */
 @media (max-width: 720px) {

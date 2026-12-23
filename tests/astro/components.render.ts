@@ -107,13 +107,13 @@ test("PageHeader puts a list page's glyph in its h1, and its actions beside the 
   expect(html).not.toContain("hv-page-header-subtitle");
 });
 
-test("PageHeader's detail page has a title, a subtitle with what follows it, and what goes under them", async () => {
+test("PageHeader's detail page has a mono title, a subtitle with what follows it, and what goes under them", async () => {
   const html = await render(PageHeader, {
     props: { variant: "detail", title: "Score", subtitle: "games.example.score", titleProps: { "data-slot": "title" }, hidden: true, "data-page": "lexicon" },
     slots: { subtitle: "<button>Copy</button>", default: "<p>Meta</p>" },
   });
   expect(html).toMatch(/^<header class="hv-page-header hv-page-header--detail" hidden data-page="lexicon">/);
-  expect(html).toContain('<h1 data-slot="title" class="hv-page-header-title">Score</h1>');
+  expect(html).toContain('<h1 data-slot="title" class="hv-page-header-title hv-page-header-title--mono">Score</h1>');
   expect(html).toMatch(/<p class="hv-page-header-subtitle">\s*games\.example\.score\s*<button>Copy<\/button>\s*<\/p>\s*<p>Meta<\/p>\s*<\/div>\s*<\/header>/);
   expect(html).not.toContain("hv-page-header-actions");
 });
@@ -127,6 +127,13 @@ test("PageHeader at level 3 is a sheet's: an h3 with the sheet class, a subtitle
   expect(html).toMatch(/<p class="hv-page-header-subtitle">\s*job_1\s*<button>Copy<\/button>\s*<\/p>/);
   expect(html).toContain('<div class="hv-page-header-actions"><button>Cancel</button></div>');
   expect(html).not.toContain("hv-page-header--detail");
+});
+
+test("PageHeader's mono is a detail page's default, and either way can be set", async () => {
+  const words = await render(PageHeader, { props: { variant: "detail", title: "Score", mono: false } });
+  expect(words).toContain('<h1 class="hv-page-header-title">Score</h1>');
+  const nsid = await render(PageHeader, { props: { title: "games.example.score", mono: true } });
+  expect(nsid).toContain('<h1 class="hv-page-header-title hv-page-header-title--mono">games.example.score</h1>');
 });
 
 test("SectionIntro renders an h3 with the sub class at level 3", async () => {
