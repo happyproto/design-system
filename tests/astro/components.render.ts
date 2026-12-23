@@ -92,6 +92,7 @@ test("Logotype draws its mark inline, named by alt", async () => {
   const svg = '<svg viewBox="0 0 10 10"><path fill="currentColor" d="M0 0h10v10z"/></svg>';
   const html = await render(Logotype, { props: { svg, alt: 'A "B" & <C>', class: "wide" } });
   expect(html).toBe('<svg class="hv-logotype wide" role="img" aria-label="A &#34;B&#34; &#38; &#60;C>" viewBox="0 0 10 10"><path fill="currentColor" d="M0 0h10v10z"/></svg>');
+  expect(await render(Logotype, { props: { svg, alt: "" } })).toContain('<svg class="hv-logotype" aria-hidden="true" viewBox');
 });
 
 test("ThemeSwitch offers System, Light and Dark under its storage key, as its own radio group", async () => {

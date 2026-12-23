@@ -232,7 +232,7 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 | `Crumbs` | A breadcrumb `nav` with `//` between crumbs; a trailing crumb without a link is the current page |
 | `Callout` | A note beside the content; `tone` is `note`, `tip`, `caution` or `danger` |
 | `Icon` | A 16px line glyph from the typed set in `behaviors/icons.ts` |
-| `Logotype` | A product's mark, drawn inline from its SVG markup (`svg`, as an `?raw` import gives it) and named by `alt`. What it draws in `currentColor` follows the theme. |
+| `Logotype` | A product's mark, drawn inline from its SVG markup (`svg`, as an `?raw` import gives it) and named by `alt`. What it draws in `currentColor` follows the theme. An empty `alt` hides it from assistive tech, for when a link or heading around it already has the name. |
 | `ScrollFade` | A horizontal scroller whose edges fade while there's more to see; give it a `label` to make it a focusable region |
 | `ThemeScript` | The script that paints a stored theme before first paint; goes in `<head>` |
 | `ThemeSwitch` | System, Light and Dark |
