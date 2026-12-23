@@ -21,6 +21,14 @@ test("HappyProto's page glyphs trace the dashboard's drawings, with nothing more
         const length = el.getTotalLength();
         return Array.from({ length: Math.ceil(length / 0.05) + 1 }, (_, i) => el.getPointAtLength(Math.min(i * 0.05, length)));
       };
+      const pieces = (el: SVGGeometryElement): SVGGeometryElement[] =>
+        el instanceof SVGPathElement
+          ? (el.getAttribute("d") ?? "").split(/(?=M)/).map((d) => {
+              const piece = document.createElementNS("http://www.w3.org/2000/svg", "path");
+              piece.setAttribute("d", d);
+              return piece;
+            })
+          : [el];
       return Object.entries(drawn).flatMap(([name, markup]) => {
         const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         for (const [key, value] of Object.entries({ viewBox: "0 0 24 24", fill: "none", stroke: "black", "stroke-width": "0.05", "stroke-linecap": "round", "stroke-linejoin": "round" }))
@@ -29,8 +37,8 @@ test("HappyProto's page glyphs trace the dashboard's drawings, with nothing more
         document.body.append(svg);
         const originals = [...svg.querySelectorAll<SVGGeometryElement>("g > *")];
         const path = svg.querySelector<SVGPathElement>(":scope > path")!;
-        const missing = originals.flatMap(samples).filter((point) => !path.isPointInStroke(point)).length;
-        const extra = samples(path).filter((point) => !originals.some((el) => el.isPointInStroke(point))).length;
+        const missing = originals.flatMap(pieces).flatMap(samples).filter((point) => !path.isPointInStroke(point)).length;
+        const extra = pieces(path).flatMap(samples).filter((point) => !originals.some((el) => el.isPointInStroke(point))).length;
         return missing || extra ? [{ name, missing, extra }] : [];
       });
     },
