@@ -14,6 +14,7 @@ import {
   searchFields,
   setListState,
   viewToggles,
+  type CopyRequest,
   type FilterDef,
   type ListChange,
   type SortField,
@@ -354,6 +355,51 @@ describe("copyButtons", () => {
     expect(writeText).toHaveBeenCalledOnce();
     expect($("copy").hasAttribute("data-failed")).toBe(true);
     expect($("said").textContent).toBe("Couldn't copy");
+    vi.unstubAllGlobals();
+  });
+
+  test("with nothing to copy, fixed or promised, it fails rather than empty the clipboard", async () => {
+    vi.useFakeTimers();
+    const writeText = vi.fn(() => Promise.resolve());
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    vi.stubGlobal("ClipboardItem", undefined);
+    document.body.innerHTML = failing.replace('data-hv-copy="x"', 'data-hv-copy=""');
+    bind(copyButtons());
+    $("copy").click();
+    expect($("copy").hasAttribute("data-failed")).toBe(true);
+    expect($("said").textContent).toBe("Couldn't copy");
+    await vi.advanceTimersByTimeAsync(COPIED_MS);
+    answer(Promise.resolve(""));
+    $("copy").click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect($("copy").hasAttribute("data-failed")).toBe(true);
+    expect($("copy").hasAttribute("aria-busy")).toBe(false);
+    expect(writeText).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  test("waiting on a promise, it's busy and ignores presses until the copy settles", async () => {
+    vi.useFakeTimers();
+    const writeText = vi.fn(() => Promise.resolve());
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    vi.stubGlobal("ClipboardItem", undefined);
+    document.body.innerHTML = failing;
+    bind(copyButtons());
+    let asked = 0;
+    const listener = (event: CustomEvent<CopyRequest>) => {
+      asked++;
+      event.detail.value = new Promise((resolve) => setTimeout(() => resolve("# Install"), 2500));
+    };
+    document.addEventListener("hv-copy", listener);
+    $("copy").click();
+    expect($("copy").getAttribute("aria-busy")).toBe("true");
+    $("copy").click();
+    expect(asked).toBe(1);
+    await vi.advanceTimersByTimeAsync(2500);
+    expect($("copy").hasAttribute("aria-busy")).toBe(false);
+    expect($("copy").hasAttribute("data-copied")).toBe(true);
+    expect(writeText).toHaveBeenCalledOnce();
+    document.removeEventListener("hv-copy", listener);
     vi.unstubAllGlobals();
   });
 

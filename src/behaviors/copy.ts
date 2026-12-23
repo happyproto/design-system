@@ -29,22 +29,30 @@ function show(button: HTMLElement, copy: Copy | null): void {
 }
 
 function settle(button: HTMLElement, copy: Copy): void {
+  button.removeAttribute("aria-busy");
   show(button, copy);
   clearTimeout(timers.get(button));
   timers.set(button, setTimeout(() => show(button, null), COPIED_MS));
 }
 
+const filled = (text: string): string => {
+  if (text === "") throw new Error("Nothing to copy");
+  return text;
+};
+
 // Safari copies only during the press, so later text goes in as a promised ClipboardItem.
 async function write(clipboard: Clipboard, value: CopyRequest["value"]): Promise<void> {
   if (typeof value === "string") return clipboard.writeText(value);
-  if (typeof ClipboardItem !== "function") return clipboard.writeText(await value);
-  return clipboard.write([new ClipboardItem({ "text/plain": value.then((text) => new Blob([text], { type: "text/plain" })) })]);
+  const text = value.then(filled);
+  if (typeof ClipboardItem !== "function") return clipboard.writeText(await text);
+  return clipboard.write([new ClipboardItem({ "text/plain": text.then((t) => new Blob([t], { type: "text/plain" })) })]);
 }
 
 /**
  * Copy buttons under `root`: a press on `[data-hv-copy]` puts its value, or
  * what an `hv-copy` listener promises instead, on the clipboard, then shows
- * its check and says so for `COPIED_MS`. Where the clipboard refuses, the
+ * its check and says so for `COPIED_MS`. A button waiting on a promise is
+ * `aria-busy`. Where there's nothing to copy, the clipboard refuses, the
  * promise fails, or there is no clipboard, it shows that it failed and says so.
  */
 export function copyButtons(root: Document | HTMLElement = document): Cleanup {
@@ -54,11 +62,13 @@ export function copyButtons(root: Document | HTMLElement = document): Cleanup {
         if (!(event.target instanceof Element)) return;
         const button = event.target.closest<HTMLElement>("[data-hv-copy]");
         const value = button?.dataset["hvCopy"];
-        if (!button || value === undefined) return;
+        if (!button || value === undefined || button.getAttribute("aria-busy") === "true") return;
         const clipboard: Clipboard | undefined = navigator.clipboard;
         if (!clipboard) return settle(button, "failed");
         const request: CopyRequest = { value };
         button.dispatchEvent(new CustomEvent<CopyRequest>("hv-copy", { bubbles: true, detail: request }));
+        if (request.value === "") return settle(button, "failed");
+        if (typeof request.value !== "string") button.setAttribute("aria-busy", "true");
         write(clipboard, request.value).then(
           () => settle(button, "copied"),
           () => settle(button, "failed"),

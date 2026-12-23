@@ -2950,7 +2950,9 @@ a.hv-nav-item[aria-current="page"]:hover {
 }
 [data-hv-copy]:not([data-copied]) > [data-icon="copied"],
 [data-hv-copy]:not([data-failed]) > [data-icon="failed"],
-[data-hv-copy]:is([data-copied], [data-failed]) > [data-icon="copy"] {
+[data-hv-copy]:not([aria-busy="true"]) > [data-icon="pending"],
+[data-hv-copy]:is([data-copied], [data-failed]) > [data-icon="copy"],
+[data-hv-copy][aria-busy="true"]:has(> [data-icon="pending"]) > [data-icon="copy"] {
   display: none;
 }
 [data-hv-copy][data-failed] {
