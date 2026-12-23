@@ -197,6 +197,7 @@ describe("HappyUI type", () => {
         ".hv-section-intro-eyebrow",
         ".hv-typeahead-detail",
         ".hv-code pre",
+        ".hv-code code",
       ].sort(),
     );
   });

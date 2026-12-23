@@ -3032,6 +3032,9 @@ a.hv-nav-item[aria-current="page"]:hover {
   margin: 0;
   padding: var(--hv-space-2) 0;
   overflow: auto;
+}
+.hv-code pre,
+.hv-code code {
   font-family: var(--hv-font-mono);
   font-size: var(--hv-text-xs);
   line-height: 1.55;
