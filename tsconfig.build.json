@@ -6,10 +6,10 @@
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "target": "es2022",
-    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "lib": ["ESNext"],
     "strict": true,
     "skipLibCheck": true,
     "noEmit": false
   },
-  "include": ["src/index.ts", "src/tokens.ts", "src/behaviors/*.ts"]
+  "include": ["src/index.ts", "src/tokens.ts"]
 }

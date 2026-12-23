@@ -293,6 +293,9 @@ Today's `hv-*` classes keep working: the components only add to them.
 Interactive components carry their behaviour as plain TypeScript in
 `@happyview/design-system/behaviors`. Each component's own `<script>` only
 registers it; a page that renders the markup itself calls the same functions.
+The export is the TypeScript source, which Astro and Vite compile, so a page
+ships one copy whether it imports the behaviours itself or only through the
+components, and a git dependency needs no build step.
 
 | Function | What it does |
 | --- | --- |
@@ -320,6 +323,19 @@ module. Nothing outlives its page: listeners, observers and timers go on
 
 A setup registered on one page runs on every page after it, so a setup for one
 page's markup should return early when that markup isn't there.
+
+### Working on a linked checkout
+
+With the package linked (`bun link`) rather than installed, its files sit
+outside the app, and Vite's dev server refuses them, fonts included, until the
+checkout is allowed. Paths are from the app's root, and the list replaces the
+default, so it names the app too:
+
+```js
+export default defineConfig({
+  vite: { server: { fs: { allow: [".", "../../design-system"] } } },
+});
+```
 
 ### Content Security Policy
 
