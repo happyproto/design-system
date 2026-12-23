@@ -25,7 +25,7 @@ const { label = "Notifications", class: extra, ...rest } = Astro.props;
 </section>
 
 <script>
-  import { onPage, toaster, tooltips } from "../behaviors/index.ts";
+  import { onPage, toaster, tooltips } from "../behaviors/index.js";
 
   onPage(toaster);
   onPage(tooltips);

@@ -1,6 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types";
-import { uid } from "./uid.ts";
+import { uid } from "./uid.js";
 
 interface Props extends HTMLAttributes<"div"> {
   /** Named by its on state: "Index records from the network". */
@@ -32,7 +32,7 @@ const errorId = error ? `${control}-error` : undefined;
       type="button"
       role="switch"
       class="hv-switch"
-      aria-checked={String(checked)}
+      aria-checked={checked ? "true" : "false"}
       aria-describedby={[errorId, descriptionId].filter(Boolean).join(" ") || undefined}
       aria-invalid={error ? "true" : undefined}
       aria-busy={loading ? "true" : undefined}
@@ -46,7 +46,7 @@ const errorId = error ? `${control}-error` : undefined;
 </div>
 
 <script>
-  import { onPage, switches } from "../behaviors/index.ts";
+  import { onPage, switches } from "../behaviors/index.js";
 
   onPage(switches);
 </script>

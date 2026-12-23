@@ -1,7 +1,7 @@
 ---
 import Icon from "./Icon.astro";
-import type { ThemeChoice } from "../behaviors/theme.ts";
-import type { IconName } from "../behaviors/icons.ts";
+import type { ThemeChoice } from "../behaviors/theme.js";
+import type { IconName } from "../behaviors/icons.js";
 
 interface Props {
   storageKey?: string;
@@ -30,7 +30,7 @@ const options: { value: ThemeChoice; label: string; icon: IconName }[] = [
 </fieldset>
 
 <script>
-  import { onPage, themeSwitch } from "../behaviors/index.ts";
+  import { onPage, themeSwitch } from "../behaviors/index.js";
 
   onPage(themeSwitch);
 </script>

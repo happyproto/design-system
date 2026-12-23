@@ -6,14 +6,12 @@ export type StateKind = "loading" | "skeleton" | "empty" | "error" | "refused";
 
 type Props = Omit<HTMLAttributes<"div">, "title"> &
   (
-    | { kind: "loading"; label: string }
-    | { kind: "skeleton"; label: string; rows?: number }
-    | { kind: "empty" | "error" | "refused"; title: string; message?: string; level?: 2 | 3 }
+    | { kind: "loading"; label: string; rows?: never; title?: never; message?: never; level?: never }
+    | { kind: "skeleton"; label: string; rows?: number; title?: never; message?: never; level?: never }
+    | { kind: "empty" | "error" | "refused"; title: string; message?: string; level?: 2 | 3; label?: never; rows?: never }
   );
 
-type Fields = { label?: string; rows?: number; title?: string; message?: string; level?: 2 | 3 };
-
-const { kind, label, rows = 6, title, message, level = 2, class: extra, ...rest } = Astro.props as Props & Fields;
+const { kind, label, rows = 6, title, message, level = 2, class: extra, ...rest } = Astro.props;
 const Heading = level === 2 ? "h2" : "h3";
 const glyph = kind === "error" ? "alert" : kind === "refused" ? "lock" : undefined;
 const body = Boolean(message) || Astro.slots.has("default");

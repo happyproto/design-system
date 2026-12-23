@@ -1,7 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import Icon from "./Icon.astro";
-import type { IconName } from "../behaviors/icons.ts";
+import type { IconName } from "../behaviors/icons.js";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
@@ -11,18 +11,21 @@ interface Common {
   size?: ButtonSize;
   icon?: IconName;
   iconAt?: "start" | "end";
-  /** Keeps the label and swaps the icon for a spinner. It stays focusable but is `aria-disabled`. */
+  /** Keeps the label and swaps the icon for a spinner. It stays focusable but is `aria-disabled`, and can't submit. */
   loading?: boolean;
   /** A link without an `href`, or a disabled button. */
   disabled?: boolean;
 }
 
 type Props = Common &
-  ((Omit<HTMLAttributes<"a">, "href"> & { href: string }) | (HTMLAttributes<"button"> & { href?: undefined }));
+  ((Omit<HTMLAttributes<"a">, "href" | "type"> & { href: string; type?: never }) | (HTMLAttributes<"button"> & { href?: undefined }));
 
-const { variant = "secondary", size = "md", icon, iconAt = "start", loading = false, disabled = false, href, class: extra, ...rest } = Astro.props;
+const { variant = "secondary", size = "md", icon, iconAt = "start", loading = false, disabled = false, href, type, class: extra, ...rest } = Astro.props;
 const Tag = href === undefined ? "button" : "a";
-const attrs = href === undefined ? { type: (rest as HTMLAttributes<"button">).type ?? "button", disabled } : { href: disabled ? undefined : href };
+const attrs =
+  href === undefined
+    ? { type: loading ? "button" : (type ?? "button"), disabled }
+    : { href: disabled ? undefined : href };
 const off = loading || (href !== undefined && disabled);
 ---
 
@@ -30,6 +33,7 @@ const off = loading || (href !== undefined && disabled);
   class:list={["hv-button", `hv-button--${variant}`, { "hv-button--sm": size === "sm", "hv-button--lg": size === "lg" }, extra]}
   aria-busy={loading ? "true" : undefined}
   aria-disabled={off ? "true" : undefined}
+  role={href !== undefined && disabled ? "link" : undefined}
   data-loading={loading ? "" : undefined}
   {...rest}
   {...attrs}

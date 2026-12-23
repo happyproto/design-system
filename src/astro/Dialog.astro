@@ -109,7 +109,7 @@ const body = variant === "dialog" && Astro.slots.has("default");
 </dialog>
 
 <script>
-  import { dialogs, onPage } from "../behaviors/index.ts";
+  import { dialogs, onPage } from "../behaviors/index.js";
 
   onPage(dialogs);
 </script>

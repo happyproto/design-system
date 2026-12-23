@@ -23,7 +23,7 @@ const { label, items, current, class: extra, ...rest } = Astro.props;
       items.map((item) => (
         <li>
           {item.disabled ? (
-            <span class="hv-tab" aria-disabled="true">
+            <span class="hv-tab" role="link" aria-disabled="true">
               {item.label}
             </span>
           ) : (

@@ -36,7 +36,7 @@ describe("Button", () => {
       props: { variant: "primary", size: "sm", icon: "chevron-right", iconAt: "end", type: "submit", id: "go", class: "extra" },
       slots: { default: "Next" },
     });
-    expect(html).toContain('<button type="submit" id="go" class="hv-button hv-button--primary hv-button--sm extra">');
+    expect(html).toContain('<button id="go" type="submit" class="hv-button hv-button--primary hv-button--sm extra">');
     expect(html).toMatch(/<span>Next<\/span><svg class="hv-icon"/);
   });
 
@@ -48,12 +48,17 @@ describe("Button", () => {
     expect(html).not.toContain(" disabled");
   });
 
+  test("can't submit its form while loading", async () => {
+    const html = await render(Button, { props: { loading: true, type: "submit" }, slots: { default: "Save" } });
+    expect(html).toContain('data-loading type="button"');
+  });
+
   test("is a link with an href, and a link without one when disabled", async () => {
     expect(await render(Button, { props: { href: "/docs/", size: "lg" }, slots: { default: "Docs" } })).toContain(
       '<a href="/docs/" class="hv-button hv-button--secondary hv-button--lg">',
     );
     const off = await render(Button, { props: { href: "/docs/", disabled: true }, slots: { default: "Docs" } });
-    expect(off).toContain('<a aria-disabled="true" class="hv-button hv-button--secondary">');
+    expect(off).toContain('<a aria-disabled="true" role="link" class="hv-button hv-button--secondary">');
   });
 });
 
@@ -161,7 +166,7 @@ test("Tabs are links in a nav, the current one marked and a disabled one inert",
   expect(html).toContain('<nav class="hv-tabs" aria-label="Sections"><ul>');
   expect(html).toContain('<li><a class="hv-tab" href="/o/">Overview</a></li>');
   expect(html).toContain('<li><a class="hv-tab" href="/l/" aria-current="page">Logs</a></li>');
-  expect(html).toContain('<li><span class="hv-tab" aria-disabled="true">Soon</span></li>');
+  expect(html).toContain('<li><span class="hv-tab" role="link" aria-disabled="true">Soon</span></li>');
 });
 
 test("PanelTabs give each tab its own panel and show only the selected one", async () => {
@@ -222,7 +227,7 @@ describe("Pager", () => {
     const html = await render(Pager, { props: { label: "Records", start: 26, end: 50, href: { prev: "?page=1" } } });
     expect(html).toContain('<a rel="prev" href="?page=1" class="hv-button hv-button--secondary">');
     expect(html).toContain('<span class="hv-pager-status">26–50</span>');
-    expect(html).toContain('<a aria-disabled="true" rel="next" class="hv-button hv-button--secondary">');
+    expect(html).toContain('<a aria-disabled="true" role="link" rel="next" class="hv-button hv-button--secondary">');
   });
 });
 

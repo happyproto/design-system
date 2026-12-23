@@ -1,7 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import Icon from "./Icon.astro";
-import type { IconName } from "../behaviors/icons.ts";
+import type { IconName } from "../behaviors/icons.js";
 
 export type IconButtonVariant = "secondary" | "ghost" | "danger" | "well";
 
@@ -11,16 +11,20 @@ interface Common {
   icon: IconName;
   variant?: IconButtonVariant;
   size?: "sm" | "md";
+  /** A spinner in place of the icon. It stays focusable but is `aria-disabled`, and can't submit. */
   loading?: boolean;
   disabled?: boolean;
 }
 
 type Props = Common &
-  ((Omit<HTMLAttributes<"a">, "href"> & { href: string }) | (HTMLAttributes<"button"> & { href?: undefined }));
+  ((Omit<HTMLAttributes<"a">, "href" | "type"> & { href: string; type?: never }) | (HTMLAttributes<"button"> & { href?: undefined }));
 
-const { label, icon, variant = "secondary", size = "md", loading = false, disabled = false, href, class: extra, ...rest } = Astro.props;
+const { label, icon, variant = "secondary", size = "md", loading = false, disabled = false, href, type, class: extra, ...rest } = Astro.props;
 const Tag = href === undefined ? "button" : "a";
-const attrs = href === undefined ? { type: (rest as HTMLAttributes<"button">).type ?? "button", disabled } : { href: disabled ? undefined : href };
+const attrs =
+  href === undefined
+    ? { type: loading ? "button" : (type ?? "button"), disabled }
+    : { href: disabled ? undefined : href };
 const off = loading || (href !== undefined && disabled);
 ---
 
@@ -30,6 +34,7 @@ const off = loading || (href !== undefined && disabled);
   data-tooltip={label}
   aria-busy={loading ? "true" : undefined}
   aria-disabled={off ? "true" : undefined}
+  role={href !== undefined && disabled ? "link" : undefined}
   {...rest}
   {...attrs}
 >
@@ -37,7 +42,7 @@ const off = loading || (href !== undefined && disabled);
 </Tag>
 
 <script>
-  import { onPage, tooltips } from "../behaviors/index.ts";
+  import { onPage, tooltips } from "../behaviors/index.js";
 
   onPage(tooltips);
 </script>

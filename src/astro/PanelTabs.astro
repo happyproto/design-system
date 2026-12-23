@@ -28,7 +28,7 @@ const { id, label, tabs, selected = tabs[0]?.key, class: extra, ...rest } = Astr
             role="tab"
             id={`${id}-${tab.key}`}
             class="hv-tab"
-            aria-selected={String(tab.key === selected)}
+            aria-selected={tab.key === selected ? "true" : "false"}
             aria-controls={`${id}-${tab.key}-panel`}
             aria-disabled={tab.disabled ? "true" : undefined}
             tabindex={tab.key === selected ? 0 : -1}
@@ -49,7 +49,7 @@ const { id, label, tabs, selected = tabs[0]?.key, class: extra, ...rest } = Astr
 }
 
 <script>
-  import { onPage, tabs } from "../behaviors/index.ts";
+  import { onPage, tabs } from "../behaviors/index.js";
 
   onPage(tabs);
 </script>
