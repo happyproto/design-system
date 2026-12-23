@@ -152,7 +152,7 @@ return { game = game, players = #game.players }
                 ))}
               </ul>
               <div class="hv-table-wrap lexicon-table">
-                <table class="hv-table">
+                <table class="hv-table hv-table--stack">
                   <thead>
                     <tr>
                       <th>nsid</th>
@@ -163,9 +163,9 @@ return { game = game, players = #game.players }
                   <tbody>
                     {lexicons.map((l) => (
                       <tr data-nsid={l.nsid} data-kind={l.kind} data-records={l.records}>
-                        <td class="hv-mono">{l.nsid}</td>
-                        <td>{l.kind}</td>
-                        <td class="hv-num">{l.records}</td>
+                        <td class="hv-mono" data-label="nsid">{l.nsid}</td>
+                        <td data-label="kind">{l.kind}</td>
+                        <td class="hv-num" data-label="records">{l.records}</td>
                       </tr>
                     ))}
                   </tbody>

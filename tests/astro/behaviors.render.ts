@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { fill, getTheme, glyph, icon, icons, onPage, once, scrollFade, selectTab, setTheme, tabs, themeSwitch, type IconName, type IconRef } from "../../src/behaviors/index.js";
+import "../../src/behaviors/theme-switch-init.js";
+import themeInit from "../../src/behaviors/theme-switch-init.js?raw";
+import { fill, getTheme, glyph, icon, icons, onPage, onVisible, once, scrollFade, selectTab, setTheme, tabs, themeSwitch, type IconName, type IconRef } from "../../src/behaviors/index.js";
 
 const pageLoad = () => document.dispatchEvent(new Event("astro:page-load"));
 const beforeSwap = () => document.dispatchEvent(new Event("astro:before-swap"));
@@ -92,6 +94,75 @@ describe("onPage before the page has parsed", () => {
     pageLoad();
     expect(setup).toHaveBeenCalledTimes(1);
     beforeSwap();
+    pageLoad();
+    expect(setup).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("onVisible", () => {
+  const observers: { callback: IntersectionObserverCallback; watched: Set<Element>; disconnected: boolean }[] = [];
+  const show = (element: Element) => {
+    for (const observer of observers) {
+      if (!observer.watched.has(element)) continue;
+      observer.callback([{ target: element, isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
+    }
+  };
+
+  beforeEach(() => {
+    observers.length = 0;
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        state;
+        constructor(callback: IntersectionObserverCallback) {
+          this.state = { callback, watched: new Set<Element>(), disconnected: false };
+          observers.push(this.state);
+        }
+        observe(element: Element) {
+          this.state.watched.add(element);
+        }
+        unobserve(element: Element) {
+          this.state.watched.delete(element);
+        }
+        disconnect() {
+          this.state.watched.clear();
+          this.state.disconnected = true;
+        }
+      },
+    );
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  test("sets up each match the first time it comes into view, and cleans up before a swap", () => {
+    document.body.innerHTML = `<div class="chart" id="a"></div><div class="chart" id="b"></div>`;
+    const cleanup = vi.fn();
+    const setup = vi.fn((_: Element) => cleanup);
+    onVisible(".chart", setup);
+    pageLoad();
+    expect(setup).not.toHaveBeenCalled();
+    show(document.getElementById("b")!);
+    show(document.getElementById("b")!);
+    expect(setup.mock.calls.map(([element]) => element.id)).toEqual(["b"]);
+    beforeSwap();
+    expect(cleanup).toHaveBeenCalledTimes(1);
+    expect(observers[0]!.disconnected).toBe(true);
+  });
+
+  test("runs a setup registered twice for a selector once", () => {
+    document.body.innerHTML = `<div class="once" id="a"></div>`;
+    const setup = vi.fn();
+    onVisible(".once", setup);
+    onVisible(".once", setup);
+    pageLoad();
+    show(document.getElementById("a")!);
+    expect(setup).toHaveBeenCalledTimes(1);
+  });
+
+  test("sets up every match at once where there's no IntersectionObserver", () => {
+    vi.stubGlobal("IntersectionObserver", undefined);
+    document.body.innerHTML = `<div class="now"></div><div class="now"></div>`;
+    const setup = vi.fn();
+    onVisible(".now", setup);
     pageLoad();
     expect(setup).toHaveBeenCalledTimes(2);
   });
@@ -192,6 +263,30 @@ describe("theme", () => {
     expect(getTheme("k")).toBe("light");
     expect(document.documentElement.dataset.theme).toBe("light");
     cleanup();
+  });
+
+  test("its init script checks the stored choice as soon as it runs, and again after a swap", () => {
+    const group = `
+      <fieldset data-hv-theme-switch data-key="k">
+        <input type="radio" name="k" value="system" checked>
+        <input type="radio" name="k" value="light">
+        <input type="radio" name="k" value="dark">
+      </fieldset>`;
+    const checked = () => document.querySelector<HTMLInputElement>("input:checked")?.value;
+    localStorage.setItem("k", "light");
+    document.body.innerHTML = group;
+    const listen = vi.spyOn(document, "addEventListener");
+    new Function(themeInit)();
+    expect(checked()).toBe("light");
+    expect(listen).not.toHaveBeenCalled();
+    localStorage.setItem("k", "dark");
+    document.body.innerHTML = group;
+    document.dispatchEvent(new Event("astro:after-swap"));
+    expect(checked()).toBe("dark");
+    localStorage.setItem("k", "sepia");
+    document.dispatchEvent(new Event("astro:after-swap"));
+    expect(checked()).toBe("system");
+    vi.restoreAllMocks();
   });
 
   test("two switches on a page stay in step", () => {

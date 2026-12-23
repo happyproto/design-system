@@ -161,9 +161,23 @@ the same `prefers-color-scheme` and `data-theme` rules as the tokens above.
 Inside `hv-root` or `hv-site`, `hidden` hides an element whatever display its
 class sets; `hidden="until-found"` is left to the browser.
 
+A site that imports the parts on their own imports `happyui/fonts.css` once,
+in the layout every page shares. Its faces are then in the first stylesheet,
+and text doesn't reflow when a later one declares them.
+
+The parts are unlayered, so they beat layered styles such as Starlight's. To
+put one under a site's own layers, import it into a layer:
+
+```css
+@layer happyui.base, site;
+@import "@happyview/design-system/happyui/base.css" layer(happyui.base);
+```
+
 For a page with no bundler, `happyui/dist/happyui.css` is one file with the
 tokens on `:root` instead of `.hv-root`, beside a `fonts/` folder holding the
 Latin and Latin Extended woff2 files it names. Copy both from a pinned version.
+`happyui/dist/tokens.css` is the tokens alone on `:root`, for a page that
+styles its own elements with them.
 
 | Class | What it is |
 | --- | --- |
@@ -177,14 +191,14 @@ Latin and Latin Extended woff2 files it names. Copy both from a pinned version.
 | `hv-segmented` | Pressed-or-not `hv-segment` buttons in a row |
 | `hv-tabs` | Tabs (`hv-tab`) over a rule, as links or as a tablist with `hv-tab-panel`s |
 | `hv-pager` | Previous and Next around an `hv-pager-status` |
-| `hv-menu` | A button and its `hv-menu-list` of `hv-menu-item`s; `hv-menu--fill` fills a field |
+| `hv-menu` | A button and its `hv-menu-list` of `hv-menu-item`s; `hv-menu--fill` fills a field. An item's `hv-menu-check` holds a glyph or a 12px icon. |
 | `hv-dialog` | A `<dialog>` that slides in from the end edge: `hv-sheet-head`, `hv-sheet-body` and `hv-dialog-actions`; `--wide` |
 | `hv-toasts` | The stack of `hv-toast`s in the corner |
 | `hv-tooltip` | The one tooltip the `tooltips` behaviour moves around |
 | `hv-notice` | A one-line note; `--danger` |
 | `hv-row` / `hv-card` | A ruled row or card: `hv-row-main`, `hv-row-head`, `hv-row-title`, `hv-row-foot`, and `hv-row-link` or `hv-row-button` to open it |
 | `hv-facts` / `hv-stats` | Labelled values (`hv-fact`) and stat tiles (`hv-stat`) |
-| `hv-table` | A grid table in an `hv-table-wrap` |
+| `hv-table` | A grid table in an `hv-table-wrap`, with lowercase headers as Figma has them; `hv-table--keep-case` keeps them as written. `hv-table--stack` makes each row a card at 720px and below, each cell labelled by its `data-label`. |
 | `hv-checklist` | Checks that pass or say what's wrong: `hv-checklist-ok`, `-warn` or `-failed` |
 | `hv-timeline` | Steps down a rail: `hv-timeline-step` with `data-status` of `done`, `running` or `failed` |
 | `hv-gate` | A page before the app: `hv-gate-column`, `-logo`, `-title`, `-purpose`, `-form`, `-label`, `-field` with an `-affix`, `-status`, `-consent` and `-note` |
@@ -245,10 +259,10 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 
 | Component | What it renders |
 | --- | --- |
-| `SiteHeader` | The sticky site bar: a skip link (`skipLabel`), a `brand` slot, an optional tag, nav links with `aria-current`, and an `actions` slot. Below 640px the links wrap to a scrolling row. Its height, border included, is `--hv-topbar-h`. |
+| `SiteHeader` | The sticky site bar: a skip link (`skipLabel`), a `brand` slot, an optional tag, nav links with `aria-current`, and an `actions` slot. Below 640px, or 800px with `wrapAt="50rem"`, the links wrap to a scrolling row. A logotype in the brand slot is 26px tall, 22px once the links wrap. Its height, border included, is `--hv-topbar-h`. |
 | `SiteFooter` | Labelled columns of links (each with an optional `note`, or `mono`), then the default slot as the base row |
 | `SiteSection` | A ruled band of a page; `split` puts the heading beside the content from 1120px, `4/8` (or `true`) or `5/7` |
-| `PageIntro` | `Crumbs`, the page's `h1` (`mono` for identifiers) and a lede, padded by `--hv-page-intro-padding` |
+| `PageIntro` | `Crumbs`, the page's `h1` (`mono` for identifiers, `titleProps` for its attributes) and a lede, padded by `--hv-page-intro-padding` |
 | `SectionIntro` | A section's `h2` (or `h3` with `level={3}`) with an optional icon and `eyebrow`, and a line from the default slot, which can hold paragraphs. `class` and `lineClass` pass through. |
 | `Crumbs` | A breadcrumb `nav` with `//` between crumbs; a trailing crumb without a link is the current page. `variant="bar"` is the app top bar's `hv-breadcrumb`, whose last crumb is always the page. |
 | `Callout` | A note beside the content, with an optional `title`; `tone` is `note`, `tip`, `caution` or `danger`, and names an untitled one |
@@ -256,7 +270,7 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 | `Logotype` | A product's mark, drawn inline from its SVG markup (`svg`, as an `?raw` import gives it) and named by `alt`. What it draws in `currentColor` follows the theme. An empty `alt` hides it from assistive tech, for when a link or heading around it already has the name. |
 | `ScrollFade` | A horizontal scroller whose edges fade while there's more to see; give it a `label` to make it a focusable region |
 | `ThemeScript` | The script that paints a stored theme before first paint; goes in `<head>` |
-| `ThemeSwitch` | System, Light and Dark |
+| `ThemeSwitch` | System, Light and Dark. Its init script checks the stored choice as soon as the switch is parsed, and after each swap. |
 | `Button` | An `hv-button`; a link with `href`. `variant`, `size`, `icon` (at `start` or `end`), `loading` and `disabled` |
 | `IconButton` | An `hv-icon-button`, named by its required `label`, which is also its tooltip |
 | `Badge` | An `hv-badge`; `tone` |
@@ -336,6 +350,7 @@ components, and a git dependency needs no build step.
 | Function | What it does |
 | --- | --- |
 | `onPage(setup)` | Runs `setup` once the page has parsed and after each `ClientRouter` navigation, and the cleanup it returns before the next swap. The same function registered twice runs once. A setup or cleanup that throws is reported, and the rest still run. |
+| `onVisible(selector, setup, options?)` | Runs `setup(element)` for each match the first time it comes into view, on every page as `onPage` does, and its cleanups before the next swap. `options` go to the `IntersectionObserver`. |
 | `tabs(root?)` | ARIA tabs for every `[data-hv-tabs]`: click, arrow keys, Home and End. Fires `hv-tab-change`. `selectTab(tab)` selects one from code. |
 | `scrollFade(root?)` | Sets `data-start` and `data-end` on `[data-hv-scroll-fade]` while there's more to scroll: sideways, or down when its value is `block` |
 | `themeSwitch(root?)` | Keeps `[data-hv-theme-switch]` radios in step with the stored theme |

@@ -496,6 +496,56 @@
 .hv-actions-cell > * + * {
   margin-left: var(--hv-space-2-5);
 }
+.hv-table--keep-case thead th {
+  text-transform: none;
+}
+/* A stacked table: at 720px and below, each row is a card and each cell
+ * shows its column from data-label. */
+@media (max-width: 720px) {
+  .hv-table--stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .hv-table--stack,
+  .hv-table--stack tbody,
+  .hv-table--stack tr {
+    display: block;
+  }
+  .hv-table--stack tr {
+    padding-block: var(--hv-space-2);
+  }
+  .hv-table--stack tbody tr:nth-child(even) {
+    background: var(--hv-surface);
+  }
+  .hv-table--stack td {
+    display: grid;
+    grid-template-columns: minmax(5rem, 30%) minmax(0, 1fr);
+    gap: var(--hv-space-3);
+    padding-block: var(--hv-space-1);
+    background: none;
+    overflow-wrap: anywhere;
+  }
+  .hv-table--stack td[data-label]::before {
+    content: attr(data-label);
+    color: var(--hv-muted);
+    font-size: var(--hv-text-2xs);
+    line-height: 20px;
+    text-transform: lowercase;
+  }
+  .hv-table--stack.hv-table--keep-case td[data-label]::before {
+    text-transform: none;
+  }
+  .hv-table--stack td:not([data-label]) {
+    display: block;
+  }
+  .hv-table--stack .hv-actions-cell {
+    text-align: left;
+  }
+}
 
 /* ---- States ---------------------------------------------------------- */
 
@@ -1225,8 +1275,8 @@ svg.hv-logotype {
   text-decoration: none;
 }
 .hv-site-home .hv-logotype {
-  inline-size: 112px;
-  block-size: auto;
+  block-size: 26px;
+  inline-size: auto;
 }
 .hv-site-tag {
   padding-left: var(--hv-space-3);
@@ -1263,10 +1313,16 @@ svg.hv-logotype {
   margin-left: auto;
 }
 @media (min-width: 640px) {
-  .hv-site-nav + .hv-site-actions {
+  .hv-site-header:not([data-wrap-at]) .hv-site-nav + .hv-site-actions {
     margin-left: 0;
   }
 }
+@media (min-width: 800px) {
+  .hv-site-header[data-wrap-at="50rem"] .hv-site-nav + .hv-site-actions {
+    margin-left: 0;
+  }
+}
+/* The links wrap to their own row below 640px, or below 800px with data-wrap-at="50rem". */
 @media (max-width: 639px) {
   .hv-site:has(.hv-site-nav) {
     --hv-topbar-h: 102px;
@@ -1281,9 +1337,33 @@ svg.hv-logotype {
     height: 56px;
   }
   .hv-site-home .hv-logotype {
-    inline-size: 96px;
+    block-size: 22px;
   }
   .hv-site-nav {
+    order: 3;
+    width: calc(100% + 2 * var(--hv-site-gutter));
+    height: 44px;
+    margin-inline: calc(-1 * var(--hv-site-gutter));
+    padding-inline: var(--hv-space-1);
+    border-top: 1px solid var(--hv-border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+@media (min-width: 640px) and (max-width: 799px) {
+  .hv-site:has(.hv-site-header[data-wrap-at="50rem"] .hv-site-nav) {
+    --hv-topbar-h: 102px;
+  }
+  .hv-site-header[data-wrap-at="50rem"] .hv-site-header-inner {
+    flex-wrap: wrap;
+    row-gap: 0;
+    height: auto;
+    min-height: calc(var(--hv-topbar-h) - 1px);
+  }
+  .hv-site-header[data-wrap-at="50rem"] .hv-site-home {
+    height: 56px;
+  }
+  .hv-site-header[data-wrap-at="50rem"] .hv-site-nav {
     order: 3;
     width: calc(100% + 2 * var(--hv-site-gutter));
     height: 44px;
@@ -1945,8 +2025,15 @@ button.hv-tab {
   color: var(--hv-muted);
 }
 .hv-menu-check {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
   margin-left: auto;
   padding-left: var(--hv-space-3);
+}
+.hv-menu-check > svg {
+  width: 12px;
+  height: 12px;
 }
 
 /* A menu as a form field: full width, showing its value as text. */

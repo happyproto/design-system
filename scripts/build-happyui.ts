@@ -42,5 +42,6 @@ if (import.meta.main) {
   for (const file of files) copyFileSync(file, join(out, "fonts", basename(file)));
   const body = ["tokens.css", "base.css", "components.css"].map((name) => rootScoped(read(join(src, name)))).join("\n");
   writeFileSync(join(out, "happyui.css"), `${faces}\n\n${body}`);
-  console.log(`dist/happyui: happyui.css and ${files.length} font files`);
+  writeFileSync(join(out, "tokens.css"), rootScoped(read(join(src, "tokens.css"))));
+  console.log(`dist/happyui: happyui.css, tokens.css and ${files.length} font files`);
 }

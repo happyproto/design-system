@@ -3,6 +3,7 @@ import Icon from "./Icon.astro";
 import type { ThemeChoice } from "../behaviors/theme.js";
 import type { IconName } from "../behaviors/icons.js";
 import { uid } from "./uid.js";
+import init from "../behaviors/theme-switch-init.js?url&no-inline";
 
 interface Props {
   storageKey?: string;
@@ -30,6 +31,7 @@ const options: { value: ThemeChoice; label: string; icon: IconName }[] = [
     ))
   }
 </fieldset>
+<script is:inline src={init}></script>
 
 <script>
   import { onPage, themeSwitch } from "../behaviors/index.js";

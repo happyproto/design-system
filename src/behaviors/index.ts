@@ -1,4 +1,4 @@
-export { onPage, once, listen, all, type Cleanup, type Setup } from "./lifecycle.js";
+export { onPage, onVisible, once, listen, all, type Cleanup, type Setup } from "./lifecycle.js";
 export { fill, type SlotValue } from "./dom.js";
 export {
   glyph,

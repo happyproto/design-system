@@ -1,4 +1,5 @@
 ---
+import type { HTMLAttributes } from "astro/types";
 import Crumbs, { type Crumb } from "./Crumbs.astro";
 
 interface Props {
@@ -6,14 +7,16 @@ interface Props {
   crumbs?: Crumb[];
   lede?: string;
   mono?: boolean;
+  titleProps?: HTMLAttributes<"h1">;
 }
 
-const { title, crumbs, lede, mono = false } = Astro.props;
+const { title, crumbs, lede, mono = false, titleProps = {} } = Astro.props;
+const { class: titleClass, ...heading } = titleProps;
 ---
 
 <header class="hv-page-intro">
   {crumbs && <Crumbs crumbs={crumbs} />}
-  <h1 class:list={["hv-page-intro-title", { "hv-page-intro-title--mono": mono }]}>{title}</h1>
+  <h1 class:list={["hv-page-intro-title", { "hv-page-intro-title--mono": mono }, titleClass]} {...heading}>{title}</h1>
   {lede && <p class="hv-page-intro-lede">{lede}</p>}
   <slot />
 </header>
