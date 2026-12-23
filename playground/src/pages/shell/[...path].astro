@@ -1,0 +1,157 @@
+---
+import "../../../../src/happyui.css";
+import { ClientRouter } from "astro:transitions";
+import AppShell from "../../../../src/astro/AppShell.astro";
+import Sidebar from "../../../../src/astro/Sidebar.astro";
+import AccountMenu from "../../../../src/astro/AccountMenu.astro";
+import Crumbs from "../../../../src/astro/Crumbs.astro";
+import IconButton from "../../../../src/astro/IconButton.astro";
+import Logotype from "../../../../src/astro/Logotype.astro";
+import Menu from "../../../../src/astro/Menu.astro";
+import State from "../../../../src/astro/State.astro";
+import ThemeScript from "../../../../src/astro/ThemeScript.astro";
+import Toaster from "../../../../src/astro/Toaster.astro";
+import type { SidebarGroup } from "../../../../src/astro/nav.ts";
+
+const at = (path: string) => `/shell/${path}/`;
+const groups: SidebarGroup[] = [
+  { name: "overview", label: "Overview", headless: true, items: [{ label: "Overview", icon: "gauge", href: "/shell/" }] },
+  {
+    name: "data",
+    label: "Data",
+    collapsible: true,
+    items: [
+      { label: "Lexicons", icon: "lexicon-24", href: at("lexicons") },
+      { label: "Spaces", icon: "spaces-24", href: at("spaces") },
+      { label: "Scripts", icon: "code-24", href: at("scripts") },
+      { label: "Jobs", icon: "play-24", href: at("jobs") },
+    ],
+  },
+  {
+    name: "integrations",
+    label: "Integrations",
+    collapsible: true,
+    items: [
+      { label: "Lexicon Publishing", icon: "publish", href: at("publishing") },
+      { label: "API", icon: "plug", href: at("api") },
+      { label: "Labelers", icon: "tag", href: at("labelers") },
+      { label: "Plugins", icon: "puzzle", href: at("plugins") },
+      { label: "Service Identity", icon: "fingerprint", href: at("service-identity") },
+      { label: "Linked Repos", icon: "chain" },
+    ],
+  },
+  {
+    name: "metrics",
+    label: "Metrics",
+    collapsible: true,
+    items: [
+      { label: "Analytics", icon: "chart", href: at("analytics") },
+      { label: "Observability", icon: "logs", href: at("observability") },
+    ],
+  },
+  {
+    name: "settings",
+    label: "Settings",
+    collapsible: true,
+    items: [
+      { label: "General", icon: "sliders", href: at("general") },
+      { label: "Team", icon: "people", href: at("team") },
+    ],
+  },
+];
+
+export function getStaticPaths() {
+  const pages = ["lexicons", "spaces", "scripts", "jobs", "publishing", "api", "labelers", "plugins", "service-identity", "analytics", "observability", "general", "team"];
+  return [{ params: { path: undefined } }, ...pages.map((path) => ({ params: { path } }))];
+}
+
+const path = Astro.url.pathname.endsWith("/") ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const page = groups.flatMap((group) => group.items).find((item) => item.href === path) ?? groups[0]!.items[0]!;
+const lexicons = ["games.example.getGame", "games.example.listGames", "games.example.score", "games.example.player"];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{page.label} · Shell</title>
+    <ThemeScript />
+    <ClientRouter />
+  </head>
+  <body class="hv-root">
+    <AppShell>
+      <Menu
+        slot="switcher"
+        id="instance"
+        appearance="well"
+        label="example-instance"
+        items={[
+          { label: "example-instance", checked: true },
+          { label: "staging", checked: false },
+        ]}
+      />
+      <Sidebar slot="sidebar" groups={groups} current={path} top={[{ label: "Docs", icon: "book", href: "https://happyview.dev", external: true }]} />
+      <a slot="brand" class="brand" href="/" aria-label="Playground">
+        <Logotype onDark="/logotype.light.svg" onLight="/logotype.dark.svg" alt="" width={1000} height={233} />
+      </a>
+      <Crumbs slot="crumbs" variant="bar" crumbs={page.label === "Lexicons" ? [{ label: "Lexicons", href: path }, { label: lexicons[0]! }] : [{ label: page.label }]} />
+      <Fragment slot="end">
+        <IconButton variant="well" icon="info" label="Docs" href="https://happyview.dev" target="_blank" rel="noreferrer" />
+        <AccountMenu
+          id="account"
+          identity="alice.example.com"
+          items={[
+            { label: "Account settings", href: "/shell/general/" },
+            { separator: true },
+            { label: "Sign out", value: "sign-out" },
+          ]}
+        />
+      </Fragment>
+      <p slot="banner" class="hv-notice">This instance is read-only while it upgrades.</p>
+      <h1 class="title">{page.label}</h1>
+      {
+        page.label === "Lexicons" ? (
+          <div class="hv-table-wrap">
+            <table class="hv-table">
+              <thead>
+                <tr>
+                  <th>nsid</th>
+                  <th>records</th>
+                </tr>
+              </thead>
+              <tbody>
+                {lexicons.map((nsid, i) => (
+                  <tr>
+                    <td class="hv-mono">{nsid}</td>
+                    <td class="hv-num">{(i + 1) * 1200}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <State kind="empty" title={`No ${page.label.toLowerCase()} yet`} />
+        )
+      }
+      <Toaster slot="overlay" />
+    </AppShell>
+  </body>
+</html>
+
+<style>
+  .brand {
+    display: inline-block;
+    opacity: 0.6;
+  }
+  .brand :global(.hv-logotype) {
+    inline-size: 105px;
+    block-size: auto;
+  }
+  .title {
+    margin-bottom: var(--hv-space-5);
+    font-size: var(--hv-text-page);
+    font-weight: 400;
+    line-height: 1.2;
+  }
+</style>
