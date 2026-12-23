@@ -216,9 +216,26 @@ styles its own elements with them.
 | `hv-filter-panel` | A list's filters under its toolbar: an `hv-filter-grid` of fields and `hv-range`s (`hv-range-row`, `hv-range-end`), then `hv-section-actions` |
 | `hv-code` | A code block: an `hv-code-head`, then `hv-code-line`s with an `hv-code-gutter`; `data-mark` of `error` or `warning` |
 
+Space Grotesk sets the words and Space Mono sets data: identifiers, versions,
+hashes, URLs, and code. Mark data in your own markup with `hv-mono`, which
+beats a component's own font. Components that only ever hold data, such as
+`hv-identity-did` and `hv-code`, set mono themselves.
+
+| Token | Use |
+| --- | --- |
+| `--hv-fg`, `--hv-fg-secondary`, `--hv-muted` | Text, from most to least prominent: values and headings, then nav and secondary actions, then labels and hints |
+| `--hv-primary`, `--hv-primary-fg`, `--hv-primary-hover`, `--hv-primary-hover-fg` | The primary button: cyan on dark, deep teal on light |
+| `--hv-edge`, `--hv-shadow-card` | A card's 1px inside edge, and its lift in the light theme |
+| `--hv-weight-regular`, `--hv-weight-medium`, `--hv-weight-semibold` | 400 for reading, 500 for labels and controls, 600 for titles |
+| `--hv-leading-tight`, `--hv-leading-snug`, `--hv-leading-normal` | Line heights for titles, short runs, and paragraphs |
+
 HappyUI is gated at **WCAG AA**: text at 4.5:1 on every ground in both themes,
-and control edges and the focus ring at 3:1 (`tests/happyui.test.ts`). The
-`--hp-*` tokens keep their AAA gate.
+and control edges and the focus ring at 3:1 (`tests/happyui.test.ts`). Its
+reading colours (`--hv-fg`, `--hv-fg-secondary`, `--hv-muted`, and
+`--hv-accent`) also clear **APCA Lc 60** on every ground, since WCAG 2
+overstates contrast on dark grounds. In the light theme a link is 3:1 from the
+text around it. No text is under 12px, and only the components above set Space
+Mono. The `--hp-*` tokens keep their AAA gate.
 
 `--hv-chart-1` to `--hv-chart-6` colour chart series. They are the `--hp-*`
 palette's chart colours, theme for theme, so its separation and colour-vision
