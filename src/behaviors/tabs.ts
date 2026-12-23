@@ -1,5 +1,11 @@
 import { listen, once, type Cleanup } from "./lifecycle.js";
 
+declare global {
+  interface GlobalEventHandlersEventMap {
+    "hv-tab-change": CustomEvent<{ tab: HTMLElement }>;
+  }
+}
+
 const TAB = '[data-hv-tabs] [role="tab"]';
 
 function tabsOf(tab: HTMLElement): HTMLElement[] {

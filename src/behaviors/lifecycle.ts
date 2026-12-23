@@ -62,10 +62,18 @@ export function once(root: Node, key: string, attach: () => Cleanup): Cleanup {
 export function listen<K extends keyof DocumentEventMap>(
   target: Document | HTMLElement,
   listeners: { [E in K]?: (event: DocumentEventMap[E]) => void },
+  options?: { capture?: boolean },
 ): Cleanup {
   const entries = Object.entries(listeners) as [string, EventListener][];
-  for (const [type, fn] of entries) target.addEventListener(type, fn);
+  for (const [type, fn] of entries) target.addEventListener(type, fn, options);
   return () => {
-    for (const [type, fn] of entries) target.removeEventListener(type, fn);
+    for (const [type, fn] of entries) target.removeEventListener(type, fn, options);
+  };
+}
+
+/** Runs each cleanup in turn. */
+export function all(...cleanups: Cleanup[]): Cleanup {
+  return () => {
+    for (const cleanup of cleanups) cleanup();
   };
 }

@@ -2,6 +2,7 @@
 export const icons = {
   alert: "M8 2l6.5 11.5h-13zM8 6.5v3M8 11.5v.1",
   arrow: "M2 8h11M9.5 4.5L13 8l-3.5 3.5",
+  caret: "M5.5 6.75h5L8 9.75z",
   check: "M3 8.5l3 3 7-7",
   "chevron-down": "M4 6l4 4 4-4",
   "chevron-left": "M10 4L6 8l4 4",
@@ -18,6 +19,7 @@ export const icons = {
   history: "M2.5 12.5l3.5-4 3 2.5 4.5-6",
   implementations: "M2.5 3.5h11v3h-11zM2.5 9.5h11v3h-11zM4.5 5h.1M4.5 11h.1",
   lexicons: "M4 2h8v12H4zM6.5 5h3M6.5 8h3",
+  lock: "M4.5 7h7a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM5.5 7V5.5a2.5 2.5 0 0 1 5 0V7",
   menu: "M2.5 4.5h11M2.5 8h11M2.5 11.5h11",
   moon: "M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z",
   network: "M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM1.5 8h13M8 1.5c1.8 1.8 2.6 4 2.6 6.5S9.8 12.7 8 14.5M8 1.5C6.2 3.3 5.4 5.5 5.4 8s.8 4.7 2.6 6.5",
