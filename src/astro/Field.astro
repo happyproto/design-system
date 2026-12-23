@@ -1,0 +1,38 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { uid } from "./uid.js";
+
+interface Props extends HTMLAttributes<"div"> {
+  label: string;
+  /** A fact the label doesn't already say. */
+  helper?: string;
+  error?: string;
+  hideLabel?: boolean;
+  layout?: "stack" | "inline";
+}
+
+const { label, helper, error, hideLabel = false, layout = "stack", class: extra, ...rest } = Astro.props;
+
+const CONTROL = /<(input|select|textarea)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/;
+const read = (attrs: string, name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(attrs)?.[1];
+
+const html = await Astro.slots.render("default");
+const control = CONTROL.exec(html);
+const own = control ? read(control[2]!, "id") : undefined;
+const id = own ?? uid("field");
+const errorId = error ? `${id}-error` : undefined;
+const helperId = helper ? `${id}-helper` : undefined;
+const describedBy = [errorId, helperId, control && read(control[2]!, "aria-describedby")].filter(Boolean).join(" ") || undefined;
+const wired = control
+  ? html.slice(0, control.index) +
+    `<${control[1]}${own ? "" : ` id="${id}"`}${describedBy ? ` aria-describedby="${describedBy}"` : ""}${error ? ' aria-invalid="true"' : ""}${control[2]!.replace(error ? /\saria-(describedby|invalid)="[^"]*"/g : /\saria-describedby="[^"]*"/g, "")}>` +
+    html.slice(control.index + control[0].length)
+  : html;
+---
+
+<div class:list={["hv-field", { "hv-field--invalid": error, "hv-field--inline": layout === "inline" }, extra]} {...rest}>
+  <label for={id} class={hideLabel ? "hv-visually-hidden" : "hv-field-label"}>{label}</label>
+  <Fragment set:html={wired} />
+  {error && <p id={errorId} class="hv-field-error">{error}</p>}
+  {helper && <p id={helperId} class="hv-field-helper">{helper}</p>}
+</div>

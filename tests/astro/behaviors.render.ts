@@ -1,0 +1,247 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { fill, getTheme, icon, onPage, once, scrollFade, selectTab, setTheme, tabs, themeSwitch } from "../../src/behaviors/index.js";
+
+const pageLoad = () => document.dispatchEvent(new Event("astro:page-load"));
+const beforeSwap = () => document.dispatchEvent(new Event("astro:before-swap"));
+
+afterEach(() => {
+  beforeSwap();
+  document.body.replaceChildren();
+  localStorage.clear();
+  delete document.documentElement.dataset.theme;
+});
+
+describe("onPage", () => {
+  test("sets up on each page load and cleans up before each swap", () => {
+    const cleanup = vi.fn();
+    const setup = vi.fn(() => cleanup);
+    onPage(setup);
+    pageLoad();
+    expect(setup).toHaveBeenCalledTimes(1);
+    beforeSwap();
+    expect(cleanup).toHaveBeenCalledTimes(1);
+    pageLoad();
+    expect(setup).toHaveBeenCalledTimes(2);
+  });
+
+  test("runs a setup registered twice once", () => {
+    const setup = vi.fn();
+    onPage(setup);
+    onPage(setup);
+    pageLoad();
+    expect(setup).toHaveBeenCalledTimes(1);
+  });
+
+  test("runs a setup registered after the page loaded straight away", () => {
+    pageLoad();
+    const setup = vi.fn();
+    onPage(setup);
+    expect(setup).toHaveBeenCalledTimes(1);
+  });
+
+  test("keeps going when a setup or a cleanup throws", () => {
+    const reportError = vi.fn();
+    vi.stubGlobal("reportError", reportError);
+    const cleanup = vi.fn();
+    const failing = vi.fn().mockImplementationOnce(() => {
+      throw new Error("cleanup");
+    });
+    onPage(
+      vi.fn().mockImplementationOnce(() => {
+        throw new Error("setup");
+      }),
+    );
+    onPage(() => failing);
+    onPage(() => cleanup);
+    pageLoad();
+    beforeSwap();
+    expect(cleanup).toHaveBeenCalledTimes(1);
+    expect(reportError.mock.calls.map(([error]) => (error as Error).message)).toEqual(["setup", "cleanup"]);
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("onPage before the page has parsed", () => {
+  const PAGES = Symbol.for("happyui:pages");
+  const host = globalThis as unknown as Record<symbol, unknown>;
+  let saved: unknown;
+
+  beforeEach(() => {
+    saved = host[PAGES];
+    delete host[PAGES];
+    vi.spyOn(document, "readyState", "get").mockReturnValue("loading");
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    host[PAGES] = saved;
+  });
+
+  test("sets up once the HTML has parsed, without a router", () => {
+    const setup = vi.fn();
+    onPage(setup);
+    expect(setup).not.toHaveBeenCalled();
+    document.dispatchEvent(new Event("DOMContentLoaded"));
+    expect(setup).toHaveBeenCalledTimes(1);
+  });
+
+  test("doesn't wait for the router's first page-load, and doesn't run again on it", () => {
+    const setup = vi.fn();
+    onPage(setup);
+    document.dispatchEvent(new Event("DOMContentLoaded"));
+    pageLoad();
+    expect(setup).toHaveBeenCalledTimes(1);
+    beforeSwap();
+    pageLoad();
+    expect(setup).toHaveBeenCalledTimes(2);
+  });
+});
+
+test("once binds a root once until its cleanup runs", () => {
+  const attach = vi.fn(() => () => {});
+  const first = once(document, "test", attach);
+  once(document, "test", attach);
+  expect(attach).toHaveBeenCalledTimes(1);
+  first();
+  once(document, "test", attach)();
+  expect(attach).toHaveBeenCalledTimes(2);
+});
+
+describe("tabs", () => {
+  const render = () => {
+    document.body.innerHTML = `
+      <div class="hv-tabs" data-hv-tabs>
+        <ul role="tablist" aria-label="Views">
+          <li role="presentation"><button role="tab" id="t1" aria-controls="p1" aria-selected="true" tabindex="0">One</button></li>
+          <li role="presentation"><button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Two</button></li>
+          <li role="presentation"><button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1" aria-disabled="true">Three</button></li>
+        </ul>
+        <div role="tabpanel" id="p1" aria-labelledby="t1">1</div>
+        <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>2</div>
+        <div role="tabpanel" id="p3" aria-labelledby="t3" hidden>3</div>
+      </div>`;
+    return (id: string) => document.getElementById(id)!;
+  };
+
+  test("a click selects a tab and shows only its panel", () => {
+    const $ = render();
+    const cleanup = tabs();
+    $("t2").click();
+    expect($("t2").getAttribute("aria-selected")).toBe("true");
+    expect($("t1").tabIndex).toBe(-1);
+    expect($("p1").hidden).toBe(true);
+    expect($("p2").hidden).toBe(false);
+    cleanup();
+  });
+
+  test("arrow keys skip disabled tabs and wrap", () => {
+    const $ = render();
+    const cleanup = tabs();
+    $("t1").focus();
+    $("t1").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    expect(document.activeElement).toBe($("t2"));
+    $("t2").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    expect(document.activeElement).toBe($("t1"));
+    $("t1").dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
+    expect($("t2").getAttribute("aria-selected")).toBe("true");
+    cleanup();
+  });
+
+  test("works on tabs rendered after it was bound, and stops after cleanup", () => {
+    const cleanup = tabs();
+    const $ = render();
+    $("t2").click();
+    expect($("p2").hidden).toBe(false);
+    cleanup();
+    $("t1").click();
+    expect($("p1").hidden).toBe(true);
+  });
+
+  test("selectTab announces the change", () => {
+    const $ = render();
+    const heard = vi.fn();
+    document.addEventListener("hv-tab-change", heard, { once: true });
+    selectTab($("t2"));
+    expect(heard).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("theme", () => {
+  test("setTheme stores and paints a choice, and System clears both", () => {
+    setTheme("light", "k");
+    expect(localStorage.getItem("k")).toBe("light");
+    expect(document.documentElement.dataset.theme).toBe("light");
+    setTheme("system", "k");
+    expect(localStorage.getItem("k")).toBeNull();
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+    expect(getTheme("k")).toBe("system");
+  });
+
+  test("the switch shows the stored choice and stores a new one", () => {
+    localStorage.setItem("k", "dark");
+    document.body.innerHTML = `
+      <fieldset data-hv-theme-switch data-key="k">
+        <input type="radio" name="k" value="system" checked>
+        <input type="radio" name="k" value="light">
+        <input type="radio" name="k" value="dark">
+      </fieldset>`;
+    const cleanup = themeSwitch();
+    const radio = (value: string) => document.querySelector<HTMLInputElement>(`input[value="${value}"]`)!;
+    expect(radio("dark").checked).toBe(true);
+    radio("light").click();
+    expect(getTheme("k")).toBe("light");
+    expect(document.documentElement.dataset.theme).toBe("light");
+    cleanup();
+  });
+
+  test("two switches on a page stay in step", () => {
+    const group = (name: string) => `
+      <fieldset data-hv-theme-switch data-key="k">
+        <input type="radio" name="${name}" value="system" checked>
+        <input type="radio" name="${name}" value="light">
+        <input type="radio" name="${name}" value="dark">
+      </fieldset>`;
+    document.body.innerHTML = group("a") + group("b");
+    const cleanup = themeSwitch();
+    const radio = (name: string, value: string) => document.querySelector<HTMLInputElement>(`input[name="${name}"][value="${value}"]`)!;
+    radio("a", "dark").click();
+    expect(radio("b", "dark").checked).toBe(true);
+    expect(radio("b", "system").checked).toBe(false);
+    cleanup();
+  });
+});
+
+test("fill sets text, swaps nodes and drops empty slots", () => {
+  document.body.innerHTML = `<template id="row"><li><span data-hv-slot="name"></span><b data-hv-slot="badge"></b><i data-hv-slot="note"></i></li></template>`;
+  const fragment = fill(document.querySelector("template")!, { name: "<x>", badge: icon("check"), note: null });
+  const li = fragment.querySelector("li")!;
+  expect(li.querySelector('[data-hv-slot="name"]')!.textContent).toBe("<x>");
+  expect(li.querySelector("svg.hv-icon")).not.toBeNull();
+  expect(li.querySelector("i")).toBeNull();
+});
+
+test("scrollFade marks the edges that have more to scroll", () => {
+  document.body.innerHTML = `<div data-hv-scroll-fade style="width:100px;overflow:auto"><div style="width:400px">x</div></div>`;
+  const el = document.querySelector<HTMLElement>("[data-hv-scroll-fade]")!;
+  Object.defineProperties(el, { scrollWidth: { value: 400 }, clientWidth: { value: 100 } });
+  const cleanup = scrollFade();
+  el.scrollLeft = 50;
+  el.dispatchEvent(new Event("scroll"));
+  expect(el.hasAttribute("data-start")).toBe(true);
+  expect(el.hasAttribute("data-end")).toBe(true);
+  el.scrollLeft = 296;
+  el.dispatchEvent(new Event("scroll"));
+  expect(el.hasAttribute("data-end")).toBe(false);
+  cleanup();
+});
+
+test("scrollFade leaves a few pixels of overflow unfaded", () => {
+  document.body.innerHTML = `<div data-hv-scroll-fade><div>x</div></div>`;
+  const el = document.querySelector<HTMLElement>("[data-hv-scroll-fade]")!;
+  Object.defineProperties(el, { scrollWidth: { value: 104 }, clientWidth: { value: 100 } });
+  const cleanup = scrollFade();
+  el.dispatchEvent(new Event("scroll"));
+  expect(el.hasAttribute("data-start")).toBe(false);
+  expect(el.hasAttribute("data-end")).toBe(false);
+  cleanup();
+});

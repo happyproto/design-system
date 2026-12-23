@@ -1,0 +1,27 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+export interface SelectOption {
+  value: string;
+  label: string;
+  disabled?: boolean;
+}
+
+interface Props extends HTMLAttributes<"select"> {
+  options?: SelectOption[];
+  value?: string;
+}
+
+const { options = [], value, class: extra, ...rest } = Astro.props;
+---
+
+<select class:list={["hv-select", extra]} {...rest}>
+  {
+    options.map((option) => (
+      <option value={option.value} selected={option.value === value} disabled={option.disabled}>
+        {option.label}
+      </option>
+    ))
+  }
+  <slot />
+</select>

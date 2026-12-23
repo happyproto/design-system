@@ -31,6 +31,11 @@
   list-style: none;
 }
 
+/* `hidden` beats any display a class sets; until-found keeps find-in-page. */
+:where(.hv-root, .hv-site) [hidden]:where(:not([hidden="until-found"])) {
+  display: none !important;
+}
+
 .hv-root ::selection {
   background: var(--hv-accent-surface);
   color: var(--hv-accent-surface-fg);

@@ -1,0 +1,50 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "./Icon.astro";
+
+export type StateKind = "loading" | "skeleton" | "empty" | "error" | "refused";
+
+type Props = Omit<HTMLAttributes<"div">, "title"> &
+  (
+    | { kind: "loading"; label: string; rows?: never; title?: never; message?: never; level?: never }
+    | { kind: "skeleton"; label: string; rows?: number; title?: never; message?: never; level?: never }
+    | { kind: "empty" | "error" | "refused"; title: string; message?: string; level?: 2 | 3; label?: never; rows?: never }
+  );
+
+const { kind, label, rows = 6, title, message, level = 2, class: extra, ...rest } = Astro.props;
+const Heading = level === 2 ? "h2" : "h3";
+const glyph = kind === "error" ? "alert" : kind === "refused" ? "lock" : undefined;
+const body = Boolean(message) || Astro.slots.has("default");
+---
+
+{
+  kind === "loading" ? (
+    <div class:list={["hv-state hv-state--loading", extra]} role="status" {...rest}>
+      <span class="hv-spinner" aria-hidden="true" />
+      <p>{label}</p>
+    </div>
+  ) : kind === "skeleton" ? (
+    <div class:list={["hv-skeleton", extra]} role="status" {...rest}>
+      <span class="hv-visually-hidden">{label}</span>
+      {Array.from({ length: rows }, () => (
+        <div class="hv-skeleton-row" aria-hidden="true" />
+      ))}
+    </div>
+  ) : (
+    <div class:list={["hv-state", `hv-state--${kind}`, extra]} role={kind === "empty" ? undefined : "alert"} {...rest}>
+      {glyph && <Icon name={glyph} />}
+      <Heading class="hv-state-title">{title}</Heading>
+      {body && (
+        <div class="hv-state-body">
+          {message && <p>{message}</p>}
+          <slot />
+        </div>
+      )}
+      {Astro.slots.has("action") && (
+        <div class="hv-state-action">
+          <slot name="action" />
+        </div>
+      )}
+    </div>
+  )
+}

@@ -132,6 +132,9 @@ time (the other is `display: none`, so out of the accessibility tree), and an
 empty `alt` on either leaves the logotype, and any link around it, unnamed in
 that theme.
 
+`logotype.svg` draws the wordmark in `currentColor` instead, for the
+`Logotype` component (see Astro components), so one file follows the theme.
+
 Class names are public API on the same terms as token names (below). A test
 fails the build if `components.css` writes a literal colour or names a token
 that does not exist.
@@ -152,6 +155,8 @@ exported alone, as `happyui/fonts.css`, `happyui/tokens.css`,
 HappyUI should style, usually `<body>`. HappyUI is dark by default and follows
 the same `prefers-color-scheme` and `data-theme` rules as the tokens above.
 `hv-theme-dark` holds the dark tokens on an element in either theme.
+Inside `hv-root` or `hv-site`, `hidden` hides an element whatever display its
+class sets; `hidden="until-found"` is left to the browser.
 
 For a page with no bundler, `happyui/dist/happyui.css` is one file with the
 tokens on `:root` instead of `.hv-root`, beside a `fonts/` folder holding the
@@ -159,11 +164,20 @@ Latin and Latin Extended woff2 files it names. Copy both from a pinned version.
 
 | Class | What it is |
 | --- | --- |
-| `hv-button` | A button holding an `hv-button-body`, secondary by default; `hv-button--primary`, `--danger`, `--ghost`, `--sm` and `--lg` (44px, off-Figma, for the site's hero actions) |
-| `hv-icon-button` | A button that is an icon alone; `--ghost`, `--danger`, `--well` and `--sm` |
-| `hv-field` | A label (`hv-field-label`), an `hv-input`, `hv-select` or `hv-textarea`, and `hv-field-helper` or `hv-field-error` |
+| `hv-button` | A button holding an `hv-button-body`, secondary by default (or `hv-button--secondary`); `--primary`, `--danger`, `--ghost`, `--sm` and `--lg` (44px, off-Figma, for the site's hero actions) |
+| `hv-icon-button` | A button that is an icon alone, secondary by default (or `hv-icon-button--secondary`); `--ghost`, `--danger`, `--well` and `--sm` |
+| `hv-well-button` | A recessed button holding an `hv-well-label`, for a picker |
+| `hv-field` | A label (`hv-field-label`), an `hv-input`, `hv-select` or `hv-textarea`, and `hv-field-helper` or `hv-field-error`; `hv-field--invalid` rules its control in red |
 | `hv-check` | A checkbox and its label |
-| `hv-badge` | A pill; `--accent`, `--success`, `--warning` and `--danger` |
+| `hv-setting` / `hv-switch` | A settings row (`hv-setting-text`, `hv-setting-label`) and its switch, in an `hv-switch-control` |
+| `hv-badge` | A pill, neutral by default (or `hv-badge--neutral`); `--accent`, `--success`, `--warning` and `--danger` |
+| `hv-segmented` | Pressed-or-not `hv-segment` buttons in a row |
+| `hv-tabs` | Tabs (`hv-tab`) over a rule, as links or as a tablist with `hv-tab-panel`s |
+| `hv-pager` | Previous and Next around an `hv-pager-status` |
+| `hv-menu` | A button and its `hv-menu-list` of `hv-menu-item`s; `hv-menu--fill` fills a field |
+| `hv-dialog` | A `<dialog>` that slides in from the end edge: `hv-sheet-head`, `hv-sheet-body` and `hv-dialog-actions`; `--wide` |
+| `hv-toasts` | The stack of `hv-toast`s in the corner |
+| `hv-tooltip` | The one tooltip the `tooltips` behaviour moves around |
 | `hv-notice` | A one-line note; `--danger` |
 | `hv-row` / `hv-card` | A ruled row or card: `hv-row-main`, `hv-row-head`, `hv-row-title`, `hv-row-foot`, and `hv-row-link` or `hv-row-button` to open it |
 | `hv-facts` / `hv-stats` | Labelled values (`hv-fact`) and stat tiles (`hv-stat`) |
@@ -177,6 +191,197 @@ Latin and Latin Extended woff2 files it names. Copy both from a pinned version.
 HappyUI is gated at **WCAG AA**: text at 4.5:1 on every ground in both themes,
 and control edges and the focus ring at 3:1 (`tests/happyui.test.ts`). The
 `--hp-*` tokens keep their AAA gate.
+
+## Astro components
+
+HappyUI also ships as Astro components, for the HappyView dashboard, the
+HappyProto dashboard, happyproto.at, the docs and the conformance site. They
+need Astro 7 or later, and they assume HappyUI's stylesheet is already on the
+page with `hv-root` on `<body>`. Nothing in them is specific to one product:
+logos, links and names come in through props and slots.
+
+```astro
+---
+import "@happyview/design-system/happyui.css";
+import { ClientRouter } from "astro:transitions";
+import SiteHeader from "@happyview/design-system/astro/SiteHeader.astro";
+import Logotype from "@happyview/design-system/astro/Logotype.astro";
+import logotype from "@happyview/design-system/logotype.svg?raw";
+import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
+---
+
+<html lang="en">
+  <head>
+    <ThemeScript />
+    <ClientRouter />
+  </head>
+  <body class="hv-root hv-site">
+    <SiteHeader links={links} current="docs" tag="docs">
+      <Logotype slot="brand" svg={logotype} alt="HappyProto" />
+    </SiteHeader>
+    <main id="main" class="hv-site-main" tabindex="-1"><slot /></main>
+  </body>
+</html>
+```
+
+| Component | What it renders |
+| --- | --- |
+| `SiteHeader` | The sticky site bar: skip link, a `brand` slot, an optional tag, nav links with `aria-current`, and an `actions` slot. Below 640px the links wrap to a scrolling row. |
+| `SiteFooter` | Labelled columns of links (each with an optional `note`, or `mono`), then the default slot as the base row |
+| `SiteSection` | A ruled band of a page; `split` puts the heading beside the content from 1120px |
+| `PageIntro` | `Crumbs`, the page's `h1` (`mono` for identifiers) and a lede |
+| `SectionIntro` | A section's `h2` (or `h3` with `level={3}`) with an optional icon, and a line from the default slot |
+| `Crumbs` | A breadcrumb `nav` with `//` between crumbs; a trailing crumb without a link is the current page |
+| `Callout` | A note beside the content; `tone` is `note`, `tip`, `caution` or `danger` |
+| `Icon` | A 16px line glyph from the typed set in `behaviors/icons.ts` |
+| `Logotype` | A product's mark, drawn inline from its SVG markup (`svg`, as an `?raw` import gives it) and named by `alt`. What it draws in `currentColor` follows the theme. An empty `alt` hides it from assistive tech, for when a link or heading around it already has the name. |
+| `ScrollFade` | A horizontal scroller whose edges fade while there's more to see; give it a `label` to make it a focusable region |
+| `ThemeScript` | The script that paints a stored theme before first paint; goes in `<head>` |
+| `ThemeSwitch` | System, Light and Dark |
+| `Button` | An `hv-button`; a link with `href`. `variant`, `size`, `icon` (at `start` or `end`), `loading` and `disabled` |
+| `IconButton` | An `hv-icon-button`, named by its required `label`, which is also its tooltip |
+| `Badge` | An `hv-badge`; `tone` |
+| `Field` | A label, the control in its slot, and `helper` or `error`. It gives the control an id if it has none, and sets `aria-describedby` and `aria-invalid` on it. |
+| `Input`, `Select`, `Textarea` | The controls, with HappyUI's classes |
+| `Switch` | A settings row with a `role="switch"` button; `checked`, `description`, `error`, `loading`, `disabled`, and an `after` slot |
+| `Segmented` | A labelled group of `aria-pressed` buttons |
+| `Tabs` | Links between pages, the current one marked `aria-current` |
+| `PanelTabs` | ARIA tabs, each with its own panel from the slot named by its `key` |
+| `State` | `loading`, `skeleton`, `empty`, `error` or `refused` (an error or refusal is an alert), with an `action` slot |
+| `Pager` | Previous and Next: links with `href`, otherwise buttons marked `data-hv-page` |
+| `Dialog` | A native `<dialog>`: `variant="dialog"` asks a question with Cancel and `confirm`; `variant="sheet"` holds content and an `actions` slot. `dismiss` is `any`, `escape` or `none`. |
+| `Menu` | A menu button (`appearance` is `button`, `primary`, `well` or `icon`) and its items, with links, radio items, details and separators |
+| `Toaster` | Where `toast()` shows its notes and failures, and the live regions that read them out |
+
+The frame classes go on the page itself: `hv-site` on `<body>` makes a
+full-height column, `hv-site-main` is the content between the header and the
+footer, and both follow `--hv-site-width` and `--hv-site-gutter`.
+`hv-display` and `hv-display-accent` set a hero title.
+
+### The markup contract
+
+Each component's classes, `data-hv-*` hooks and ARIA are its public API, just
+as token names are. A script that renders markup in the browser writes the
+same markup, so it looks and behaves the same as the component would:
+
+- **Primitives** are a few classes. A script sets them directly, such as
+  `hv-button` with an `hv-button-body` inside it, or `hv-badge hv-badge--warning`.
+- **Composites** are rendered once on the page by the component, inside a
+  `<template>`, and cloned with `fill()`. It fills each `data-hv-slot` element:
+  a string sets its text, a node replaces its children, `true` keeps it as it
+  is, and `false` or `null` removes it.
+
+  ```astro
+  <template id="row"><li class="hv-row"><span data-hv-slot="name"></span><Badge data-hv-slot="state" /></li></template>
+  ```
+
+  ```ts
+  import { fill } from "@happyview/design-system/behaviors";
+  list.append(fill(row, { name: item.name, state: item.state }));
+  ```
+
+- **Icons** come from `icon(name)`, which builds the same `<svg>` the `Icon`
+  component renders.
+
+There are no per-component render functions: they would hold a second copy of
+each component's markup, and the two would drift.
+
+Renaming or removing a class, a `data-hv-*` hook, a prop or an export is a
+breaking change and ships as `feat!:` (see Releases). Adding one is a `feat:`.
+Today's `hv-*` classes keep working: the components only add to them.
+
+### Behaviour
+
+Interactive components carry their behaviour as plain TypeScript in
+`@happyview/design-system/behaviors`. Each component's own `<script>` only
+registers it; a page that renders the markup itself calls the same functions.
+The export is the TypeScript source, which Astro and Vite compile, so a page
+ships one copy whether it imports the behaviours itself or only through the
+components, and a git dependency needs no build step.
+
+| Function | What it does |
+| --- | --- |
+| `onPage(setup)` | Runs `setup` once the page has parsed and after each `ClientRouter` navigation, and the cleanup it returns before the next swap. The same function registered twice runs once. A setup or cleanup that throws is reported, and the rest still run. |
+| `tabs(root?)` | ARIA tabs for every `[data-hv-tabs]`: click, arrow keys, Home and End. Fires `hv-tab-change`. `selectTab(tab)` selects one from code. |
+| `scrollFade(root?)` | Sets `data-start` and `data-end` on `[data-hv-scroll-fade]` while there's more to scroll |
+| `themeSwitch(root?)` | Keeps `[data-hv-theme-switch]` radios in step with the stored theme |
+| `getTheme(key?)`, `setTheme(choice, key?)` | Read and change the stored theme: `system`, `light` or `dark` |
+| `switches(root?)` | Flips a `[data-hv-switch]` on click unless it's disabled or busy. Fires `hv-switch-change` with `{ checked }`. |
+| `segmented(root?)` | Presses the clicked button in a `[data-hv-segmented]` group. Fires `hv-segment-change` with `{ value }`. |
+| `dialogs(root?)` | `[data-hv-open="<id>"]` opens a dialog; `[data-hv-close]` closes it with its value as `returnValue`; a press on the backdrop closes it unless it has `data-hv-static`. Focus goes back to the opener. Fires `hv-dialog-close` with `{ returnValue }`. `openDialog(dialog)` opens one from code. |
+| `menus(root?)` | Opens a `[data-hv-menu]` from its button or the arrow keys; arrows, Home and End move, Escape and Tab close, and a press outside closes. Choosing checks a radio item. Fires `hv-menu-select` with `{ value, label }`. |
+| `toast(text, tone?)` | Shows a `done` note or an `error` in the `Toaster` and returns a function that takes it away. The same text twice is one toast; past three, notes go before failures. Notes leave after `TOAST_MS`, not counting time the pointer or focus spends in the toaster; failures stay until dismissed. |
+| `toaster(root?)` | Renders the toasts, fills the live regions a frame later, dismisses on Escape, and sits inside an open dialog above its footer. A dismiss from the keyboard moves focus to the next toast; one from the pointer leaves focus where it was. |
+| `tooltips(root?)` | Shows `[data-tooltip]` on hover and keyboard focus. It stays while the pointer is over the control or the tooltip, and goes `TOOLTIP_HIDE_MS` after it leaves both; Escape hides it. |
+| `fill(template, values)`, `icon(name)` | Browser rendering, above |
+
+The components work with or without Astro's `ClientRouter`. A behaviour
+delegates its events from `root` (the document by default) and keys on
+`data-hv-*` attributes, so markup rendered later works without another call.
+Each returns a cleanup function, and binding one twice to the same root is a
+no-op, even through two different wrapper functions or two copies of the
+module. Nothing outlives its page: listeners, observers and timers go on
+`astro:before-swap`.
+
+A setup registered on one page runs on every page after it, so a setup for one
+page's markup should return early when that markup isn't there.
+
+### Working on a linked checkout
+
+With the package linked (`bun link`) rather than installed, its files sit
+outside the app, and Vite's dev server refuses them, fonts included, until the
+checkout is allowed. Paths are from the app's root, and the list replaces the
+default, so it names the app too:
+
+```js
+export default defineConfig({
+  vite: { server: { fs: { allow: [".", "../../design-system"] } } },
+});
+```
+
+### Content Security Policy
+
+Every component script is a module that Vite emits as its own file, and the
+theme script is an external classic script. Astro inlines a processed script
+smaller than `vite.build.assetsInlineLimit`, so an app served with
+`script-src 'self'` sets that limit to `0`:
+
+```js
+export default defineConfig({ vite: { build: { assetsInlineLimit: 0 } } });
+```
+
+The logotype files colour their paths with `fill` attributes, not `style`, so
+`style-src` doesn't apply to them.
+
+### Theme
+
+`ThemeScript` paints the stored choice before first paint and again after each
+`ClientRouter` swap. `ThemeSwitch` stores it. Both take a `storageKey` (default
+`hv-theme`), so an app can keep the key it already uses. With nothing stored,
+`data-theme` stays off and HappyUI follows the operating system.
+
+### For the dashboard
+
+The dashboard's plan (HAP-803) asked nine questions. In short:
+
+1. **Browser rendering**: the markup contract, with `<template>` and `fill()`
+   for composites. No render functions.
+2. **Behaviour**: modules a page attaches to its own markup, delegated from a
+   root, as well as inside each component's `<script>`.
+3. **The interim**: today's `hv-*` classes keep working; a rename or removal
+   is a major version.
+4. **Scope and order**: this release has the site pieces, the theme, and the
+   dashboard's primitives (button, field, switch, segmented, tabs, state,
+   pager, dialog and sheet, menu, toast, and tooltip) with their current class
+   names. The app shell and the dashboard's icons come next, then the save
+   bar, list input, typeahead, code block, and chart tokens. Pieces only one
+   product needs stay in that product.
+5. **CSP**: external modules; set `assetsInlineLimit` to `0`.
+6. **Theme**: yes, `ThemeScript` and `ThemeSwitch`.
+7. **Charts**: they stay in each app for now; their colours become tokens.
+8. **Testing**: Vitest, with Astro's container API for components and
+   happy-dom for behaviours (`tests/astro`).
+9. **Releases**: every `feat:` or `fix:` merged to `main` publishes a version.
 
 ## Theming
 
@@ -263,6 +468,8 @@ releases until the publisher is updated to match.
 ```bash
 bun install
 bun test          # the gates
+bun run test:astro # the Astro components and behaviours
+bun run playground # http://localhost:5292, every component
 bun run typecheck
 bun run storybook # http://localhost:6006
 bun run build     # emits dist/

@@ -1,0 +1,133 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "./Icon.astro";
+import type { IconName } from "../behaviors/icons.js";
+import { uid } from "./uid.js";
+
+export interface MenuItem {
+  label: string;
+  /** Sent as `hv-menu-select`'s `value`. */
+  value?: string;
+  href?: string;
+  tone?: "default" | "danger";
+  /** Stays focusable, so a keyboard user learns it exists. */
+  disabled?: boolean;
+  /** One of a set of choices: a `menuitemradio`, checked or not. */
+  checked?: boolean;
+  /** A quieter second line. */
+  detail?: string;
+  muted?: boolean;
+  icon?: IconName;
+}
+
+export interface MenuSeparator {
+  separator: true;
+}
+
+export type MenuEntry = MenuItem | MenuSeparator;
+
+/** `well` is the dark top-bar button; `icon` is an icon alone, named by `label`. */
+export type MenuAppearance = "button" | "primary" | "well" | "icon";
+
+interface Props extends HTMLAttributes<"div"> {
+  label: string;
+  items: MenuEntry[];
+  icon?: IconName;
+  appearance?: MenuAppearance;
+  /** Full width, as a form field showing its choice. */
+  fill?: boolean;
+  disabled?: boolean;
+  /** A field label naming the button with its value. */
+  labelledby?: string;
+  describedby?: string;
+}
+
+const { label, items, icon, appearance = "button", fill = false, disabled = false, labelledby, describedby, class: extra, ...rest } = Astro.props;
+const base = rest.id ?? uid("menu");
+const buttonId = `${base}-button`;
+const listId = `${base}-list`;
+const trigger =
+  appearance === "well" ? "hv-well-button" : appearance === "icon" ? "hv-icon-button" : appearance === "primary" ? "hv-button hv-button--primary" : "hv-button";
+const named = appearance === "icon" ? label : undefined;
+---
+
+<div class:list={["hv-menu", { "hv-menu--fill": fill }, extra]} data-hv-menu {...rest}>
+  <button
+    type="button"
+    id={buttonId}
+    class={trigger}
+    aria-label={named}
+    data-tooltip={named}
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-controls={listId}
+    aria-labelledby={labelledby ? `${labelledby} ${buttonId}` : undefined}
+    aria-describedby={describedby}
+    disabled={disabled}
+  >
+    {
+      appearance === "icon" ? (
+        <Icon name={icon ?? "menu"} />
+      ) : appearance === "well" ? (
+        <>
+          {icon && <Icon name={icon} />}
+          <span class="hv-well-label">{label}</span>
+          <Icon name="chevron-down" />
+        </>
+      ) : (
+        <>
+          <span class="hv-button-body">
+            {icon && <Icon name={icon} />}
+            <span>{label}</span>
+          </span>
+          <span class="hv-button-split" aria-hidden="true">
+            <Icon name="caret" />
+          </span>
+        </>
+      )
+    }
+  </button>
+  <ul id={listId} role="menu" aria-labelledby={buttonId} class="hv-menu-list" hidden>
+    {
+      items.map((entry) => {
+        if ("separator" in entry) return <li role="separator" class="hv-menu-separator" />;
+        const Tag = entry.href ? "a" : "button";
+        return (
+          <li role="none">
+            <Tag
+              type={entry.href ? undefined : "button"}
+              href={entry.href}
+              value={entry.href ? undefined : entry.value}
+              role={entry.checked === undefined ? "menuitem" : "menuitemradio"}
+              aria-checked={entry.checked === undefined ? undefined : entry.checked ? "true" : "false"}
+              aria-disabled={entry.disabled ? "true" : undefined}
+              class:list={["hv-menu-item", { "hv-menu-item--danger": entry.tone === "danger", "hv-menu-item--muted": entry.muted }]}
+            >
+              {entry.icon && <Icon name={entry.icon} />}
+              {entry.detail ? (
+                <span class="hv-menu-item-text">
+                  <span>{entry.label}</span>
+                  <span class="hv-menu-detail">{entry.detail}</span>
+                </span>
+              ) : (
+                entry.label
+              )}
+              {entry.checked && (
+                <span class="hv-menu-check" aria-hidden="true">
+                  ✓
+                </span>
+              )}
+            </Tag>
+          </li>
+        );
+      })
+    }
+  </ul>
+</div>
+
+<script>
+  import { menus, onPage, tooltips } from "../behaviors/index.js";
+
+  onPage(menus);
+  onPage(tooltips);
+</script>

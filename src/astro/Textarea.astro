@@ -1,0 +1,11 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"textarea"> {
+  value?: string;
+}
+
+const { value, class: extra, ...rest } = Astro.props;
+---
+
+<textarea class:list={["hv-input hv-textarea", extra]} {...rest}>{value}</textarea>

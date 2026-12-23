@@ -1,0 +1,115 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Button from "./Button.astro";
+import IconButton from "./IconButton.astro";
+
+export type DialogVariant = "dialog" | "sheet";
+/** What closes it besides its own buttons: Escape and the backdrop, Escape alone, or neither. */
+export type DialogDismiss = "any" | "escape" | "none";
+
+interface Props extends Omit<HTMLAttributes<"dialog">, "title"> {
+  id: string;
+  /** A dialog's question ("Remove this service?") or a sheet's subject. */
+  title: string;
+  variant?: DialogVariant;
+  /** A line under a sheet's title. */
+  subtitle?: string;
+  size?: "md" | "wide";
+  dismiss?: DialogDismiss;
+  /** A dialog's confirm: the verb and its object ("Remove service"). It closes with `returnValue` "confirm". */
+  confirm?: string;
+  /** A dialog's way out; `false` leaves it off. It closes with `returnValue` "cancel". */
+  cancel?: string | false;
+  /** A danger confirm, and the dialog opens on Cancel so Enter can't destroy by reflex. */
+  tone?: "default" | "danger";
+}
+
+const {
+  id,
+  title,
+  variant = "dialog",
+  subtitle,
+  size = "md",
+  dismiss = variant === "sheet" ? "any" : "escape",
+  confirm,
+  cancel = "Cancel",
+  tone = "default",
+  class: extra,
+  ...rest
+} = Astro.props;
+const titleId = `${id}-title`;
+const bodyId = `${id}-body`;
+const body = variant === "dialog" && Astro.slots.has("default");
+---
+
+<dialog
+  id={id}
+  class:list={["hv-dialog", { "hv-dialog--wide": size === "wide" }, extra]}
+  aria-labelledby={titleId}
+  aria-describedby={body ? bodyId : undefined}
+  data-hv-dialog={variant}
+  data-hv-static={dismiss === "any" ? undefined : ""}
+  closedby={dismiss === "none" ? "none" : undefined}
+  {...rest}
+>
+  <div class="hv-sheet-head">
+    {
+      variant === "sheet" ? (
+        <div class="hv-sheet-titles">
+          <h2 id={titleId} class="hv-dialog-title">
+            {title}
+          </h2>
+          {subtitle && <p class="hv-sub">{subtitle}</p>}
+        </div>
+      ) : (
+        <h2 id={titleId} class="hv-dialog-title">
+          {title}
+        </h2>
+      )
+    }
+    {dismiss !== "none" && <IconButton variant="ghost" icon="close" label="Close" data-hv-close="" />}
+  </div>
+  <div class="hv-sheet-body">
+    {
+      variant === "dialog" ? (
+        body && (
+          <div id={bodyId} class="hv-dialog-body">
+            <slot />
+          </div>
+        )
+      ) : (
+        <slot />
+      )
+    }
+  </div>
+  {
+    variant === "dialog" ? (
+      <div class="hv-dialog-actions">
+        <slot name="actions">
+          {cancel !== false && (
+            <Button data-hv-close="cancel" autofocus={tone === "danger"}>
+              {cancel}
+            </Button>
+          )}
+          {confirm && (
+            <Button variant={tone === "danger" ? "danger" : "primary"} data-hv-close="confirm">
+              {confirm}
+            </Button>
+          )}
+        </slot>
+      </div>
+    ) : (
+      Astro.slots.has("actions") && (
+        <div class="hv-dialog-actions">
+          <slot name="actions" />
+        </div>
+      )
+    )
+  }
+</dialog>
+
+<script>
+  import { dialogs, onPage } from "../behaviors/index.js";
+
+  onPage(dialogs);
+</script>

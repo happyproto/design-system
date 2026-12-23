@@ -1,0 +1,209 @@
+---
+import Page from "../../layouts/Page.astro";
+import PageIntro from "../../../../src/astro/PageIntro.astro";
+import SiteSection from "../../../../src/astro/SiteSection.astro";
+import SectionIntro from "../../../../src/astro/SectionIntro.astro";
+import Button from "../../../../src/astro/Button.astro";
+import IconButton from "../../../../src/astro/IconButton.astro";
+import Badge from "../../../../src/astro/Badge.astro";
+import Field from "../../../../src/astro/Field.astro";
+import Input from "../../../../src/astro/Input.astro";
+import Select from "../../../../src/astro/Select.astro";
+import Textarea from "../../../../src/astro/Textarea.astro";
+import Switch from "../../../../src/astro/Switch.astro";
+import Segmented from "../../../../src/astro/Segmented.astro";
+import Tabs from "../../../../src/astro/Tabs.astro";
+import PanelTabs from "../../../../src/astro/PanelTabs.astro";
+import State from "../../../../src/astro/State.astro";
+import Pager from "../../../../src/astro/Pager.astro";
+import Menu from "../../../../src/astro/Menu.astro";
+import Dialog from "../../../../src/astro/Dialog.astro";
+import Toaster from "../../../../src/astro/Toaster.astro";
+
+const actions = [
+  { label: "Edit", value: "edit", icon: "code" as const },
+  { label: "Duplicate", value: "duplicate" },
+  { separator: true as const },
+  { label: "Archive", value: "archive", disabled: true },
+  { label: "Delete", value: "delete", tone: "danger" as const, detail: "Can't be undone" },
+];
+const triggers = ["record.index", "record.delete", "account.create"].map((value, i) => ({ label: value, value, checked: i === 0 }));
+---
+
+<Page title="App components" current="app">
+  <PageIntro title="App components" crumbs={[{ label: "playground", href: "/" }, { label: "app" }]} lede="The dashboard's primitives." />
+
+  <SiteSection split labelledby="buttons">
+    <SectionIntro id="buttons" title="Buttons" icon="play" />
+    <div class="hv-stack">
+      <div class="hv-inline">
+        <Button variant="primary" icon="check">Save</Button>
+        <Button>Cancel</Button>
+        <Button variant="ghost">Skip</Button>
+        <Button variant="danger">Delete</Button>
+        <Button loading variant="primary">Saving</Button>
+        <Button disabled>Off</Button>
+      </div>
+      <div class="hv-inline">
+        <Button size="sm" icon="chevron-left">Back</Button>
+        <Button href="#buttons" icon="arrow" iconAt="end">A link</Button>
+        <Button size="lg" variant="primary">Large</Button>
+      </div>
+      <div class="hv-inline">
+        <IconButton label="Copy" icon="docs" />
+        <IconButton label="Close" icon="close" variant="ghost" />
+        <IconButton label="Remove" icon="close" variant="danger" />
+        <IconButton label="Menu" icon="menu" variant="well" />
+        <IconButton label="Refresh" icon="history" size="sm" />
+        <IconButton label="Busy" icon="history" loading />
+      </div>
+      <div class="hv-inline">
+        <Badge>draft</Badge>
+        <Badge tone="accent">edited</Badge>
+        <Badge tone="success">active</Badge>
+        <Badge tone="warning">pending</Badge>
+        <Badge tone="danger">failed</Badge>
+      </div>
+    </div>
+  </SiteSection>
+
+  <SiteSection split labelledby="fields">
+    <SectionIntro id="fields" title="Fields" icon="quote" />
+    <div class="hv-stack">
+      <Field label="Handle" helper="Without the @.">
+        <Input name="handle" placeholder="alice.example.com" />
+      </Field>
+      <Field label="Retention in days" error="Your plan keeps logs for 3 days at most.">
+        <Input name="days" type="number" value="30" variant="compact" />
+      </Field>
+      <Field label="Region">
+        <Select name="region" value="eu" options={[{ value: "us", label: "US East" }, { value: "eu", label: "EU Central" }]} />
+      </Field>
+      <Field label="Rows per page" layout="inline" helper="Applies to every list.">
+        <Select name="rows" value="25" options={[{ value: "25", label: "25" }, { value: "50", label: "50" }]} />
+      </Field>
+      <Field label="Allowed origins" helper="One a line.">
+        <Textarea name="origins" value={"https://example.com\nhttps://app.example.com"} />
+      </Field>
+      <div class="hv-field">
+        <span class="hv-field-label" id="trigger-label">Trigger</span>
+        <Menu id="trigger" label="record.index" fill labelledby="trigger-label" items={triggers} />
+      </div>
+    </div>
+  </SiteSection>
+
+  <SiteSection split labelledby="switches">
+    <SectionIntro id="switches" title="Switches" icon="pause" />
+    <div class="hv-stack">
+      <Switch id="index" label="Index records from the network" description="New records arrive as they're written." checked />
+      <Switch id="backfill" label="Backfill on deploy" />
+      <Switch id="saving" label="Send weekly reports" loading checked />
+      <Switch id="locked" label="Require two-factor sign-in" disabled checked />
+      <Switch id="broken" label="Mirror to a second region" error="Couldn't save. Try again.">
+        <a slot="after" class="hv-reset-link" href="#switches">Reset</a>
+      </Switch>
+    </div>
+  </SiteSection>
+
+  <SiteSection split labelledby="choices">
+    <SectionIntro id="choices" title="Tabs and choices" icon="grid" />
+    <div class="hv-stack">
+      <div>
+        <Segmented label="Range" value="7d" options={[{ value: "24h", label: "24h" }, { value: "7d", label: "7d" }, { value: "30d", label: "30d" }]} />
+      </div>
+      <Tabs
+        label="Sections"
+        current="overview"
+        items={[
+          { key: "overview", label: "Overview", href: "#choices" },
+          { key: "logs", label: "Logs", href: "#choices" },
+          { key: "settings", label: "Settings", href: "#choices" },
+          { key: "billing", label: "Billing", href: "#choices", disabled: true },
+        ]}
+      />
+      <PanelTabs id="plugin" label="Plugin" tabs={[{ key: "overview", label: "Overview" }, { key: "versions", label: "Versions" }, { key: "permissions", label: "Permissions" }]}>
+        <p slot="overview">Reads and writes records in one collection.</p>
+        <p slot="versions">1.4.0, 1.3.2, and 1.3.1.</p>
+        <p slot="permissions">Read records. Write records.</p>
+      </PanelTabs>
+    </div>
+  </SiteSection>
+
+  <SiteSection split labelledby="menus">
+    <SectionIntro id="menus" title="Menus" icon="menu" />
+    <div class="hv-inline menus">
+      <Menu id="actions" label="Actions" items={actions} />
+      <Menu id="add" label="Add" appearance="primary" icon="arrow" items={[{ label: "From a file", value: "file" }, { label: "From the network", value: "network" }]} />
+      <Menu id="more" label="More" appearance="icon" items={actions} />
+      <Menu id="project" label="example-project" appearance="well" icon="data" items={[{ label: "example-project", checked: true }, { label: "staging", checked: false }]} />
+    </div>
+  </SiteSection>
+
+  <SiteSection split labelledby="states">
+    <SectionIntro id="states" title="States" icon="alert" />
+    <div class="hv-stack">
+      <State kind="loading" label="Loading lexicons…" />
+      <State kind="skeleton" label="Loading records…" rows={2} />
+      <State kind="empty" title="No lexicons yet">
+        <p>Lexicons define the records an app reads and writes.</p>
+        <Button slot="action" variant="primary">Add a lexicon</Button>
+      </State>
+      <State kind="error" title="Couldn't load jobs" message="The instance didn't answer.">
+        <Button slot="action">Try again</Button>
+      </State>
+      <State kind="refused" title="Only owners can change billing" message="Ask an owner to add you." />
+      <Pager label="Records" start={26} end={50} total={1300} />
+      <Pager label="Pages" start={1} end={25} href={{ next: "#states" }} />
+    </div>
+  </SiteSection>
+
+  <SiteSection split labelledby="dialogs">
+    <SectionIntro id="dialogs" title="Dialogs and toasts" icon="docs" />
+    <div class="hv-inline">
+      <Button variant="danger" data-hv-open="remove">Remove service</Button>
+      <Button data-hv-open="record">Open a record</Button>
+      <Button data-toast="Saved.">A note</Button>
+      <Button data-toast="Couldn't save: the instance refused it." data-tone="error">A failure</Button>
+    </div>
+  </SiteSection>
+
+  <Dialog id="remove" title="Remove #atproto_pds from this lexicon?" confirm="Remove service" tone="danger">
+    <p>Apps that call it stop getting answers.</p>
+  </Dialog>
+  <Dialog id="record" variant="sheet" title="at://did:plc:example/app.bsky.feed.post/3k" subtitle="app.bsky.feed.post">
+    <dl class="hv-facts">
+      <div class="hv-fact"><dt>Created</dt><dd>18 Nov 2026, 14:16</dd></div>
+      <div class="hv-fact"><dt>Size</dt><dd>1.2 KB</dd></div>
+    </dl>
+    <Fragment slot="actions">
+      <Button data-toast="Copied.">Copy</Button>
+      <Button variant="primary" data-hv-close="done">Done</Button>
+    </Fragment>
+  </Dialog>
+  <Toaster />
+</Page>
+
+<script>
+  import { listen, onPage, toast } from "../../../../src/behaviors/index.ts";
+
+  onPage(() =>
+    listen(document, {
+      click(event) {
+        const button = (event.target as Element).closest<HTMLElement>("[data-toast]");
+        if (button) toast(button.dataset.toast!, button.dataset.tone === "error" ? "error" : "done");
+      },
+      "hv-dialog-close"(event) {
+        if (event.detail.returnValue === "confirm") toast("Removed the service.");
+      },
+      "hv-switch-change"() {
+        toast("Saved.");
+      },
+    }),
+  );
+</script>
+
+<style>
+  .menus {
+    gap: var(--hv-space-3);
+  }
+</style>

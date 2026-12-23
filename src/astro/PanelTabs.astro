@@ -1,0 +1,55 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+export interface PanelTab {
+  key: string;
+  label: string;
+  disabled?: boolean;
+}
+
+interface Props extends HTMLAttributes<"div"> {
+  /** The prefix for each tab's id and its panel's. */
+  id: string;
+  label: string;
+  tabs: PanelTab[];
+  selected?: string;
+}
+
+const { id, label, tabs, selected = tabs[0]?.key, class: extra, ...rest } = Astro.props;
+---
+
+<div class:list={["hv-tabs", extra]} id={id} data-hv-tabs {...rest}>
+  <ul role="tablist" aria-label={label}>
+    {
+      tabs.map((tab) => (
+        <li role="presentation">
+          <button
+            type="button"
+            role="tab"
+            id={`${id}-${tab.key}`}
+            class="hv-tab"
+            aria-selected={tab.key === selected ? "true" : "false"}
+            aria-controls={`${id}-${tab.key}-panel`}
+            aria-disabled={tab.disabled ? "true" : undefined}
+            tabindex={tab.key === selected ? 0 : -1}
+          >
+            {tab.label}
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+{
+  tabs.map((tab) => (
+    <div class="hv-tab-panel" role="tabpanel" id={`${id}-${tab.key}-panel`} aria-labelledby={`${id}-${tab.key}`} tabindex="0" hidden={tab.key !== selected}>
+      <slot name={tab.key} />
+    </div>
+  ))
+}
+
+<script>
+  import { onPage, tabs } from "../behaviors/index.js";
+
+  onPage(tabs);
+</script>

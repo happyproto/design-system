@@ -1,0 +1,13 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+export type BadgeTone = "neutral" | "accent" | "success" | "warning" | "danger";
+
+interface Props extends HTMLAttributes<"span"> {
+  tone?: BadgeTone;
+}
+
+const { tone = "neutral", class: extra, ...rest } = Astro.props;
+---
+
+<span class:list={["hv-badge", `hv-badge--${tone}`, extra]} {...rest}><slot /></span>

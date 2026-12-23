@@ -1,0 +1,29 @@
+---
+export interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  crumbs: Crumb[];
+  label?: string;
+}
+
+const { crumbs, label = "Breadcrumb" } = Astro.props;
+---
+
+<nav class="hv-crumbs" aria-label={label}>
+  <ol>
+    {
+      crumbs.map((crumb, i) => (
+        <li>
+          {crumb.href ? (
+            <a href={crumb.href}>{crumb.label}</a>
+          ) : (
+            <span aria-current={i === crumbs.length - 1 ? "page" : undefined}>{crumb.label}</span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

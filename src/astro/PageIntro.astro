@@ -1,0 +1,19 @@
+---
+import Crumbs, { type Crumb } from "./Crumbs.astro";
+
+interface Props {
+  title: string;
+  crumbs?: Crumb[];
+  lede?: string;
+  mono?: boolean;
+}
+
+const { title, crumbs, lede, mono = false } = Astro.props;
+---
+
+<header class="hv-page-intro">
+  {crumbs && <Crumbs crumbs={crumbs} />}
+  <h1 class:list={["hv-page-intro-title", { "hv-page-intro-title--mono": mono }]}>{title}</h1>
+  {lede && <p class="hv-page-intro-lede">{lede}</p>}
+  <slot />
+</header>

@@ -1,0 +1,17 @@
+---
+interface Props {
+  /** The mark's SVG markup, as an `?raw` import gives it. What it draws in `currentColor` follows the theme. */
+  svg: string;
+  /** Empty when something around it already names it. */
+  alt: string;
+  class?: string;
+}
+
+const { svg, alt, class: extra } = Astro.props;
+const attribute = (value: string) => value.replace(/[&"<]/g, (c) => `&#${c.charCodeAt(0)};`);
+const classes = extra ? `hv-logotype ${extra}` : "hv-logotype";
+const named = alt ? `role="img" aria-label="${attribute(alt)}"` : 'aria-hidden="true"';
+const mark = svg.replace(/<svg\b/, () => `<svg class="${attribute(classes)}" ${named}`);
+---
+
+<Fragment set:html={mark} />

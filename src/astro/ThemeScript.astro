@@ -1,0 +1,11 @@
+---
+import init from "../behaviors/theme-init.js?url&no-inline";
+
+interface Props {
+  storageKey?: string;
+}
+
+const { storageKey = "hv-theme" } = Astro.props;
+---
+
+<script is:inline src={init} data-key={storageKey}></script>

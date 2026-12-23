@@ -393,7 +393,7 @@ describe("brand mark", () => {
   test("is the logotype's own cyan, in both themes", () => {
     // The token exists so the brand's most visible colour has a name. If the
     // logotype's fill and the token disagree, one of them is wrong.
-    for (const file of ["logotype.light.svg", "logotype.dark.svg"]) {
+    for (const file of ["logotype.light.svg", "logotype.dark.svg", "logotype.svg"]) {
       const svg = readFileSync(
         new URL(`../src/assets/${file}`, import.meta.url),
         "utf8",
@@ -412,6 +412,16 @@ describe("brand mark", () => {
           `${name} brand-mark vs ${file}`,
         ).toBeLessThan(0.002);
       }
+    }
+  });
+});
+
+describe("logotype files", () => {
+  test("colour every path with a fill attribute, not a style", () => {
+    for (const file of ["logotype.light.svg", "logotype.dark.svg", "logotype.svg"]) {
+      const svg = readFileSync(new URL(`../src/assets/${file}`, import.meta.url), "utf8");
+      expect(svg, file).not.toContain("style=");
+      expect(svg.match(/<path\b[^>]*\sfill="/g)?.length, file).toBe(svg.match(/<path\b/g)?.length);
     }
   });
 });
