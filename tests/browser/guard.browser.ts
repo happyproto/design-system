@@ -196,3 +196,68 @@ test.describe("on the app page, after a client-side visit", () => {
     await expect(status).toHaveText("Unsaved changes");
   });
 });
+
+test.describe("with the bar showing", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/app/");
+    await dirty(page);
+  });
+
+  test("pressing a tall field the bar covers leaves the page, and the spot pressed, where they were", async ({ page }) => {
+    const [y, x, pressAt] = await page.evaluate(() => {
+      const area = document.createElement("textarea");
+      area.id = "tall";
+      area.setAttribute("aria-label", "Notes");
+      area.style.cssText = "display: block; width: 100%; height: 648px";
+      document.querySelector("#client [data-hv-save-bar]")?.before(area);
+      window.scrollTo(0, area.getBoundingClientRect().top + window.scrollY - 100);
+      const box = area.getBoundingClientRect();
+      const bar = document.querySelector(".hv-save-bar")?.getBoundingClientRect().top ?? 0;
+      return [Math.round(window.scrollY), Math.round(box.left + box.width / 2), box.bottom > bar ? Math.round(bar - 20) : NaN];
+    });
+    for (const _ of [1, 2]) {
+      await page.mouse.click(x!, pressAt!);
+      await expect(page.locator("#tall")).toBeFocused();
+      await frames(page);
+      expect(await scrollY(page)).toBe(y);
+      await page.evaluate(() => document.querySelector<HTMLElement>("#tall")?.blur());
+    }
+  });
+
+  test("pressing the label of a field behind the bar still scrolls the field clear", async ({ page }) => {
+    await page.evaluate(() => {
+      document.querySelector("#client [data-hv-save-bar]")?.insertAdjacentHTML("beforebegin", '<label for="far">Far</label><div style="height: 240px"></div><input id="far">');
+      const input = document.querySelector("#far");
+      if (input) window.scrollTo(0, input.getBoundingClientRect().bottom + window.scrollY - innerHeight + 20);
+    });
+    await page.click('label[for="far"]');
+    await expect(page.locator("#far")).toBeFocused();
+    await frames(page);
+    const [field, bar] = await page.evaluate(() =>
+      ["#far", ".hv-save-bar"].map((s, i) => {
+        const box = document.querySelector(s)?.getBoundingClientRect();
+        return Math.round((i ? box?.top : box?.bottom) ?? NaN);
+      }),
+    );
+    expect(field).toBeLessThanOrEqual(bar!);
+  });
+
+  test("a field in a dialog keeps its place, and gets no room for the bar", async ({ page }) => {
+    await page.click('[data-hv-open="record"]');
+    await behindTheBar(page);
+    const [top, margin] = await page.evaluate(() => {
+      const body = document.querySelector<HTMLElement>("#record .hv-sheet-body");
+      body?.insertAdjacentHTML("beforeend", '<div style="height: 1200px"></div><input id="in-sheet" aria-label="Note"><div style="height: 1200px"></div>');
+      const input = document.querySelector<HTMLElement>("#in-sheet");
+      if (!body || !input) return [NaN, ""];
+      body.scrollTop += input.getBoundingClientRect().bottom - (innerHeight - 30);
+      input.focus({ preventScroll: true });
+      return [Math.round(body.scrollTop), getComputedStyle(input).scrollMarginBottom];
+    });
+    await frames(page);
+    expect(await page.evaluate(() => Math.round(document.querySelector("#record .hv-sheet-body")?.scrollTop ?? NaN))).toBe(top);
+    expect(margin).toBe("0px");
+  });
+});

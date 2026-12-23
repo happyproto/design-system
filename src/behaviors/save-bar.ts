@@ -211,12 +211,16 @@ export function saveBars(root: Document | HTMLElement = document): Cleanup {
       const form = formFrom(target);
       return form ? barOf(form) : null;
     };
+    let pressed: Node | null = null;
     const bubbling = listen(root, {
       focusin(event) {
         const bar = barFor(event.target);
         if (bar) baseline(bar);
         const target = event.target;
-        if (!(target instanceof Element) || !target.closest(".hv-main, .hv-site-main") || target.closest(BAR)) return;
+        // A control focused by pressing it is where the pointer left it.
+        const byPointer = pressed !== null && target instanceof Node && target.contains(pressed);
+        pressed = null;
+        if (!(target instanceof Element) || byPointer || !target.closest(".hv-main, .hv-site-main") || target.closest(`${BAR}, dialog`)) return;
         const view = doc.defaultView;
         // The browser scrolls to a focused control after focusin; look once it has had two frames to.
         view?.requestAnimationFrame(() =>
@@ -242,9 +246,15 @@ export function saveBars(root: Document | HTMLElement = document): Cleanup {
         else if (!formOf(bar)) bar.dispatchEvent(new Event("hv-save", { bubbles: true }));
       },
     });
-    const resetting = listen(
+    const capturing = listen(
       root,
       {
+        pointerdown(event) {
+          pressed = event.target instanceof Node ? event.target : null;
+        },
+        keydown() {
+          pressed = null;
+        },
         reset(event) {
           const bar = barFor(event.target);
           if (bar) setTimeout(() => track(bar));
@@ -254,7 +264,7 @@ export function saveBars(root: Document | HTMLElement = document): Cleanup {
     );
     const resize = () => pad(doc);
     doc.defaultView?.addEventListener("resize", resize);
-    return all(bubbling, resetting, () => {
+    return all(bubbling, capturing, () => {
       doc.defaultView?.removeEventListener("resize", resize);
       doc.documentElement.style.removeProperty("--hv-save-bar-h");
     });
