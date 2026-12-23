@@ -29,6 +29,13 @@ describe("SaveBar", () => {
     expect(html).toMatch(/<button data-hv-close="confirm" type="button" class="hv-button hv-button--danger">.*<span>Discard<\/span>/);
   });
 
+  test("names the paths it keeps its changes on, and whether the page keeps the draft", async () => {
+    const html = await render(SaveBar, { props: { keep: ["/lexicons/x/*", "/settings"] } });
+    expect(html).toMatch(/data-hv-save-bar data-hv-keep="\/lexicons\/x\/\* \/settings" data-saved-text="Saved"/);
+    const drafted = await render(SaveBar, { props: { keep: ["/lexicons/x/*"], keepsDraft: true } });
+    expect(drafted).toMatch(/data-hv-keep="\/lexicons\/x\/\*" data-hv-keep-draft data-saved-text="Saved"/);
+  });
+
   test("a new one shows from the start; it takes a name, Save's words, the toast, quiet and more actions", async () => {
     const html = await render(SaveBar, {
       props: { isNew: true, quiet: true, label: "Save lexicon", saveLabel: "Publish", savedText: "Published" },

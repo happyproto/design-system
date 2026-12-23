@@ -1,0 +1,50 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "./Icon.astro";
+import { iconProps, type IconRef } from "../behaviors/icons.js";
+
+type Common = Omit<HTMLAttributes<"header">, "title"> & {
+  title: string;
+  titleProps?: HTMLAttributes<"h1">;
+};
+
+/**
+ * A list page: its glyph and title in the accent. A detail page: a mono title,
+ * with a mono subtitle under it. Level 3: the page in a sheet, under the sheet's
+ * own `h2`, with a smaller mono title and subtitle.
+ */
+type Props = Common &
+  (
+    | { level?: 1; variant?: "list"; icon?: IconRef; subtitle?: never }
+    | { level?: 1; variant: "detail"; subtitle?: string; icon?: never }
+    | { level: 3; variant?: never; subtitle?: string; icon?: never }
+  );
+
+const { title, titleProps = {}, level = 1, variant = "list", icon, subtitle, class: extra, ...rest } = Astro.props;
+const { class: titleClass, ...heading } = titleProps;
+const sub = subtitle !== undefined || Astro.slots.has("subtitle");
+const Heading = level === 1 ? "h1" : "h3";
+const modifier = level === 3 ? "hv-page-header--sheet" : variant === "detail" ? "hv-page-header--detail" : undefined;
+---
+
+<header class:list={["hv-page-header", modifier, extra]} {...rest}>
+  <div class="hv-page-header-heading">
+    <Heading class:list={["hv-page-header-title", titleClass]} {...heading}>{icon && <Icon {...iconProps(icon)} />}{title}</Heading>
+    {
+      sub && (
+        <p class="hv-page-header-subtitle">
+          {subtitle}
+          <slot name="subtitle" />
+        </p>
+      )
+    }
+    <slot />
+  </div>
+  {
+    Astro.slots.has("actions") && (
+      <div class="hv-page-header-actions">
+        <slot name="actions" />
+      </div>
+    )
+  }
+</header>

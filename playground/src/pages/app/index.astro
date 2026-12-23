@@ -18,6 +18,8 @@ import State from "../../../../src/astro/State.astro";
 import Pager from "../../../../src/astro/Pager.astro";
 import Menu from "../../../../src/astro/Menu.astro";
 import Dialog from "../../../../src/astro/Dialog.astro";
+import PageHeader from "../../../../src/astro/PageHeader.astro";
+import CopyButton from "../../../../src/astro/CopyButton.astro";
 import Toaster from "../../../../src/astro/Toaster.astro";
 import SaveBar from "../../../../src/astro/SaveBar.astro";
 import ListInput from "../../../../src/astro/ListInput.astro";
@@ -178,6 +180,7 @@ const triggers = ["record.index", "record.delete", "account.create"].map((value,
     <div class="hv-inline">
       <Button variant="danger" data-hv-open="remove">Remove service</Button>
       <Button href="/shell/lexicons/" data-hv-open="record">Open a record</Button>
+      <Button data-hv-open="job">Open a job</Button>
       <Button data-toast="Saved.">A note</Button>
       <Button data-toast="Couldn't save: the instance refused it." data-tone="error">A failure</Button>
     </div>
@@ -195,6 +198,12 @@ const triggers = ["record.index", "record.delete", "account.create"].map((value,
       <Button data-toast="Copied.">Copy</Button>
       <Button variant="primary" data-hv-close="done">Done</Button>
     </Fragment>
+  </Dialog>
+  <Dialog id="job" variant="sheet" size="wide" title="Job">
+    <PageHeader level={3} title="Backfill app.bsky.feed.post" subtitle="job_01HZX4" hidden>
+      <CopyButton slot="subtitle" value="job_01HZX4" label="Copy the job ID" />
+      <Button slot="actions" variant="danger" icon={{ grid: 24, name: "trash" }}>Cancel job</Button>
+    </PageHeader>
   </Dialog>
   <Toaster />
 </Page>
