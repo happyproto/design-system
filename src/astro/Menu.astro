@@ -96,7 +96,8 @@ const named = appearance === "icon" ? label : undefined;
           <li role="none">
             <Tag
               type={entry.href ? undefined : "button"}
-              href={entry.href}
+              href={entry.disabled ? undefined : entry.href}
+              tabindex={entry.href && entry.disabled ? "-1" : undefined}
               value={entry.href ? undefined : entry.value}
               role={entry.checked === undefined ? "menuitem" : "menuitemradio"}
               aria-checked={entry.checked === undefined ? undefined : entry.checked ? "true" : "false"}

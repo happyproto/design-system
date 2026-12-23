@@ -48,13 +48,14 @@ export function typeahead<T>(target: HTMLElement, options: TypeaheadOptions<T>):
       if (open && active >= 0) input.setAttribute("aria-activedescendant", `${list.id}-${active}`);
       else input.removeAttribute("aria-activedescendant");
       list.replaceChildren(
-        ...items.map((item, i) => {
+        ...items.flatMap((item, i) => {
           const { label, detail } = options.describe(item);
-          const option = fill(template, { label, detail }).firstElementChild as HTMLElement;
+          const option = fill(template, { label, detail }).firstElementChild;
+          if (!(option instanceof HTMLElement)) return [];
           option.id = `${list.id}-${i}`;
           option.dataset["index"] = String(i);
           option.setAttribute("aria-selected", String(i === active));
-          return option;
+          return [option];
         }),
       );
       list.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView?.({ block: "nearest" });
@@ -105,6 +106,7 @@ export function typeahead<T>(target: HTMLElement, options: TypeaheadOptions<T>):
         ask(false);
       },
       keydown(event) {
+        if (event.isComposing) return;
         const n = items.length;
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
@@ -131,7 +133,7 @@ export function typeahead<T>(target: HTMLElement, options: TypeaheadOptions<T>):
         event.preventDefault();
       },
       click(event) {
-        const option = (event.target as Element).closest<HTMLElement>("[role=option]");
+        const option = event.target instanceof Element ? event.target.closest<HTMLElement>("[role=option]") : null;
         const item = option ? items[Number(option.dataset["index"])] : undefined;
         if (item !== undefined) pick(item);
       },

@@ -47,24 +47,25 @@ function label(list: HTMLElement): void {
   });
 }
 
-function row(list: HTMLElement, value: string): HTMLLIElement {
-  const template = list.querySelector<HTMLTemplateElement>("template[data-hv-list-input-row]")!;
-  const li = (template.content.firstElementChild as HTMLLIElement).cloneNode(true) as HTMLLIElement;
-  li.querySelector("input")!.defaultValue = value;
-  return li;
+function row(list: HTMLElement, value: string): HTMLLIElement[] {
+  const li = list.querySelector<HTMLTemplateElement>("template[data-hv-list-input-row]")?.content.firstElementChild?.cloneNode(true);
+  if (!(li instanceof HTMLLIElement)) return [];
+  const input = li.querySelector("input");
+  if (input) input.defaultValue = value;
+  return [li];
 }
 
 /** Keeps one empty row at the end to type the next item into. */
 function tail(list: HTMLElement): void {
   const inputs = inputsOf(list);
-  if (inputs.at(-1)?.value.trim() !== "") list.querySelector(".hv-list-input-rows")!.append(row(list, ""));
+  if (inputs.at(-1)?.value.trim() !== "") list.querySelector(".hv-list-input-rows")?.append(...row(list, ""));
   label(list);
 }
 
 const changed = (list: HTMLElement) => list.dispatchEvent(new Event("input", { bubbles: true }));
 
 function rebuild(list: List): void {
-  list.querySelector(".hv-list-input-rows")!.replaceChildren(...[...(list[ITEMS] ?? []), ""].map((value) => row(list, value)));
+  list.querySelector(".hv-list-input-rows")?.replaceChildren(...[...(list[ITEMS] ?? []), ""].flatMap((value) => row(list, value)));
   label(list);
 }
 
@@ -93,11 +94,12 @@ export function listInputs(root: Document | HTMLElement = document): Cleanup {
         if (list && event.target !== list) tail(list);
       },
       click(event) {
-        const remove = (event.target as Element).closest<HTMLElement>("[data-hv-list-remove]");
+        const remove = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-hv-list-remove]") : null;
         const list = listOf(remove);
-        if (!remove || !list) return;
-        const li = remove.closest("li")!;
-        const at = inputsOf(list).indexOf(li.querySelector("input")!);
+        const li = remove?.closest("li");
+        const input = li?.querySelector("input");
+        if (!list || !li || !input) return;
+        const at = inputsOf(list).indexOf(input);
         li.remove();
         tail(list);
         inputsOf(list)[at]?.focus();
@@ -109,11 +111,11 @@ export function listInputs(root: Document | HTMLElement = document): Cleanup {
         if (!list || !(input instanceof HTMLInputElement) || event.key !== "Backspace" || input.value !== "") return;
         const inputs = inputsOf(list);
         const at = inputs.indexOf(input);
-        if (at < 1) return;
+        const above = inputs[at - 1];
+        if (!above) return;
         event.preventDefault();
-        const above = inputs[at - 1]!;
         if (at < inputs.length - 1) {
-          input.closest("li")!.remove();
+          input.closest("li")?.remove();
           tail(list);
           changed(list);
         }
@@ -126,10 +128,10 @@ export function listInputs(root: Document | HTMLElement = document): Cleanup {
         if (!list || !(input instanceof HTMLInputElement)) return;
         const items = splitItems(event.clipboardData?.getData("text") ?? "", separatorsOf(list));
         // One item pastes as typing does; a list becomes rows.
-        if (items.length < 2) return;
+        const li = input.closest("li");
+        if (items.length < 2 || !li) return;
         event.preventDefault();
-        const li = input.closest("li")!;
-        const rows = (input.value.trim() ? [input.value, ...items] : items).map((value) => row(list, value));
+        const rows = (input.value.trim() ? [input.value, ...items] : items).flatMap((value) => row(list, value));
         li.replaceWith(...rows);
         tail(list);
         inputsOf(list).at(-1)?.focus();

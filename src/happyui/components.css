@@ -2513,10 +2513,11 @@ a.hv-nav-item[aria-current="page"]:hover {
   flex-wrap: wrap;
   gap: var(--hv-space-2-5);
 }
-/* A field focused near the bottom scrolls clear of the bar. The root sits
- * above hv-root, where the spacing tokens may not reach. */
-:root:has(.hv-save-bar:not([hidden])) {
-  scroll-padding-bottom: calc(var(--hv-save-bar-h, 0px) + 32px);
+/* A control focused near the bottom scrolls clear of the bar; the bar's own
+ * buttons don't move the page. */
+:where(:root:has(.hv-save-bar:not([hidden])))
+  :where(input, select, textarea, button, a[href], [tabindex], [contenteditable]):not(.hv-save-bar *) {
+  scroll-margin-bottom: calc(var(--hv-save-bar-h, 0px) + 32px);
 }
 
 /* ---- List input (extension) ------------------------------------------ */

@@ -28,6 +28,7 @@ const actions = [
   { label: "Duplicate", value: "duplicate" },
   { separator: true as const },
   { label: "Archive", value: "archive", disabled: true },
+  { label: "Open the archive", href: "/shell/", disabled: true },
   { label: "Delete", value: "delete", tone: "danger" as const, detail: "Can't be undone" },
 ];
 const triggers = ["record.index", "record.delete", "account.create"].map((value, i) => ({ label: value, value, checked: i === 0 }));

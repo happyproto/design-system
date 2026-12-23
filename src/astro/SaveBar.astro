@@ -43,7 +43,7 @@ const {
 >
   <p class="hv-visually-hidden" role="status" aria-live="polite" data-hv-save-said></p>
   <div class="hv-save-bar" role="region" aria-label={label} hidden={!isNew}>
-    <p class="hv-save-bar-status" data-hv-save-status>{isNew ? "Not saved yet" : "Unsaved changes"}</p>
+    <p id={`${id}-status`} class="hv-save-bar-status" data-hv-save-status>{isNew ? "Not saved yet" : "Unsaved changes"}</p>
     <div class="hv-save-bar-actions">
       <Button data-hv-discard="" hidden>Discard</Button>
       <slot name="actions" />

@@ -306,6 +306,8 @@ describe("Menu", () => {
     const icon = await render(Menu, { props: { id: "m", label: "More", appearance: "icon", items: [{ label: "A", href: "/a" }] } });
     expect(icon).toContain('class="hv-icon-button" aria-label="More" data-tooltip="More" aria-haspopup="menu"');
     expect(icon).toContain('<a href="/a" role="menuitem" class="hv-menu-item">A</a>');
+    const off = await render(Menu, { props: { id: "o", label: "More", items: [{ label: "B", href: "/b", disabled: true }] } });
+    expect(off).toContain('<a tabindex="-1" role="menuitem" aria-disabled="true" class="hv-menu-item">B</a>');
     const well = await render(Menu, { props: { id: "w", label: "Project", appearance: "well", items } });
     expect(well).toMatch(/class="hv-well-button"[^>]*><span class="hv-well-label">Project<\/span><svg class="hv-icon"[^>]*><path d="M4 6l4 4 4-4">/);
     const primary = await render(Menu, { props: { id: "p", label: "Add", appearance: "primary", items } });

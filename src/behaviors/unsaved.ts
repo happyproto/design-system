@@ -1,10 +1,21 @@
 import { openDialog } from "./dialog.js";
 import { all, listen, once, type Cleanup } from "./lifecycle.js";
-import { barOf, discard, formFrom, unsavedBars } from "./save-bar.js";
+import { barOf, discard, formFrom, settleFocus, unsavedBars } from "./save-bar.js";
 
 const PENDING = Symbol.for("happyui:unsaved-pending");
 
-type Asking = Document & { [PENDING]?: { dialog: HTMLDialogElement; answer: Promise<boolean> } | undefined };
+interface Pending {
+  dialog: HTMLDialogElement;
+  answer: Promise<boolean>;
+}
+
+const isPending = (value: unknown): value is Pending =>
+  typeof value === "object" && value !== null && "dialog" in value && value.dialog instanceof HTMLDialogElement && "answer" in value && value.answer instanceof Promise;
+
+const pendingOf = (doc: Document): Pending | undefined => {
+  const value: unknown = Reflect.get(doc, PENDING);
+  return isPending(value) ? value : undefined;
+};
 
 /** What the guard reads from ClientRouter's `astro:before-preparation`. */
 interface Preparation extends Event {
@@ -13,7 +24,15 @@ interface Preparation extends Event {
   loader: () => Promise<void>;
 }
 
-const placeOf = (): number | undefined => (history.state as { index?: number } | null)?.index;
+const isPreparation = (event: Event): event is Preparation =>
+  "navigationType" in event && "loader" in event && typeof event.loader === "function";
+
+const placeOf = (): number | undefined => {
+  const state: unknown = history.state;
+  return typeof state === "object" && state !== null && "index" in state && typeof state.index === "number" ? state.index : undefined;
+};
+
+const pageOf = (): string => location.pathname + location.search;
 
 /**
  * Asks "Discard unsaved changes?" in the first unsaved save bar's dialog, and
@@ -24,22 +43,26 @@ export function confirmDiscard(doc: Document = document): Promise<boolean> {
   const bars = unsavedBars(doc);
   const dialog = bars[0]?.querySelector<HTMLDialogElement>("dialog[data-hv-unsaved]");
   if (!dialog) return Promise.resolve(true);
-  const asking = doc as Asking;
-  const pending = asking[PENDING];
+  const pending = pendingOf(doc);
   if (pending?.dialog.open && pending.dialog.isConnected) return pending.answer;
   const answer = new Promise<boolean>((resolve) => {
     dialog.addEventListener(
       "hv-dialog-close",
       (event) => {
-        asking[PENDING] = undefined;
+        Reflect.deleteProperty(doc, PENDING);
         const yes = event.detail.returnValue === "confirm";
-        if (yes) for (const bar of unsavedBars(doc)) discard(bar);
+        if (yes) {
+          const unsaved = unsavedBars(doc);
+          for (const bar of unsaved) discard(bar);
+          const first = unsaved[0];
+          if (first && (!doc.activeElement || doc.activeElement === doc.body)) settleFocus(first);
+        }
         resolve(yes);
       },
       { once: true },
     );
   });
-  asking[PENDING] = { dialog, answer };
+  Reflect.set(doc, PENDING, { dialog, answer });
   openDialog(dialog);
   return answer;
 }
@@ -49,6 +72,8 @@ const leaves = (event: MouseEvent): HTMLAnchorElement | HTMLAreaElement | null =
   const link = event.target instanceof Element ? event.target.closest("a[href], area[href]") : null;
   if (!(link instanceof HTMLAnchorElement || link instanceof HTMLAreaElement)) return null;
   if ((link.target && link.target !== "_self") || link.hasAttribute("download")) return null;
+  // Links that cancel themselves: a disabled menu item, or a dialog's opener.
+  if (link.matches('[aria-disabled="true"], [data-hv-open]')) return null;
   const to = new URL(link.href, location.href);
   if (to.protocol !== "http:" && to.protocol !== "https:") return null;
   if (to.hash && to.pathname === location.pathname && to.search === location.search) return null;
@@ -72,14 +97,13 @@ export function unsavedGuard(): Cleanup {
       if (!event.defaultPrevented) submitted = true;
     };
     const preparing = (event: Event) => {
-      const prep = event as Preparation;
-      if (prep.navigationType === "traverse" || unsavedBars().length === 0) return;
-      const source = prep.sourceElement;
+      if (!isPreparation(event) || event.navigationType === "traverse" || unsavedBars().length === 0) return;
+      const source = event.sourceElement;
       const form = source instanceof HTMLFormElement ? source : source && "form" in source ? formFrom(source) : null;
       if (form && barOf(form)) return;
-      const load = prep.loader;
+      const load = event.loader;
       // Kept editing: a load that never settles, which the router drops at its next navigation.
-      prep.loader = async () => ((await confirmDiscard()) ? load() : new Promise<void>(() => {}));
+      event.loader = async () => ((await confirmDiscard()) ? load() : new Promise<void>(() => {}));
     };
 
     addEventListener("beforeunload", beforeunload);
@@ -120,6 +144,7 @@ export function unsavedGuard(): Cleanup {
 export function guardHistory(): Cleanup {
   return once(document, "unsaved-history", () => {
     let place = placeOf();
+    let page = pageOf();
     let undoingTo: number | undefined;
     let redo = 0;
     let settle: ReturnType<typeof setTimeout> | undefined;
@@ -148,8 +173,10 @@ export function guardHistory(): Cleanup {
         else checkSoon(50);
         return;
       }
-      if (now === undefined || place === undefined || now === place || unsavedBars().length === 0) {
+      // A move within the page, to or from one of its anchors, leaves nothing behind.
+      if (pageOf() === page || now === undefined || place === undefined || now === place || unsavedBars().length === 0) {
         place = now ?? place;
+        page = pageOf();
         return;
       }
       event.stopImmediatePropagation();
@@ -165,6 +192,7 @@ export function guardHistory(): Cleanup {
     };
     const placed = () => {
       place = placeOf() ?? place;
+      page = pageOf();
     };
 
     addEventListener("popstate", popstate);

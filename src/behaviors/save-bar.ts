@@ -28,7 +28,7 @@ const stateOf = (bar: Bar): SaveState => bar[STATE] ?? { status: "clean" };
 /** The form a control, fieldset or form belongs to. */
 export function formFrom(target: EventTarget | null): HTMLFormElement | null {
   if (!(target instanceof Element)) return null;
-  const owner = (target as Partial<{ form: unknown }>).form;
+  const owner = "form" in target ? target.form : null;
   return owner instanceof HTMLFormElement ? owner : target.closest("form");
 }
 
@@ -89,15 +89,23 @@ function pad(doc: Document): void {
   else doc.documentElement.style.removeProperty("--hv-save-bar-h");
 }
 
+let statuses = 0;
+
+/** Focus goes to the bar's settled point when what had it is taken away. */
+export function settleFocus(bar: HTMLElement): void {
+  bar.querySelector<HTMLElement>("[data-hv-save-settled]")?.focus({ preventScroll: true });
+}
+
 function show(bar: Bar, next: SaveState): void {
   const doc = bar.ownerDocument;
   const prev = stateOf(bar);
   bar[STATE] = next;
-  const region = bar.querySelector<HTMLElement>(".hv-save-bar")!;
-  const status = bar.querySelector<HTMLElement>("[data-hv-save-status]")!;
-  const said = bar.querySelector<HTMLElement>("[data-hv-save-said]")!;
-  const discard = bar.querySelector<HTMLButtonElement>("[data-hv-discard]")!;
-  const save = bar.querySelector<HTMLButtonElement>("[data-hv-save]")!;
+  const region = bar.querySelector<HTMLElement>(".hv-save-bar");
+  const status = bar.querySelector<HTMLElement>("[data-hv-save-status]");
+  const said = bar.querySelector<HTMLElement>("[data-hv-save-said]");
+  const discard = bar.querySelector("[data-hv-discard]");
+  const save = bar.querySelector("[data-hv-save]");
+  if (!region || !status || !said || !(discard instanceof HTMLButtonElement) || !(save instanceof HTMLButtonElement)) return;
   const unsaved = next.status === "dirty" || next.status === "saving" || next.status === "failed";
   const focusWasIn = region.contains(doc.activeElement);
   const wasHidden = region.hidden;
@@ -112,22 +120,29 @@ function show(bar: Bar, next: SaveState): void {
     text.textContent = problem;
     status.replaceChildren(text);
   } else status.textContent = next.status === "failed" ? "Not saved" : unsaved ? "Unsaved changes" : "Not saved yet";
-  // Said once as the bar appears, not again while typing.
-  const line = unsaved ? "Unsaved changes" : "";
+  // Said once as the bar appears or a problem comes up, not again while typing.
+  const line = problem ?? (unsaved ? "Unsaved changes" : "");
   if (said.textContent !== line) said.textContent = line;
 
   discard.hidden = !unsaved;
   discard.disabled = next.status === "saving";
   busy(save, next.status === "saving");
-  save.disabled = Boolean(problem);
+  if (problem) {
+    status.id ||= `hv-save-status-${++statuses}`;
+    save.setAttribute("aria-disabled", "true");
+    save.setAttribute("aria-describedby", status.id);
+  } else {
+    if (next.status !== "saving") save.removeAttribute("aria-disabled");
+    save.removeAttribute("aria-describedby");
+  }
 
   if (prev.status === "saving" && !bar.hasAttribute("data-quiet")) {
     if (next.status === "saved") toast(bar.dataset["savedText"] ?? "Saved");
     else if (next.status === "failed") toast(next.error, "error");
   }
-  // Saving takes away the button that had focus.
-  const settled = bar.querySelector<HTMLElement>("[data-hv-save-settled]");
-  if (next.status === "saved" && (focusWasIn || doc.activeElement === doc.body || !doc.activeElement)) settled?.focus();
+  // Saving or discarding takes away the button that had focus.
+  const lost = focusWasIn && (region.hidden || (discard.hidden && doc.activeElement === discard));
+  if (lost || (next.status === "saved" && (doc.activeElement === doc.body || !doc.activeElement))) settleFocus(bar);
   pad(doc);
   // The bar mustn't land on the field being typed in.
   if (wasHidden && !region.hidden && doc.activeElement instanceof HTMLElement && doc.activeElement !== doc.body) {
@@ -179,7 +194,7 @@ export function setSaveState(target: HTMLElement, state: SaveState): void {
  */
 export function saveBars(root: Document | HTMLElement = document): Cleanup {
   return once(root, "save-bar", () => {
-    const doc = root.ownerDocument ?? (root as Document);
+    const doc = root instanceof HTMLElement ? root.ownerDocument : root;
     for (const bar of root.querySelectorAll<Bar>(BAR)) baseline(bar);
     const barFor = (target: EventTarget | null): Bar | null => {
       const form = formFrom(target);
@@ -199,9 +214,10 @@ export function saveBars(root: Document | HTMLElement = document): Cleanup {
         if (bar) track(bar);
       },
       click(event) {
-        const button = (event.target as Element).closest<HTMLButtonElement>("[data-hv-discard], [data-hv-save]");
+        const button = event.target instanceof Element ? event.target.closest("[data-hv-discard], [data-hv-save]") : null;
         const bar = button?.closest<Bar>(BAR);
-        if (!button || !bar || button.disabled || button.getAttribute("aria-disabled") === "true") return;
+        if (!(button instanceof HTMLButtonElement) || !bar || button.disabled) return;
+        if (button.getAttribute("aria-disabled") === "true") return event.preventDefault();
         if (button.hasAttribute("data-hv-discard")) discard(bar);
         else if (!formOf(bar)) bar.dispatchEvent(new Event("hv-save", { bubbles: true }));
       },

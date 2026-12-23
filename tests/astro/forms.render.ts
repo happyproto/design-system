@@ -19,7 +19,7 @@ describe("SaveBar", () => {
     expect(html).toContain('<div id="settings-save" class="hv-save-bar-slot" data-hv-save-bar data-hv-form="settings" data-saved-text="Saved">');
     expect(html).toContain('<p class="hv-visually-hidden" role="status" aria-live="polite" data-hv-save-said></p>');
     expect(html).toContain('<div class="hv-save-bar" role="region" aria-label="Save changes" hidden>');
-    expect(html).toContain('<p class="hv-save-bar-status" data-hv-save-status>Unsaved changes</p>');
+    expect(html).toContain('<p id="settings-save-status" class="hv-save-bar-status" data-hv-save-status>Unsaved changes</p>');
     expect(html).toMatch(/<button data-hv-discard hidden type="button" class="hv-button hv-button--secondary">.*<span>Discard<\/span>/);
     expect(html).toMatch(/<button form="settings" data-hv-save type="submit" class="hv-button hv-button--primary">.*<span>Save<\/span>/);
     expect(html).toContain('<p class="hv-visually-hidden" tabindex="-1" data-hv-save-settled></p>');

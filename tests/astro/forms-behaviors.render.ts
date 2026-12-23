@@ -106,16 +106,18 @@ describe("save bars", () => {
     expect(parts().region.hidden).toBe(false);
   });
 
-  test("Discard puts the saved values back and fires hv-discard", () => {
+  test("Discard puts the saved values back, fires hv-discard, and leaves focus at the bar's place", () => {
     form();
     bind(saveBars());
     const heard = vi.fn();
     document.addEventListener("hv-discard", heard);
     type($("name"), "beta");
+    parts().discard.focus();
     parts().discard.click();
     expect($<HTMLInputElement>("name").value).toBe("alpha");
     expect(parts().region.hidden).toBe(true);
     expect(heard).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(document.querySelector("[data-hv-save-settled]"));
     document.removeEventListener("hv-discard", heard);
   });
 
@@ -164,14 +166,27 @@ describe("save bars", () => {
     expect(unsavedBars()).toHaveLength(1);
   });
 
-  test("a problem holds Save back and says why", () => {
+  test("a problem holds Save back, keeps it reachable, and says why", () => {
     const f = form();
     bind(saveBars());
+    const submitted = vi.fn();
+    f.addEventListener("submit", submitted);
     type($("name"), "");
     setSaveState(f, { status: "dirty", problem: "A name is required." });
-    const { status, save } = parts();
+    const { status, save, said } = parts();
     expect(status.querySelector(".hv-danger-text")?.textContent).toBe("A name is required.");
-    expect(save.disabled).toBe(true);
+    expect(said.textContent).toBe("A name is required.");
+    expect(save.disabled).toBe(false);
+    expect(save.getAttribute("aria-disabled")).toBe("true");
+    expect(save.getAttribute("aria-describedby")).toBe(status.id);
+    expect(status.id).not.toBe("");
+    save.click();
+    expect(submitted).not.toHaveBeenCalled();
+    setSaveState(f, { status: "dirty" });
+    expect(save.hasAttribute("aria-disabled")).toBe(false);
+    expect(save.hasAttribute("aria-describedby")).toBe(false);
+    save.click();
+    expect(submitted).toHaveBeenCalledTimes(1);
   });
 
   test("a new form's bar shows from the start without Discard, and a quiet one doesn't toast", () => {
@@ -230,7 +245,7 @@ describe("unsaved guard", () => {
     form();
     document.body.insertAdjacentHTML(
       "beforeend",
-      `<a id="away" href="/elsewhere/">Away</a><a id="here" href="#top">Top</a><a id="blank" href="/x/" target="_blank">New tab</a><a id="file" href="/x.zip" download>File</a>`,
+      `<a id="away" href="/elsewhere/">Away</a><a id="here" href="#top">Top</a><a id="blank" href="/x/" target="_blank">New tab</a><a id="file" href="/x.zip" download>File</a><a id="off" href="/off/" aria-disabled="true">Off</a><a id="opens" href="/help/" data-hv-open="help">Help</a>`,
     );
     bind(saveBars());
     bind(dialogs());
@@ -272,11 +287,20 @@ describe("unsaved guard", () => {
     expect(unsavedBars()).toEqual([]);
   });
 
+  test("a yes with nothing focused leaves focus at the bar's place", async () => {
+    type($("name"), "beta");
+    $<HTMLInputElement>("name").blur();
+    const answer = confirmDiscard();
+    $("yes").click();
+    expect(await answer).toBe(true);
+    expect(document.activeElement).toBe(document.querySelector("[data-hv-save-settled]"));
+  });
+
   test("leaves alone links that don't leave the page, and modified clicks", () => {
     type($("name"), "beta");
-    for (const id of ["here", "blank", "file"]) $(id).click();
+    for (const id of ["here", "blank", "file", "off", "opens"]) $(id).click();
     $("away").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, metaKey: true }));
-    expect(seen).toEqual([false, false, false, false]);
+    expect(seen).toEqual([false, false, false, false, false, false]);
     expect($<HTMLDialogElement>("bar-discard").open).toBe(false);
   });
 
@@ -332,15 +356,15 @@ describe("unsaved guard", () => {
 });
 
 describe("guardHistory", () => {
-  const pop = (index: number) => {
-    history.replaceState({ index }, "");
+  const pop = (index: number, url = `/p${index}/`) => {
+    history.replaceState({ index }, "", url);
     const event = new PopStateEvent("popstate", { state: { index } });
     window.dispatchEvent(event);
   };
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    history.replaceState({ index: 3 }, "");
+    history.replaceState({ index: 3 }, "", "/p3/");
     bind(guardHistory());
     form();
     bind(saveBars());
@@ -384,6 +408,23 @@ describe("guardHistory", () => {
     type($("name"), "alpha");
     pop(2);
     expect(router).toHaveBeenCalledTimes(1);
+    removeEventListener("popstate", router);
+  });
+
+  test("lets moves to and from the page's own anchors through, and counts them", () => {
+    const go = vi.spyOn(history, "go").mockImplementation(() => {});
+    const router = vi.fn();
+    addEventListener("popstate", router);
+    type($("name"), "beta");
+    pop(4, "/p3/#section");
+    pop(3, "/p3/");
+    pop(4, "/p3/#section");
+    expect(router).toHaveBeenCalledTimes(3);
+    expect(go).not.toHaveBeenCalled();
+    expect($<HTMLDialogElement>("bar-discard").open).toBe(false);
+    pop(2);
+    expect(go).toHaveBeenLastCalledWith(2);
+    expect(router).toHaveBeenCalledTimes(3);
     removeEventListener("popstate", router);
   });
 
@@ -550,6 +591,10 @@ describe("typeahead", () => {
     expect(input.getAttribute("aria-activedescendant")).toBe("who-list-0");
     key(input, "ArrowUp");
     expect(options().map((o) => o.getAttribute("aria-selected"))).toEqual(["false", "true"]);
+    const composing = new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true, cancelable: true });
+    input.dispatchEvent(composing);
+    expect(composing.defaultPrevented).toBe(false);
+    expect(onPick).not.toHaveBeenCalled();
     expect(key(input, "Enter").defaultPrevented).toBe(true);
     expect(input.value).toBe("alex.test");
     expect(onPick).toHaveBeenCalledWith(people[1]);
