@@ -167,3 +167,10 @@ test("a stacked table reads its labels once", async ({ page }) => {
   const snapshot = await page.locator(".hv-table--stack tbody tr").first().ariaSnapshot();
   expect(snapshot).not.toContain("nsid");
 });
+
+test("the test server serves the built playground and nothing above it", async ({ request }) => {
+  expect((await request.get("/")).status()).toBe(200);
+  for (const path of ["/..%2f..%2fpackage.json", "/%2e%2e/%2e%2e/package.json", "/..%5c..%5cpackage.json"]) {
+    expect((await request.get(path)).status()).toBe(404);
+  }
+});
