@@ -1,3 +1,4 @@
+import { realpath, stat } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 
 const root = resolve(import.meta.dir, "../../playground/dist");
@@ -15,14 +16,25 @@ export function fileIn(root: string, pathname: string): string | null {
   return file.startsWith(root + sep) ? file : null;
 }
 
+/** The real file a request path names, once links are followed, or null unless it's a file under `root`. */
+export async function servedFile(root: string, pathname: string): Promise<string | null> {
+  const file = fileIn(root, pathname);
+  if (file === null) return null;
+  try {
+    const [real, base] = await Promise.all([realpath(file), realpath(root)]);
+    return real.startsWith(base + sep) && (await stat(real)).isFile() ? real : null;
+  } catch {
+    return null;
+  }
+}
+
 if (import.meta.main) {
   Bun.serve({
     hostname: "127.0.0.1",
     port: 5291,
     async fetch(request) {
-      const path = fileIn(root, new URL(request.url).pathname);
-      const file = path === null ? null : Bun.file(path);
-      if (file && (await file.exists())) return new Response(file);
+      const file = await servedFile(root, new URL(request.url).pathname);
+      if (file !== null) return new Response(Bun.file(file));
       return new Response("Not found", { status: 404 });
     },
   });
