@@ -1,0 +1,46 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import NavGroup from "./NavGroup.astro";
+import NavItem from "./NavItem.astro";
+import { currentHref, type SidebarGroup, type SidebarLink } from "./nav.ts";
+import { DEFAULT_NAV_KEY } from "../behaviors/shell.ts";
+
+interface Props extends HTMLAttributes<"nav"> {
+  groups?: SidebarGroup[];
+  /** Links above the groups, such as Docs. */
+  top?: SidebarLink[];
+  /** The page's path: the group item it sits on or under is current. */
+  current?: string;
+  label?: string;
+  /** Where the collapsed groups are kept. */
+  storageKey?: string;
+}
+
+const { groups = [], top = [], current, label = "Sections", storageKey = DEFAULT_NAV_KEY, class: extra, ...rest } = Astro.props;
+const lit = current === undefined ? undefined : currentHref(groups, current);
+---
+
+<nav class:list={["hv-sidebar-nav", extra]} aria-label={label} data-hv-nav data-key={storageKey} data-hv-scroll-fade="block" {...rest}>
+  {
+    top.length > 0 && (
+      <ul class="hv-nav-list hv-nav-list--top">
+        {top.map((link) => <NavItem {...link} />)}
+      </ul>
+    )
+  }
+  {
+    groups.map(({ items, ...group }) => (
+      <NavGroup {...group}>
+        {items.map((link) => <NavItem {...link} current={lit !== undefined && link.href === lit} />)}
+      </NavGroup>
+    ))
+  }
+  <slot />
+</nav>
+
+<script>
+  import { navGroups, onPage, scrollFade } from "../behaviors/index.ts";
+
+  onPage(navGroups);
+  onPage(scrollFade);
+</script>

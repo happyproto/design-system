@@ -1522,6 +1522,15 @@ svg.hv-logotype {
 [data-hv-scroll-fade][data-start][data-end] {
   mask-image: linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent);
 }
+[data-hv-scroll-fade="block"][data-start] {
+  mask-image: linear-gradient(to bottom, transparent, black 24px);
+}
+[data-hv-scroll-fade="block"][data-end] {
+  mask-image: linear-gradient(to top, transparent, black 24px);
+}
+[data-hv-scroll-fade="block"][data-start][data-end] {
+  mask-image: linear-gradient(to bottom, transparent, black 24px, black calc(100% - 24px), transparent);
+}
 
 /* ---- Theme switch ---------------------------------------------------- */
 
@@ -2119,5 +2128,315 @@ button.hv-tab {
     right: var(--hv-space-4);
     left: var(--hv-space-4);
     width: auto;
+  }
+}
+
+/* ---- App shell (Figma 17:1449, assembled chrome) --------------------- */
+
+:where(body:has(.hv-shell)) {
+  margin: 0;
+}
+.hv-shell {
+  display: grid;
+  grid-template-columns: var(--hv-sidebar-w) minmax(0, 1fr);
+}
+
+.hv-skip-link {
+  position: absolute;
+  left: var(--hv-space-2);
+  top: -100px;
+  z-index: 100;
+  padding: var(--hv-space-2) var(--hv-space-3);
+  background: var(--hv-accent-fill);
+  color: var(--hv-accent-fg) !important;
+  border-radius: var(--hv-radius);
+}
+.hv-skip-link:focus {
+  top: var(--hv-space-2);
+}
+
+/* Sidebar (Figma 17:1861). */
+.hv-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hv-space-2);
+  padding: 0 0 var(--hv-space-3);
+  border-right: 0.5px solid var(--hv-divider);
+  background: var(--hv-bg);
+}
+/* The top bar's height, so their bottom borders meet. */
+.hv-sidebar-head {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: var(--hv-topbar-h);
+  padding: 0 var(--hv-space-3);
+  border-bottom: 0.5px solid var(--hv-divider);
+}
+.hv-sidebar-head > * {
+  flex: 1;
+  min-width: 0;
+}
+.hv-sidebar-context {
+  padding: var(--hv-space-2) var(--hv-space-3);
+  border-bottom: 0.5px solid var(--hv-divider);
+}
+.hv-sidebar-context > * {
+  width: 100%;
+}
+.hv-sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+}
+.hv-sidebar-foot {
+  padding: var(--hv-space-2) 18px;
+}
+
+.hv-nav-group,
+.hv-nav-list--top {
+  padding: var(--hv-space-2) var(--hv-space-2);
+}
+.hv-nav-group {
+  border-top: 0.5px solid var(--hv-divider);
+}
+.hv-nav-list--top + .hv-nav-group,
+.hv-nav-group:first-child {
+  border-top: 0.5px solid var(--hv-divider);
+}
+
+.hv-nav-group-heading {
+  font: inherit;
+}
+.hv-nav-group-toggle,
+.hv-nav-group-label {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hv-space-2);
+  padding: var(--hv-space-2) var(--hv-space-4) var(--hv-space-2) var(--hv-space-2-5);
+  border: 0;
+  border-radius: var(--hv-radius-nav);
+  background: transparent;
+  /* Figma's label colour fails 4.5:1; the muted token passes. */
+  color: var(--hv-muted);
+  font-size: var(--hv-text-xs);
+  line-height: 14px;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+.hv-nav-group-label {
+  cursor: default;
+}
+.hv-nav-group-toggle:hover {
+  color: var(--hv-fg);
+}
+.hv-nav-group-chevron {
+  transform: rotate(180deg);
+  transition: transform var(--hv-duration);
+}
+.hv-nav-group-toggle[aria-expanded="false"] .hv-nav-group-chevron {
+  transform: none;
+}
+
+.hv-nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--hv-space-2);
+  padding: var(--hv-space-2) var(--hv-space-4) var(--hv-space-2) var(--hv-space-2-5);
+  border-radius: var(--hv-radius-nav);
+  color: var(--hv-muted) !important;
+  font-size: var(--hv-text-sm);
+  line-height: 16px;
+  text-decoration: none !important;
+}
+.hv-nav-item > svg {
+  flex: none;
+}
+/* DECISION (no Figma hover): raised, not surface, which reads as no change on the sidebar's bg. */
+a.hv-nav-item:hover {
+  background: var(--hv-raised);
+  color: var(--hv-fg) !important;
+}
+.hv-nav-item[aria-current="page"],
+a.hv-nav-item[aria-current="page"]:hover {
+  background: var(--hv-accent-surface);
+  color: var(--hv-accent-surface-fg) !important;
+}
+.hv-nav-item[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: default;
+}
+.hv-nav-soon {
+  margin-left: auto;
+  font-size: var(--hv-text-2xs);
+  text-transform: lowercase;
+}
+.hv-nav-trailing {
+  margin-left: auto;
+}
+@media (hover: none) {
+  a.hv-nav-item:hover:not([aria-current="page"]) {
+    background: transparent;
+    color: var(--hv-muted) !important;
+  }
+}
+
+.hv-main-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top bar (Figma 19:12128). */
+.hv-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--hv-space-3);
+  box-sizing: border-box;
+  height: var(--hv-topbar-h);
+  padding: 0 var(--hv-space-12) 0 var(--hv-space-3);
+  border-bottom: 0.5px solid var(--hv-divider);
+  background: var(--hv-chrome);
+}
+.hv-topbar .hv-icon-button {
+  box-sizing: border-box;
+  justify-content: center;
+  width: var(--hv-control-h);
+  height: var(--hv-control-h);
+}
+.hv-breadcrumb-slot {
+  flex: 1;
+  min-width: 0;
+}
+.hv-topbar-end {
+  display: flex;
+  align-items: center;
+  gap: var(--hv-space-1);
+}
+/* Wider than the drawer, the menu button hides and shows the sidebar in place. */
+@media (width > 960px) {
+  .hv-shell[data-sidebar="hidden"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hv-shell[data-sidebar="hidden"] .hv-sidebar {
+    display: none;
+  }
+}
+
+.hv-breadcrumb ol {
+  display: flex;
+  align-items: center;
+  gap: var(--hv-space-2-5);
+  font-family: var(--hv-font-mono);
+  font-size: var(--hv-text-xs);
+  /* Room for descenders. */
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.hv-breadcrumb li {
+  display: flex;
+  gap: var(--hv-space-2-5);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--hv-muted);
+}
+.hv-breadcrumb li + li::before {
+  content: "//";
+}
+.hv-breadcrumb li:last-child,
+.hv-breadcrumb li:last-child::before {
+  color: var(--hv-fg);
+}
+.hv-breadcrumb a {
+  color: inherit !important;
+}
+
+.hv-main {
+  flex: 1;
+  padding: var(--hv-space-12);
+}
+.hv-main:focus {
+  outline: none;
+}
+.hv-banner-slot {
+  margin-bottom: var(--hv-space-5);
+}
+.hv-banner-slot:not(:has(> :not(.hv-page-banner:empty))) {
+  display: none;
+}
+.hv-page-banner:empty {
+  display: none;
+}
+
+.hv-scrim {
+  display: none;
+}
+
+/* DECISION (extension): up to 960px the sidebar is a drawer. */
+@media (max-width: 960px) {
+  .hv-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hv-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 30;
+    width: min(var(--hv-sidebar-w), 85vw);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform var(--hv-duration), visibility var(--hv-duration);
+  }
+  .hv-shell[data-drawer="open"] .hv-sidebar {
+    transform: none;
+    visibility: visible;
+    /* Visible at once on open, so focus can move into it. */
+    transition: transform var(--hv-duration), visibility 0s;
+  }
+  .hv-shell[data-drawer="open"] .hv-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: var(--hv-backdrop);
+  }
+  .hv-menu-toggle {
+    display: inline-flex;
+  }
+  .hv-topbar {
+    padding-right: var(--hv-space-3);
+  }
+  .hv-main {
+    padding: var(--hv-space-5) var(--hv-space-4) var(--hv-space-10);
+  }
+}
+
+/* On a phone the top bar keeps the current page and the account's icon; its name stays for screen readers. */
+@media (max-width: 720px) {
+  .hv-breadcrumb li:not(:last-child) {
+    display: none;
+  }
+  .hv-breadcrumb li:last-child::before {
+    content: none;
+  }
+  .hv-topbar .hv-well-button .hv-well-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .hv-topbar .hv-well-button > svg:last-child {
+    display: none;
   }
 }

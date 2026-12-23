@@ -10,3 +10,13 @@ export { dialogs, openDialog, type DialogClose } from "./dialog.js";
 export { menus, type MenuSelect } from "./menu.js";
 export { toaster, toast, toasts, dismissToast, TOAST_MS, type Toast, type ToastTone } from "./toast.js";
 export { tooltips, TOOLTIP_HIDE_MS } from "./tooltip.js";
+export {
+  appShell,
+  navGroups,
+  DEFAULT_NAV_KEY,
+  DEFAULT_SIDEBAR_KEY,
+  DRAWER_QUERY,
+  type DrawerChange,
+  type NavGroupChange,
+  type SidebarChange,
+} from "./shell.js";

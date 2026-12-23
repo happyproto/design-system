@@ -1,0 +1,16 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Menu, { type MenuEntry } from "./Menu.astro";
+import type { IconName } from "../behaviors/icons.ts";
+
+interface Props extends HTMLAttributes<"div"> {
+  /** Who is signed in: a handle or a name. */
+  identity: string;
+  items: MenuEntry[];
+  icon?: IconName;
+}
+
+const { identity, items, icon = "user", ...rest } = Astro.props;
+---
+
+<Menu appearance="well" icon={icon} label={identity} items={items} {...rest} />

@@ -7,23 +7,29 @@ export interface Crumb {
 interface Props {
   crumbs: Crumb[];
   label?: string;
+  /** `bar` is the app top bar's trail, whose last crumb is always the page. */
+  variant?: "page" | "bar";
 }
 
-const { crumbs, label = "Breadcrumb" } = Astro.props;
+const { crumbs, label = "Breadcrumb", variant = "page" } = Astro.props;
+const bar = variant === "bar";
 ---
 
-<nav class="hv-crumbs" aria-label={label}>
+<nav class={bar ? "hv-breadcrumb" : "hv-crumbs"} aria-label={label}>
   <ol>
     {
-      crumbs.map((crumb, i) => (
-        <li>
-          {crumb.href ? (
-            <a href={crumb.href}>{crumb.label}</a>
-          ) : (
-            <span aria-current={i === crumbs.length - 1 ? "page" : undefined}>{crumb.label}</span>
-          )}
-        </li>
-      ))
+      crumbs.map((crumb, i) => {
+        const last = i === crumbs.length - 1;
+        return (
+          <li>
+            {crumb.href && !(bar && last) ? (
+              <a href={crumb.href}>{crumb.label}</a>
+            ) : (
+              <span aria-current={last ? "page" : undefined}>{crumb.label}</span>
+            )}
+          </li>
+        );
+      })
     }
   </ol>
 </nav>

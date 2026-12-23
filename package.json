@@ -34,6 +34,7 @@
     "./astro/*": "./src/astro/*",
     "./behaviors": "./src/behaviors/index.ts",
     "./behaviors/theme-init.js": "./src/behaviors/theme-init.js",
+    "./behaviors/shell-init.js": "./src/behaviors/shell-init.js",
     "./package.json": "./package.json"
   },
   "files": [
