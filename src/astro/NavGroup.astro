@@ -1,7 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import Icon from "./Icon.astro";
-import type { NavGroupKind } from "./nav.ts";
+import type { NavGroupKind } from "./nav.js";
 
 type Props = HTMLAttributes<"div"> & { name: string; label: string } & NavGroupKind;
 
@@ -31,7 +31,7 @@ const labelId = `${listId}-label`;
 </div>
 
 <script>
-  import { navGroups, onPage } from "../behaviors/index.ts";
+  import { navGroups, onPage } from "../behaviors/index.js";
 
   onPage(navGroups);
 </script>

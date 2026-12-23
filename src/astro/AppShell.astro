@@ -1,7 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import Icon from "./Icon.astro";
-import { DEFAULT_SIDEBAR_KEY } from "../behaviors/shell.ts";
+import { DEFAULT_SIDEBAR_KEY } from "../behaviors/shell.js";
 import init from "../behaviors/shell-init.js?url&no-inline";
 
 interface Props extends HTMLAttributes<"div"> {
@@ -48,7 +48,7 @@ const sidebarId = "hv-sidebar";
 </div>
 
 <script>
-  import { appShell, onPage } from "../behaviors/index.ts";
+  import { appShell, onPage } from "../behaviors/index.js";
 
   onPage(appShell);
 </script>

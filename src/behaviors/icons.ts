@@ -113,7 +113,14 @@ export const ICON_ATTRS = {
   focusable: "false",
 } as const;
 
-export type IconAttrs = { -readonly [K in keyof typeof ICON_ATTRS]: string };
+type Paint = "none" | "currentColor";
+
+export type IconAttrs = Omit<typeof ICON_ATTRS, "viewBox" | "fill" | "stroke" | "stroke-width"> & {
+  viewBox: string;
+  fill: Paint;
+  stroke: Paint;
+  "stroke-width": string;
+};
 
 /** The `<svg>` attributes and path for `name`: ICON_ATTRS, with a grid glyph's own grid and stroke. */
 export function glyph(name: IconName): { attrs: IconAttrs; d: string } {

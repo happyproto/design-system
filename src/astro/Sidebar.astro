@@ -2,8 +2,8 @@
 import type { HTMLAttributes } from "astro/types";
 import NavGroup from "./NavGroup.astro";
 import NavItem from "./NavItem.astro";
-import { currentHref, type SidebarGroup, type SidebarLink } from "./nav.ts";
-import { DEFAULT_NAV_KEY } from "../behaviors/shell.ts";
+import { currentHref, type SidebarGroup, type SidebarLink } from "./nav.js";
+import { DEFAULT_NAV_KEY } from "../behaviors/shell.js";
 
 interface Props extends HTMLAttributes<"nav"> {
   groups?: SidebarGroup[];
@@ -39,7 +39,7 @@ const lit = current === undefined ? undefined : currentHref(groups, current);
 </nav>
 
 <script>
-  import { navGroups, onPage, scrollFade } from "../behaviors/index.ts";
+  import { navGroups, onPage, scrollFade } from "../behaviors/index.js";
 
   onPage(navGroups);
   onPage(scrollFade);
