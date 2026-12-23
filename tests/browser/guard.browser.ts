@@ -3,6 +3,20 @@ import { expect, test, type Page } from "@playwright/test";
 const question = (page: Page) => page.locator("dialog[data-hv-unsaved][open]");
 const unsaved = (page: Page) => page.locator("[data-hv-save-bar][data-unsaved]");
 const scrollY = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
+const frames = (page: Page) =>
+  page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
+const fieldAndBar = (page: Page) =>
+  page.evaluate(() =>
+    ["#collection", ".hv-save-bar"].map((s, i) => {
+      const box = document.querySelector(s)?.getBoundingClientRect();
+      return Math.round((i ? box?.top : box?.bottom) ?? NaN);
+    }),
+  );
+const behindTheBar = (page: Page) =>
+  page.evaluate(() => {
+    const input = document.querySelector("#collection");
+    if (input) window.scrollTo(0, input.getBoundingClientRect().top + window.scrollY - innerHeight + 20);
+  });
 
 const dirty = async (page: Page) => {
   await page.fill('#client input[name="name"]', "Changed client");
@@ -61,14 +75,30 @@ for (const [width, height] of [
       expect(await scrollY(page)).toBe(y);
       await page.focus("[data-hv-discard]");
       expect(await scrollY(page)).toBe(y);
-      const [field, bar] = await page.evaluate(() => {
-        const input = document.querySelector<HTMLInputElement>("#collection");
-        if (!input) return [NaN, NaN];
-        window.scrollTo(0, input.getBoundingClientRect().top + window.scrollY - innerHeight + 20);
-        input.focus();
-        return [input.getBoundingClientRect().bottom, document.querySelector(".hv-save-bar")?.getBoundingClientRect().top ?? NaN].map(Math.round);
-      });
+      await behindTheBar(page);
+      await page.focus("#collection");
+      await frames(page);
+      const [field, bar] = await fieldAndBar(page);
       expect(field).toBeLessThanOrEqual(bar!);
+    });
+
+    test("Tab to a field behind the bar scrolls it clear, and only WebKit needs the help", async ({ page, browserName }) => {
+      await page.focus('#client input[aria-label="Redirect URI 2"]');
+      await behindTheBar(page);
+      await page.evaluate(() => {
+        const scroll = Element.prototype.scrollIntoView;
+        Reflect.set(window, "scrolls", 0);
+        Element.prototype.scrollIntoView = function (this: Element, ...args: Parameters<Element["scrollIntoView"]>) {
+          if (this.id === "collection") Reflect.set(window, "scrolls", Number(Reflect.get(window, "scrolls")) + 1);
+          return scroll.apply(this, args);
+        };
+      });
+      await page.keyboard.press("Tab");
+      await expect(page.locator("#collection")).toBeFocused();
+      await frames(page);
+      const [field, bar] = await fieldAndBar(page);
+      expect(field).toBeLessThanOrEqual(bar!);
+      expect(await page.evaluate(() => Reflect.get(window, "scrolls"))).toBe(browserName === "webkit" ? 1 : 0);
     });
 
     test("Discard leaves focus at the bar's place, and Shift+Tab goes back into the form", async ({ page }) => {
@@ -109,4 +139,125 @@ test("a bar that only shares the class leaves the page's controls alone, and a S
   await page.fill('#general input[name="name"]', "renamed-instance");
   await expect(unsaved(page)).toHaveCount(1);
   expect(await margin()).not.toBe("0px");
+});
+
+test.describe("on the app page, after a client-side visit", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => {
+      Reflect.set(window, "loaded", new Promise((done) => document.addEventListener("astro:page-load", done, { once: true })));
+    });
+    await page.click('.hv-site-nav a[href="/app/"]');
+    await page.evaluate(() => Reflect.get(window, "loaded"));
+    await page.waitForFunction(() => [":dialog", ":save-bar", ":unsaved-guard"].every((key) => Reflect.get(document, Symbol.for(`happyui${key}`))));
+    await expect(page).toHaveURL(/\/app\/$/);
+    await dirty(page);
+  });
+
+  test("Back to another page asks; Keep editing stays with the changes, and Discard goes back", async ({ page }) => {
+    await page.evaluate(() => history.back());
+    await expect(question(page)).toHaveCount(1);
+    await page.click('dialog[data-hv-unsaved] [data-hv-close="cancel"]');
+    await expect(question(page)).toHaveCount(0);
+    await expect(page).toHaveURL(/\/app\/$/);
+    await expect(page.locator('#client input[name="name"]')).toHaveValue("Changed client");
+    await expect(unsaved(page)).toHaveCount(1);
+    await page.evaluate(() => history.back());
+    await expect(question(page)).toHaveCount(1);
+    await page.click('dialog[data-hv-unsaved] [data-hv-close="confirm"]');
+    await expect(page).toHaveURL(/127\.0\.0\.1:5291\/$/);
+    await expect(question(page)).toHaveCount(0);
+  });
+
+  test("a link that opens a dialog doesn't ask", async ({ page }) => {
+    const before = page.url();
+    await page.click('a[data-hv-open="record"]');
+    await expect(page.locator("dialog#record[open]")).toHaveCount(1);
+    await expect(question(page)).toHaveCount(0);
+    expect(page.url()).toBe(before);
+  });
+
+  test("a problem holds Save back, says why, and clears once it's fixed", async ({ page }) => {
+    const name = page.locator('#client input[name="name"]');
+    const save = page.locator("#client [data-hv-save]");
+    const status = page.locator("#client [data-hv-save-status]");
+    await name.fill("");
+    await expect(status).toHaveText("Name the client to save it.");
+    await expect(save).toHaveAttribute("aria-disabled", "true");
+    expect(await save.getAttribute("aria-describedby")).toBe(await status.getAttribute("id"));
+    await expect(page.locator("#client [data-hv-save-said]")).toHaveText("Name the client to save it.");
+    await save.click({ force: true });
+    await page.waitForTimeout(700);
+    await expect(save).not.toHaveAttribute("aria-busy", "true");
+    await expect(unsaved(page)).toHaveCount(1);
+    await expect(page.locator(".hv-toast")).toHaveCount(0);
+    await name.fill("Renamed client");
+    await expect(save).not.toHaveAttribute("aria-disabled", "true");
+    await expect(status).toHaveText("Unsaved changes");
+  });
+});
+
+test.describe("with the bar showing", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/app/");
+    await dirty(page);
+  });
+
+  test("pressing a tall field the bar covers leaves the page, and the spot pressed, where they were", async ({ page }) => {
+    const [y, x, pressAt] = await page.evaluate(() => {
+      const area = document.createElement("textarea");
+      area.id = "tall";
+      area.setAttribute("aria-label", "Notes");
+      area.style.cssText = "display: block; width: 100%; height: 648px";
+      document.querySelector("#client [data-hv-save-bar]")?.before(area);
+      window.scrollTo(0, area.getBoundingClientRect().top + window.scrollY - 100);
+      const box = area.getBoundingClientRect();
+      const bar = document.querySelector(".hv-save-bar")?.getBoundingClientRect().top ?? 0;
+      return [Math.round(window.scrollY), Math.round(box.left + box.width / 2), box.bottom > bar ? Math.round(bar - 20) : NaN];
+    });
+    for (const _ of [1, 2]) {
+      await page.mouse.click(x!, pressAt!);
+      await expect(page.locator("#tall")).toBeFocused();
+      await frames(page);
+      expect(await scrollY(page)).toBe(y);
+      await page.evaluate(() => document.querySelector<HTMLElement>("#tall")?.blur());
+    }
+  });
+
+  test("pressing the label of a field behind the bar still scrolls the field clear", async ({ page }) => {
+    await page.evaluate(() => {
+      document.querySelector("#client [data-hv-save-bar]")?.insertAdjacentHTML("beforebegin", '<label for="far">Far</label><div style="height: 240px"></div><input id="far">');
+      const input = document.querySelector("#far");
+      if (input) window.scrollTo(0, input.getBoundingClientRect().bottom + window.scrollY - innerHeight + 20);
+    });
+    await page.click('label[for="far"]');
+    await expect(page.locator("#far")).toBeFocused();
+    await frames(page);
+    const [field, bar] = await page.evaluate(() =>
+      ["#far", ".hv-save-bar"].map((s, i) => {
+        const box = document.querySelector(s)?.getBoundingClientRect();
+        return Math.round((i ? box?.top : box?.bottom) ?? NaN);
+      }),
+    );
+    expect(field).toBeLessThanOrEqual(bar!);
+  });
+
+  test("a field in a dialog keeps its place, and gets no room for the bar", async ({ page }) => {
+    await page.click('[data-hv-open="record"]');
+    await behindTheBar(page);
+    const [top, margin] = await page.evaluate(() => {
+      const body = document.querySelector<HTMLElement>("#record .hv-sheet-body");
+      body?.insertAdjacentHTML("beforeend", '<div style="height: 1200px"></div><input id="in-sheet" aria-label="Note"><div style="height: 1200px"></div>');
+      const input = document.querySelector<HTMLElement>("#in-sheet");
+      if (!body || !input) return [NaN, ""];
+      body.scrollTop += input.getBoundingClientRect().bottom - (innerHeight - 30);
+      input.focus({ preventScroll: true });
+      return [Math.round(body.scrollTop), getComputedStyle(input).scrollMarginBottom];
+    });
+    await frames(page);
+    expect(await page.evaluate(() => Math.round(document.querySelector("#record .hv-sheet-body")?.scrollTop ?? NaN))).toBe(top);
+    expect(margin).toBe("0px");
+  });
 });

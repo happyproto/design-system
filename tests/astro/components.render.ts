@@ -151,6 +151,15 @@ describe("icons on their own grid", () => {
     expect(await render(Icon, { props: { grid: 24, name: "menu" } })).toContain(`<path d="${icons24.menu}">`);
   });
 
+  test("the Figma file's grid and monitor keep its 2.25 stroke", async () => {
+    for (const name of ["grid", "monitor"] as const) {
+      const html = await render(Icon, { props: { grid: 24, name } });
+      expect(html).toContain('viewBox="0 0 24 24"');
+      expect(html).toContain('stroke-width="2.25"');
+      expect(html).toContain(`<path d="${icons24[name].d}">`);
+    }
+  });
+
   test("names are kebab-case with no grid suffix", () => {
     for (const name of [...Object.keys(icons), ...Object.keys(icons24)]) expect(name).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
     for (const name of Object.keys(icons24)) expect(name).not.toMatch(/-24$/);

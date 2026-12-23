@@ -82,8 +82,19 @@ function busy(button: HTMLButtonElement, on: boolean): void {
   }
 }
 
+const shownBars = (doc: Document): HTMLElement[] => [...doc.querySelectorAll<HTMLElement>(`${BAR} > .hv-save-bar:not([hidden])`)];
+
+/** Whether a shown bar covers `target`, as WebKit leaves a focused control that scroll-margin should have cleared. */
+function covered(target: Element): boolean {
+  const box = target.getBoundingClientRect();
+  return shownBars(target.ownerDocument).some((region) => {
+    const bar = region.getBoundingClientRect();
+    return box.bottom > bar.top && box.top < bar.bottom && box.right > bar.left && box.left < bar.right;
+  });
+}
+
 function pad(doc: Document): void {
-  const shown = [...doc.querySelectorAll<HTMLElement>(`${BAR} > .hv-save-bar:not([hidden])`)];
+  const shown = shownBars(doc);
   const height = Math.max(0, ...shown.map((region) => region.offsetHeight));
   if (shown.length) doc.documentElement.style.setProperty("--hv-save-bar-h", `${height}px`);
   else doc.documentElement.style.removeProperty("--hv-save-bar-h");
@@ -200,10 +211,23 @@ export function saveBars(root: Document | HTMLElement = document): Cleanup {
       const form = formFrom(target);
       return form ? barOf(form) : null;
     };
+    let pressed: Node | null = null;
     const bubbling = listen(root, {
       focusin(event) {
         const bar = barFor(event.target);
         if (bar) baseline(bar);
+        const target = event.target;
+        // A control focused by pressing it is where the pointer left it.
+        const byPointer = pressed !== null && target instanceof Node && target.contains(pressed);
+        pressed = null;
+        if (!(target instanceof Element) || byPointer || !target.closest(".hv-main, .hv-site-main") || target.closest(`${BAR}, dialog`)) return;
+        const view = doc.defaultView;
+        // The browser scrolls to a focused control after focusin; look once it has had two frames to.
+        view?.requestAnimationFrame(() =>
+          view.requestAnimationFrame(() => {
+            if (doc.activeElement === target && covered(target)) target.scrollIntoView({ block: "nearest" });
+          }),
+        );
       },
       input(event) {
         const bar = barFor(event.target);
@@ -222,9 +246,15 @@ export function saveBars(root: Document | HTMLElement = document): Cleanup {
         else if (!formOf(bar)) bar.dispatchEvent(new Event("hv-save", { bubbles: true }));
       },
     });
-    const resetting = listen(
+    const capturing = listen(
       root,
       {
+        pointerdown(event) {
+          pressed = event.target instanceof Node ? event.target : null;
+        },
+        keydown() {
+          pressed = null;
+        },
         reset(event) {
           const bar = barFor(event.target);
           if (bar) setTimeout(() => track(bar));
@@ -234,7 +264,7 @@ export function saveBars(root: Document | HTMLElement = document): Cleanup {
     );
     const resize = () => pad(doc);
     doc.defaultView?.addEventListener("resize", resize);
-    return all(bubbling, resetting, () => {
+    return all(bubbling, capturing, () => {
       doc.defaultView?.removeEventListener("resize", resize);
       doc.documentElement.style.removeProperty("--hv-save-bar-h");
     });
