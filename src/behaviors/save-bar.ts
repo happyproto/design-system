@@ -216,6 +216,7 @@ export function saveBars(root: Document | HTMLElement = document): Cleanup {
       return form ? barOf(form) : null;
     };
     let pressing = false;
+    const unpress = () => setTimeout(() => (pressing = false));
     const bubbling = listen(root, {
       focusin(event) {
         const bar = barFor(event.target);
@@ -241,7 +242,6 @@ export function saveBars(root: Document | HTMLElement = document): Cleanup {
         if (bar) track(bar);
       },
       click(event) {
-        setTimeout(() => (pressing = false));
         const button = event.target instanceof Element ? event.target.closest("[data-hv-discard], [data-hv-save]") : null;
         const bar = button?.closest<Bar>(BAR);
         if (!(button instanceof HTMLButtonElement) || !bar || button.disabled) return;
@@ -253,9 +253,13 @@ export function saveBars(root: Document | HTMLElement = document): Cleanup {
     const capturing = listen(
       root,
       {
-        pointerdown() {
-          pressing = true;
+        pointerdown(event) {
+          // A disabled control takes no focus, and sends no click to end the press.
+          pressing = !(event.target instanceof Element && event.target.closest(":disabled"));
         },
+        click: unpress,
+        auxclick: unpress,
+        contextmenu: unpress,
         pointercancel() {
           pressing = false;
         },

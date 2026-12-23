@@ -253,6 +253,46 @@ test.describe("with the bar showing", () => {
     expect(await page.evaluate(() => Reflect.get(window, "scrolls"))).toBe(browserName === "webkit" ? 1 : 0);
   });
 
+  for (const [press, button, attrs] of [
+    ["a click a handler stops", "left", ""],
+    ["a right-click", "right", ""],
+    ["a right-click whose menu takes the release", "menu", ""],
+    ["a middle-click", "middle", ""],
+    ["a press on a disabled button", "left", " disabled"],
+  ] as const) {
+    test(`${press} leaves no press behind, so a field focused later behind the bar still scrolls clear`, async ({ page }) => {
+      const [x, y] = await page.evaluate((attrs) => {
+        document
+          .querySelector("#client [data-hv-save-bar]")
+          ?.insertAdjacentHTML("beforebegin", `<button type="button" id="row"${attrs}>Row</button><div style="height: 240px"></div><input id="sliver" aria-label="Sliver">`);
+        document.querySelector("#row")?.addEventListener("click", (event) => event.stopPropagation());
+        const input = document.querySelector("#sliver");
+        const bar = document.querySelector(".hv-save-bar")?.getBoundingClientRect().top ?? NaN;
+        if (input) window.scrollTo(0, input.getBoundingClientRect().top + window.scrollY - bar + 10);
+        const row = document.querySelector("#row")?.getBoundingClientRect();
+        return [Math.round((row?.left ?? NaN) + 10), Math.round((row?.top ?? NaN) + 5)];
+      }, attrs);
+      if (button === "menu") {
+        // A native menu keeps the release, so only the press and the menu reach the page.
+        await page.evaluate(() => {
+          const row = document.querySelector("#row");
+          row?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 2 }));
+          row?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, button: 2 }));
+        });
+      } else await page.mouse.click(x!, y!, { button });
+      await page.evaluate(() => new Promise((done) => setTimeout(done, 50)));
+      await page.evaluate(() => document.querySelector<HTMLElement>("#sliver")?.focus({ preventScroll: true }));
+      await frames(page);
+      const [field, bar] = await page.evaluate(() =>
+        ["#sliver", ".hv-save-bar"].map((s, i) => {
+          const box = document.querySelector(s)?.getBoundingClientRect();
+          return Math.round((i ? box?.top : box?.bottom) ?? NaN);
+        }),
+      );
+      expect(field).toBeLessThanOrEqual(bar!);
+    });
+  }
+
   test("a field in a dialog keeps its place, and gets no room for the bar", async ({ page }) => {
     await page.click('[data-hv-open="record"]');
     await behindTheBar(page);
