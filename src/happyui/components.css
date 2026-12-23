@@ -670,9 +670,13 @@
   border-left-color: var(--hv-danger);
 }
 .hv-field--inline {
-  flex-direction: row;
+  grid-template-columns: max-content minmax(0, 1fr);
+  justify-items: start;
   align-items: center;
-  gap: var(--hv-space-2);
+  column-gap: var(--hv-space-2);
+}
+.hv-field--inline > :not(label) {
+  grid-column: 2;
 }
 .hv-break {
   overflow-wrap: anywhere;
@@ -1257,7 +1261,7 @@ select.hv-select,
 }
 @media (min-width: 640px) {
   .hv-site-nav + .hv-site-actions {
-    margin-left: var(--hv-space-2);
+    margin-left: 0;
   }
 }
 @media (max-width: 639px) {
@@ -1354,7 +1358,7 @@ select.hv-select,
   font-size: var(--hv-text-xs);
 }
 .hv-crumbs li + li::before {
-  content: "//";
+  content: "//" / "";
   margin-right: var(--hv-space-2);
   color: var(--hv-muted);
 }
@@ -1499,8 +1503,11 @@ select.hv-select,
 
 /* ---- Scroll fade ----------------------------------------------------- */
 
+/* The padding keeps focus rings inside the scroller, so it doesn't clip them. */
 [data-hv-scroll-fade] {
   overflow-x: auto;
+  margin: calc(-1 * var(--hv-space-1));
+  padding: var(--hv-space-1);
 }
 [data-hv-scroll-fade][data-start] {
   mask-image: linear-gradient(to right, transparent, black 24px);

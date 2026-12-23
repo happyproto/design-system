@@ -229,5 +229,19 @@ test("scrollFade marks the edges that have more to scroll", () => {
   el.dispatchEvent(new Event("scroll"));
   expect(el.hasAttribute("data-start")).toBe(true);
   expect(el.hasAttribute("data-end")).toBe(true);
+  el.scrollLeft = 296;
+  el.dispatchEvent(new Event("scroll"));
+  expect(el.hasAttribute("data-end")).toBe(false);
+  cleanup();
+});
+
+test("scrollFade leaves a few pixels of overflow unfaded", () => {
+  document.body.innerHTML = `<div data-hv-scroll-fade><div>x</div></div>`;
+  const el = document.querySelector<HTMLElement>("[data-hv-scroll-fade]")!;
+  Object.defineProperties(el, { scrollWidth: { value: 104 }, clientWidth: { value: 100 } });
+  const cleanup = scrollFade();
+  el.dispatchEvent(new Event("scroll"));
+  expect(el.hasAttribute("data-start")).toBe(false);
+  expect(el.hasAttribute("data-end")).toBe(false);
   cleanup();
 });

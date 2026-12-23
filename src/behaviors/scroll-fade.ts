@@ -1,15 +1,18 @@
 import { once, type Cleanup } from "./lifecycle.js";
 
+const SLACK = 8;
+
 /**
  * Marks each `[data-hv-scroll-fade]` under `root` with `data-start` and
- * `data-end` while there's more to scroll that way, so CSS can fade the edge.
+ * `data-end` while there's more than a few pixels to scroll that way, so CSS
+ * can fade the edge.
  */
 export function scrollFade(root: Document | HTMLElement = document): Cleanup {
   return once(root, "scroll-fade", () => {
     const update = (el: HTMLElement) => {
       const max = el.scrollWidth - el.clientWidth;
-      el.toggleAttribute("data-start", el.scrollLeft > 1);
-      el.toggleAttribute("data-end", el.scrollLeft < max - 1);
+      el.toggleAttribute("data-start", el.scrollLeft > SLACK);
+      el.toggleAttribute("data-end", el.scrollLeft < max - SLACK);
     };
     const onScroll = (event: Event) => {
       const el = event.target;
