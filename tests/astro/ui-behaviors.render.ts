@@ -14,6 +14,7 @@ import {
   toasts,
   tooltips,
   TOAST_MS,
+  TOOLTIP_HIDE_MS,
 } from "../../src/behaviors/index.js";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -541,15 +542,49 @@ describe("tooltips", () => {
   };
   const tip = () => document.querySelector<HTMLElement>(".hv-tooltip");
 
+  const pointer = (target: Element, type: string) => target.dispatchEvent(new PointerEvent(type, { bubbles: !type.endsWith("enter") && !type.endsWith("leave") }));
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   test("hover shows the control's name in one tooltip inside the root, and leaving hides it", () => {
     render();
     const cleanup = bind(tooltips());
-    $("b").dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+    pointer($("b"), "pointerover");
     expect(tip()!.hidden).toBe(false);
     expect(tip()!.textContent).toBe("Close");
     expect(tip()!.parentElement).toBe($("root"));
     expect(tip()!.getAttribute("aria-hidden")).toBe("true");
-    $("b").dispatchEvent(new PointerEvent("pointerout", { bubbles: true }));
+    pointer($("b"), "pointerout");
+    vi.advanceTimersByTime(TOOLTIP_HIDE_MS - 1);
+    expect(tip()!.hidden).toBe(false);
+    vi.advanceTimersByTime(1);
+    expect(tip()!.hidden).toBe(true);
+    cleanup();
+  });
+
+  test("stays while the pointer is over the tooltip, and goes when it leaves", () => {
+    render();
+    const cleanup = bind(tooltips());
+    pointer($("b"), "pointerover");
+    pointer($("b"), "pointerout");
+    pointer($("plain"), "pointerover");
+    pointer(tip()!, "pointerover");
+    pointer(tip()!, "pointerenter");
+    vi.advanceTimersByTime(TOOLTIP_HIDE_MS * 2);
+    expect(tip()!.hidden).toBe(false);
+    pointer(tip()!, "pointerout");
+    pointer(tip()!, "pointerleave");
+    pointer($("b"), "pointerover");
+    vi.advanceTimersByTime(TOOLTIP_HIDE_MS * 2);
+    expect(tip()!.hidden).toBe(false);
+    pointer($("b"), "pointerout");
+    pointer($("plain"), "pointerover");
+    vi.advanceTimersByTime(TOOLTIP_HIDE_MS);
     expect(tip()!.hidden).toBe(true);
     cleanup();
   });

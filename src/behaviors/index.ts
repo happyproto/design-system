@@ -9,4 +9,4 @@ export { segmented, type SegmentChange } from "./segmented.js";
 export { dialogs, openDialog, type DialogClose } from "./dialog.js";
 export { menus, type MenuSelect } from "./menu.js";
 export { toaster, toast, toasts, dismissToast, TOAST_MS, type Toast, type ToastTone } from "./toast.js";
-export { tooltips } from "./tooltip.js";
+export { tooltips, TOOLTIP_HIDE_MS } from "./tooltip.js";

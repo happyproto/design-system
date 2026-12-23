@@ -303,7 +303,7 @@ registers it; a page that renders the markup itself calls the same functions.
 | `menus(root?)` | Opens a `[data-hv-menu]` from its button or the arrow keys; arrows, Home and End move, Escape and Tab close, and a press outside closes. Choosing checks a radio item. Fires `hv-menu-select` with `{ value, label }`. |
 | `toast(text, tone?)` | Shows a `done` note or an `error` in the `Toaster` and returns a function that takes it away. The same text twice is one toast; past three, notes go before failures. Notes leave after `TOAST_MS`; failures stay until dismissed. |
 | `toaster(root?)` | Renders the toasts, fills the live regions a frame later, dismisses on Escape, and sits inside an open dialog above its footer |
-| `tooltips(root?)` | Shows `[data-tooltip]` on hover and keyboard focus; Escape hides it |
+| `tooltips(root?)` | Shows `[data-tooltip]` on hover and keyboard focus. It stays while the pointer is over the control or the tooltip, and goes `TOOLTIP_HIDE_MS` after it leaves both; Escape hides it. |
 | `fill(template, values)`, `icon(name)` | Browser rendering, above |
 
 The components work with or without Astro's `ClientRouter`. A behaviour

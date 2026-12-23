@@ -1611,7 +1611,6 @@ select.hv-select,
   font-family: var(--hv-font-sans);
   font-size: var(--hv-text-xs);
   line-height: 14px;
-  pointer-events: none;
 }
 .hv-tooltip[hidden] {
   display: none;
