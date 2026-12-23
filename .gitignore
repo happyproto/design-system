@@ -5,3 +5,5 @@ storybook-static/
 *.log
 *.local
 .astro
+test-results/
+playwright-report/

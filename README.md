@@ -493,7 +493,8 @@ The dashboard's plan (HAP-803) asked nine questions. In short:
 6. **Theme**: yes, `ThemeScript` and `ThemeSwitch`.
 7. **Charts**: they stay in each app for now; their colours become tokens.
 8. **Testing**: Vitest, with Astro's container API for components and
-   happy-dom for behaviours (`tests/astro`).
+   happy-dom for behaviours (`tests/astro`), and Playwright on the built
+   playground for focus, scroll, and layout (`tests/browser`).
 9. **Releases**: every `feat:` or `fix:` merged to `main` publishes a version.
 
 ## Theming
@@ -582,6 +583,7 @@ releases until the publisher is updated to match.
 bun install
 bun test          # the gates
 bun run test:astro # the Astro components and behaviours
+bun run build-playground && bun run test:browser # focus, scroll, and layout in Chromium
 bun run playground # http://localhost:5292, every component
 bun run typecheck
 bun run storybook # http://localhost:6006
