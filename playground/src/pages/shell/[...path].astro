@@ -20,6 +20,9 @@ import CodeBlock from "../../../../src/astro/CodeBlock.astro";
 import Field from "../../../../src/astro/Field.astro";
 import Input from "../../../../src/astro/Input.astro";
 import SaveBar from "../../../../src/astro/SaveBar.astro";
+import PageHeader from "../../../../src/astro/PageHeader.astro";
+import Button from "../../../../src/astro/Button.astro";
+import CopyButton from "../../../../src/astro/CopyButton.astro";
 import type { SidebarGroup } from "../../../../src/astro/nav.ts";
 
 const at = (path: string) => `/shell/${path}/`;
@@ -71,11 +74,12 @@ const groups: SidebarGroup[] = [
 
 export function getStaticPaths() {
   const pages = ["lexicons", "spaces", "scripts", "jobs", "publishing", "api", "labelers", "plugins", "service-identity", "analytics", "observability", "general", "team"];
-  return [{ params: { path: undefined } }, ...pages.map((path) => ({ params: { path } }))];
+  return [{ params: { path: undefined } }, ...pages.map((path) => ({ params: { path } })), { params: { path: "lexicons/games.example.score" } }];
 }
 
 const path = Astro.url.pathname.endsWith("/") ? Astro.url.pathname : `${Astro.url.pathname}/`;
-const page = groups.flatMap((group) => group.items).find((item) => item.href === path) ?? groups[0]!.items[0]!;
+const detail = path === at("lexicons/games.example.score");
+const page = groups.flatMap((group) => group.items).find((item) => item.href === (detail ? at("lexicons") : path)) ?? groups[0]!.items[0]!;
 const lexicons = [
   { nsid: "games.example.getGame", kind: "query", records: 0 },
   { nsid: "games.example.listGames", kind: "query", records: 0 },
@@ -118,7 +122,7 @@ return { game = game, players = #game.players }
       <a slot="brand" class="brand" href="/" aria-label="Playground">
         <Logotype svg={logotype} alt="" />
       </a>
-      <Crumbs slot="crumbs" variant="bar" crumbs={page.label === "Lexicons" ? [{ label: "Lexicons", href: path }, { label: lexicons[0]!.nsid }] : [{ label: page.label }]} />
+      <Crumbs slot="crumbs" variant="bar" crumbs={detail ? [{ label: "Lexicons", href: at("lexicons") }, { label: "games.example.score" }] : [{ label: page.label }]} />
       <Fragment slot="end">
         <IconButton variant="well" icon={{ grid: 24, name: "info" }} label="Docs" href="https://happyview.dev" target="_blank" rel="noreferrer" />
         <AccountMenu
@@ -132,9 +136,26 @@ return { game = game, players = #game.players }
         />
       </Fragment>
       <p slot="banner" class="hv-notice">This instance is read-only while it upgrades.</p>
-      <h1 class="title">{page.label}</h1>
       {
-        page.label === "Lexicons" ? (
+        detail ? (
+          <PageHeader class="title" variant="detail" title="Score" subtitle="games.example.score">
+            <CopyButton slot="subtitle" value="games.example.score" label="Copy the NSID" />
+            <Button slot="actions" variant="danger" icon={{ grid: 24, name: "trash" }}>
+              Delete lexicon
+            </Button>
+          </PageHeader>
+        ) : (
+          <PageHeader class="title" title={page.label} icon={{ grid: 24, name: page.icon }}>
+            {page.label === "Lexicons" && (
+              <Button slot="actions" variant="primary" icon={{ grid: 24, name: "plus" }} href={at("lexicons/games.example.score")}>
+                Add lexicon
+              </Button>
+            )}
+          </PageHeader>
+        )
+      }
+      {
+        detail ? null : page.label === "Lexicons" ? (
           <section class="hv-stack" aria-label="Lexicons">
             <div class="hv-toolbar">
               <SearchField label="Search lexicons" id="lexicon-search" />
@@ -330,8 +351,5 @@ return { game = game, players = #game.players }
   }
   .title {
     margin-bottom: var(--hv-space-5);
-    font-size: var(--hv-text-page);
-    font-weight: var(--hv-weight-semibold);
-    line-height: 1.2;
   }
 </style>

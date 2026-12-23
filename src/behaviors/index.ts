@@ -51,6 +51,6 @@ export {
   type SidebarChange,
 } from "./shell.js";
 export { saveBars, setSaveState, unsavedBars, type SaveState } from "./save-bar.js";
-export { unsavedGuard, guardHistory, confirmDiscard } from "./unsaved.js";
+export { unsavedGuard, guardHistory, confirmDiscard, setKeep, type KeptPath } from "./unsaved.js";
 export { listInputs, listItems, splitItems, type ListSeparator } from "./list-input.js";
 export { typeahead, TYPEAHEAD_DELAY, type Suggestion, type TypeaheadOptions } from "./typeahead.js";

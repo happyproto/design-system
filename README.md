@@ -295,6 +295,7 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 | `Input`, `Select`, `Textarea` | The controls, with HappyUI's classes |
 | `Switch` | A settings row with a `role="switch"` button; `checked`, `description`, `error`, `loading`, `disabled`, and an `after` slot |
 | `Segmented` | A labelled group of `aria-pressed` buttons |
+| `PageHeader` | An app page's `h1` and an `actions` slot at the top right. A list page's title and its `icon` (an `IconRef`) are in the accent; `variant="detail"` sets a mono `title` over a mono `subtitle`, with a `subtitle` slot after it for a copy button. `level={3}` is the page in a sheet, under the sheet's own `h2`: an `h3`, with a smaller mono title and subtitle, centered on its actions. The default slot goes under the heading. `titleProps` passes attributes to the heading, and the rest go to the `header`, `hidden` included. Under 720px the actions go under the heading. See [the markup contract](#the-markup-contract) for its markup. |
 | `Tabs` | Links between pages, the current one marked `aria-current` |
 | `PanelTabs` | ARIA tabs, each with its own panel from the slot named by its `key` |
 | `State` | `loading`, `skeleton`, `empty`, `error` or `refused` (an error or refusal is an alert), with an `action` slot |
@@ -307,7 +308,7 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 | `NavGroup` | A group of `NavItem`s, named by `name`: `collapsible`, plain, or `headless` (its label for screen readers only) |
 | `NavItem` | A sidebar link with an icon: `current`, `external` (a new tab, said so with `newTabLabel`), or without `href`, a page not built yet (marked with `soonLabel`) |
 | `AccountMenu` | The top bar's `Menu` for who is signed in: `identity` and its `items` |
-| `SaveBar` | Discard and Save for a form, shown while it has changes, and the "Discard unsaved changes?" dialog the guard asks with. Inside a form, or naming one with `form`, it counts the form's changes itself. `isNew` shows it from the start; an `actions` slot goes before Save. |
+| `SaveBar` | Discard and Save for a form, shown while it has changes, and the "Discard unsaved changes?" dialog the guard asks with. Inside a form, or naming one with `form`, it counts the form's changes itself. `isNew` shows it from the start; an `actions` slot goes before Save. `keep` lists the paths, `base` included, the page keeps the form's changes on, and `keepsDraft` says the page carries the draft across a `ClientRouter` swap itself (see [Forms](#forms)). |
 | `UnsavedGuard` | The script that holds Back and Forward over unsaved changes. With `ClientRouter`, it goes in `<head>` before `<ClientRouter />`. |
 | `ListInput` | An editable list of strings, one `name`d input a row, with an empty row last to type the next into. `items`, `itemLabel`, `placeholder`, `type`, `split`, `helper` and `error`. |
 | `Typeahead` | A labelled combobox; the `typeahead()` behaviour fills its list from the page's own `suggest` |
@@ -347,6 +348,22 @@ same markup, so it looks and behaves the same as the component would:
 
 - **Icons** come from `icon(name)` or `icon({ grid: 24, name })`, which build
   the same `<svg>` the `Icon` component renders.
+- **A page header** built in the browser, such as a sheet's once its item
+  loads, writes the markup `PageHeader` renders. Its heading is an `h1`, or an
+  `h3` in a sheet; a list page adds no modifier, a detail page adds
+  `hv-page-header--detail`, and a sheet's adds `hv-page-header--sheet`. The
+  subtitle, the actions, and anything under the heading are each optional.
+
+  ```html
+  <header class="hv-page-header hv-page-header--sheet" hidden>
+    <div class="hv-page-header-heading">
+      <h3 class="hv-page-header-title">Backfill app.bsky.feed.post</h3>
+      <p class="hv-page-header-subtitle">job_01HZX4<span class="hv-copy">…</span></p>
+      <!-- anything under the heading goes here, last in the heading -->
+    </div>
+    <div class="hv-page-header-actions">…</div>
+  </header>
+  ```
 
 There are no per-component render functions: they would hold a second copy of
 each component's markup, and the two would drift.
@@ -384,7 +401,8 @@ components, and a git dependency needs no build step.
 | `saveBars(root?)` | Shows each `[data-hv-save-bar]` while its form differs from its saved values, says "Unsaved changes" once, and resets the form on Discard, leaving focus at the bar's place in the page. Without a form, Save fires `hv-save` and Discard fires `hv-discard`. Sets `--hv-save-bar-h` on the root while a bar shows, so toasts sit above it. A control in `hv-main` or `hv-site-main` focused under the bar scrolls clear of it, whether WebKit left it there or code focused it with `focus({ preventScroll: true })`. One focused during a press, by a label or by a widget's script, moves only if the bar hides all of it; one in a dialog stays where it is. |
 | `setSaveState(target, state)` | Tells a bar, or its form, where its changes stand: `clean`, `dirty` (with a `problem` that holds Save back, describes it, and is announced), `saving`, `saved` or `failed` (with its `error`). `clean` and `saved` make the form's values the saved ones and fire `hv-saved` on it. Leaving `saving` toasts how it went, unless the bar is `quiet`. |
 | `unsavedGuard()`, `guardHistory()` | Ask before unsaved changes are left: a link out, a `ClientRouter` navigation, and the browser's own prompt on close or reload; `guardHistory` holds Back and Forward. A form saving itself leaves without asking. Both last as long as the document. |
-| `confirmDiscard()`, `unsavedBars()` | `confirmDiscard` asks "Discard unsaved changes?" and resolves `true` once they're discarded, or straight away when there are none; call it before navigating from code. `unsavedBars` lists the bars holding changes. |
+| `setKeep(target, paths)` | Sets the `KeptPath`s a bar, or its form, keeps its changes on, as `data-hv-keep`, with spaces encoded; an empty list clears them. |
+| `confirmDiscard(doc?, to?)`, `unsavedBars()` | `confirmDiscard` asks "Discard unsaved changes?" and resolves `true` once they're discarded, or straight away when there are none; call it before navigating from code. Given where the move goes, `to`, it leaves out the bars that keep their changes there. `unsavedBars` lists the bars holding changes. |
 | `listInputs(root?)` | Typing in the last row opens another, × removes a row, Backspace in an empty row goes to the one above, and a pasted list becomes rows. The list fires `input` when rows come or go, and a form reset puts its saved rows back. `listItems(list)` reads it; `splitItems(text, separators?)` splits a paste. |
 | `typeahead(root, options)` | Asks `suggest(query, signal)` as the field is typed in, after `delay` (`TYPEAHEAD_DELAY`) and from `minLength` characters, and lists the answer through `describe(item)`. Arrows move, Enter or a click picks, Escape closes. A pick fills the field with `value(item)` (its label by default), fires `input` and calls `onPick(item)`. |
 | `searchFields(root?)` | A search field's Clear shows while it holds text; a press empties it, fires `input`, and refocuses it. |
@@ -444,6 +462,30 @@ page for its suggestions, so lookups like handle search stay in the app.
 
 With `ClientRouter`, put `UnsavedGuard` in `<head>` before `<ClientRouter />`
 so Back and Forward ask too.
+
+A form that spans several paths, such as one tab each, names them in the bar's
+`keep`: a path, or one ending `/*` for it and every path below. Links, Back and
+Forward, and `ClientRouter` moves to those paths don't ask, and the changes stay.
+A `ClientRouter` swap, Back and Forward included, renders the page anew. So it
+honors `keep` only for a bar and form inside a `transition:persist` element, or
+a bar with `keepsDraft` (`data-hv-keep-draft`), where the page carries the draft
+across the swap itself. Otherwise it asks. Keep only paths that render the same
+form, because `transition:persist` and `keepsDraft` both trust that, and the
+guard can't check it. A full page load still asks too.
+Where two bars hold changes, a move asks about, and discards, only the ones that
+don't keep its path.
+
+Each path is the whole pathname, Astro's `base` included. The entries are split
+on whitespace, so a path with a space in it is written with `%20`. For paths only
+known in script, `setKeep(bar, paths)` sets them; the guard reads them at each
+move.
+
+```astro
+<form id="lexicon" transition:persist="lexicon-form">
+  <!-- The fields every tab shows or hides -->
+  <SaveBar keep={[`/lexicons/${id}/*`]} />
+</form>
+```
 
 ### Working on a linked checkout
 

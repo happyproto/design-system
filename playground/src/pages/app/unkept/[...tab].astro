@@ -1,0 +1,39 @@
+---
+import Page from "../../../layouts/Page.astro";
+import PageIntro from "../../../../../src/astro/PageIntro.astro";
+import Tabs from "../../../../../src/astro/Tabs.astro";
+import Field from "../../../../../src/astro/Field.astro";
+import Input from "../../../../../src/astro/Input.astro";
+import SaveBar from "../../../../../src/astro/SaveBar.astro";
+
+export function getStaticPaths() {
+  return [{ params: { tab: undefined } }, { params: { tab: "access" } }];
+}
+
+const current = Astro.params.tab ?? "details";
+---
+
+<Page title="Kept paths, not persisted" current="app">
+  <PageIntro title="Client" />
+  <Tabs
+    label="Client"
+    current={current}
+    items={[
+      { key: "details", label: "Details", href: "/app/unkept/" },
+      { key: "access", label: "Access", href: "/app/unkept/access/" },
+    ]}
+  />
+  <form id="unkept" class="hv-stack">
+    <Field label="Client name">
+      <Input name="name" value="Example client" />
+    </Field>
+    <SaveBar label="Save client" keep={["/app/unkept/*"]} />
+  </form>
+  <p><a id="out" href="/app/">All components</a></p>
+</Page>
+
+<script>
+  import { navigate } from "astro:transitions/client";
+
+  Reflect.set(window, "navigate", navigate);
+</script>
