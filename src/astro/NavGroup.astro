@@ -1,0 +1,37 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "./Icon.astro";
+import type { NavGroupKind } from "./nav.js";
+
+type Props = HTMLAttributes<"div"> & { name: string; label: string } & NavGroupKind;
+
+const { name, label, collapsible = false, headless = false, class: extra, ...rest } = Astro.props;
+const listId = `hv-nav-${name}`;
+const labelId = `${listId}-label`;
+---
+
+<div class:list={["hv-nav-group", extra]} {...rest}>
+  {
+    collapsible ? (
+      <div class="hv-nav-group-heading" id={labelId}>
+        <button type="button" class="hv-nav-group-toggle" aria-expanded="true" aria-controls={listId} data-hv-nav-group={name}>
+          <span>{label}</span>
+          <Icon grid={24} name="chevron-down" class="hv-nav-group-chevron" />
+        </button>
+      </div>
+    ) : (
+      <div id={labelId} class={headless ? "hv-visually-hidden" : "hv-nav-group-heading hv-nav-group-label"}>
+        {label}
+      </div>
+    )
+  }
+  <ul id={listId} class="hv-nav-list" aria-labelledby={labelId}>
+    <slot />
+  </ul>
+</div>
+
+<script>
+  import { navGroups, onPage } from "../behaviors/index.js";
+
+  onPage(navGroups);
+</script>

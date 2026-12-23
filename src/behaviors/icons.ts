@@ -1,4 +1,4 @@
-/** 16px line glyphs, drawn on a 16-unit grid with a 1.3 stroke. */
+/** 16px glyphs, drawn on a 16-unit grid with a 1.3 stroke. */
 export const icons = {
   alert: "M8 2l6.5 11.5h-13zM8 6.5v3M8 11.5v.1",
   arrow: "M2 8h11M9.5 4.5L13 8l-3.5 3.5",
@@ -37,6 +37,78 @@ export const icons = {
 
 export type IconName = keyof typeof icons;
 
+/** A 24-grid glyph that's filled, or stroked wider than the set's 1.75. */
+export interface Glyph24 {
+  d: string;
+  solid?: true;
+  strokeWidth?: number;
+}
+
+/** The dashboard's glyphs, drawn on a 24-unit grid with a 1.75 stroke. */
+export const icons24 = {
+  braces: "M8 4.5c-2 0-2.5 1-2.5 2.5v2.5c0 1.2-.8 2.5-2 2.5 1.2 0 2 1.3 2 2.5V17c0 1.5.5 2.5 2.5 2.5M16 4.5c2 0 2.5 1 2.5 2.5v2.5c0 1.2.8 2.5 2 2.5-1.2 0-2 1.3-2 2.5V17c0 1.5-.5 2.5-2.5 2.5",
+  book: "M5 4.5h10.5a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2zM5 17.5a2 2 0 0 1 2-2h10.5",
+  cards: "M5 4h14a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-14a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5zM5 13h14a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-14a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5z",
+  chain: "M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1",
+  chart: "M4 19.5h16M6.5 15l4-4.5 3 3 5-6",
+  copy: "M10.5 8.5h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2",
+  eye: "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.25a2.75 2.75 0 1 0 0 5.5 2.75 2.75 0 0 0 0-5.5z",
+  "eye-off": "M3.5 3.5l17 17M10 6c.6-.3 1.3-.5 2-.5 6 0 9.5 6.5 9.5 6.5a18 18 0 0 1-2.6 3.4M6.2 7.8A17 17 0 0 0 2.5 12S6 18.5 12 18.5c1.5 0 2.8-.4 4-1M10 10.1a2.75 2.75 0 0 0 3.9 3.9",
+  filter: { d: "M3.5 5h17l-6.5 8v6l-4-2v-4z", solid: true },
+  fingerprint: "M7 19.5c1.2-2 1.8-4.4 1.8-7a3.2 3.2 0 0 1 6.4 0c0 1.2-.1 2.3-.3 3.4M12 12.5c0 3-.8 5.6-2.2 7.5M16.8 18.5c.4-1.8.7-3.8.7-6a5.5 5.5 0 0 0-11 0c0 1.1-.2 2.1-.5 3M4.5 9A8 8 0 0 1 19.6 9",
+  gauge: "M3.5 17a8.5 8.5 0 1 1 17 0M12 17l3.8-4.8",
+  info: "M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0zM12 11v5M12 8h.01",
+  key: "M4 15a4 4 0 1 0 8 0a4 4 0 1 0-8 0zM11 12l8.5-8.5M16 7l2.5 2.5M14 9l2 2",
+  logs: "M5 6h14M5 10h10M5 14h14M5 18h8",
+  more: { d: "M5.5 12h.01M12 12h.01M18.5 12h.01", strokeWidth: 3 },
+  people: "M6 8.5a3 3 0 1 0 6 0a3 3 0 1 0-6 0zM3.5 19a5.5 5.5 0 0 1 11 0M15.5 5.8a3 3 0 0 1 0 5.4M17.5 14.2a5.5 5.5 0 0 1 3 4.8",
+  plug: "M9 3.5v5M15 3.5v5M6.5 8.5h11V12a5.5 5.5 0 0 1-11 0zM12 17.5v3",
+  plus: "M12 5v14M5 12h14",
+  publish: "M12 15V4.5M7.5 9L12 4.5 16.5 9M4.5 14.5v4a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4",
+  puzzle: "M10 4.5a2 2 0 1 1 4 0V6h4.5v4.5H17a2 2 0 1 0 0 4h1.5V19H14v-1.5a2 2 0 1 0-4 0V19H5.5v-4.5H7a2 2 0 1 0 0-4H5.5V6H10z",
+  rows: "M4 6h16M4 12h16M4 18h16",
+  search: "M4.5 11a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0zM20 20l-4.2-4.2",
+  sliders: "M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0zM7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0z",
+  sort: "M8 4v16M8 4L4.5 7.5M8 4l3.5 3.5M16 20V4M16 20l-3.5-3.5M16 20l3.5-3.5",
+  "sort-down": "M7 6v12M3.5 14.5L7 18l3.5-3.5M13 7h4M13 12h6M13 17h8",
+  "sort-up": "M7 18V6M3.5 9.5L7 6l3.5 3.5M13 7h8M13 12h6M13 17h4",
+  table: "M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-14a1.5 1.5 0 0 1-1.5-1.5v-12a1.5 1.5 0 0 1 1.5-1.5zM3.5 9.5h17M3.5 14.5h17M9.5 9.5v10",
+  tag: "M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1 1 0 0 1 0 1.4l-7.6 7.6a1 1 0 0 1-1.4 0zM6.75 8a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0z",
+  trash: "M4.5 7h15M10 11v6M14 11v6M6.5 7l1 12.5h9l1-12.5M9.5 7V4.5h5V7",
+  user: "M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0zM4.5 20a7.5 7.5 0 0 1 15 0",
+  alert: "M12 4l9 15.5H3zM12 10v4M12 17h.01",
+  arrow: "M5 12h14M13 6l6 6-6 6",
+  caret: { d: "M6 9h12l-6 7z", solid: true },
+  check: "M5 12.5l4.5 4.5L19 7.5",
+  "chevron-down": "M6 9l6 6 6-6",
+  "chevron-left": "M15 6l-6 6 6 6",
+  "chevron-right": "M9 6l6 6-6 6",
+  close: "M6 6l12 12M18 6L6 18",
+  code: "M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15",
+  external: "M14 4.5h5.5V10M19.5 4.5L11 13M18 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1H10",
+  lexicon: "M6.5 3.5h7.5l4 4v12.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5zM14 3.5V7.5h4M10.5 11c-1 0-1.5.5-1.5 1.25S8.5 13.5 8 13.5c.5 0 1 .5 1 1.25S9.5 16 10.5 16M13.5 11c1 0 1.5.5 1.5 1.25s.5 1.25 1 1.25c-.5 0-1 .5-1 1.25S14.5 16 13.5 16",
+  lock: "M7 10.5h10a2 2 0 0 1 2 2v5.5a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-5.5a2 2 0 0 1 2-2zM8 10.5V8a4 4 0 0 1 8 0v2.5",
+  menu: "M4 7h16M4 12h16M4 17h16",
+  play: "M7 5l12 7-12 7z",
+  spaces: "M5 3.5h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5zM15 3.5h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5zM5 13.5h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5zM15 13.5h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5z",
+} as const satisfies Record<string, string | Glyph24>;
+
+export type Icon24Name = keyof typeof icons24;
+
+export interface Icon24 {
+  grid: 24;
+  name: Icon24Name;
+}
+
+/** A name from `icons`, or `{ grid: 24, name }` from `icons24`. */
+export type IconRef = IconName | Icon24;
+
+export type IconProps = { name: IconName; grid?: 16 } | Icon24;
+
+export function iconProps(ref: IconRef): IconProps {
+  return typeof ref === "string" ? { name: ref } : ref;
+}
+
 export const ICON_ATTRS = {
   viewBox: "0 0 16 16",
   width: "16",
@@ -50,15 +122,42 @@ export const ICON_ATTRS = {
   focusable: "false",
 } as const;
 
+type Paint = "none" | "currentColor";
+
+export type IconAttrs = Omit<typeof ICON_ATTRS, "viewBox" | "fill" | "stroke" | "stroke-width"> & {
+  viewBox: string;
+  fill: Paint;
+  stroke: Paint;
+  "stroke-width": string;
+};
+
+/** The `<svg>` attributes and path for an icon: ICON_ATTRS, with a 24-grid glyph's own grid and stroke. */
+export function glyph(ref: IconRef): { attrs: IconAttrs; d: string } {
+  if (typeof ref === "string") return { attrs: { ...ICON_ATTRS }, d: icons[ref] };
+  const entry: string | Glyph24 = icons24[ref.name];
+  const { d, solid, strokeWidth = 1.75 }: Glyph24 = typeof entry === "string" ? { d: entry } : entry;
+  return {
+    attrs: {
+      ...ICON_ATTRS,
+      viewBox: "0 0 24 24",
+      fill: solid ? "currentColor" : "none",
+      stroke: solid ? "none" : "currentColor",
+      "stroke-width": String(strokeWidth),
+    },
+    d,
+  };
+}
+
 const SVG = "http://www.w3.org/2000/svg";
 
 /** The same `<svg class="hv-icon">` the Icon component renders. */
-export function icon(name: IconName): SVGSVGElement {
+export function icon(ref: IconRef): SVGSVGElement {
+  const { attrs, d } = glyph(ref);
   const svg = document.createElementNS(SVG, "svg");
   svg.setAttribute("class", "hv-icon");
-  for (const [key, value] of Object.entries(ICON_ATTRS)) svg.setAttribute(key, value);
+  for (const [key, value] of Object.entries(attrs)) svg.setAttribute(key, value);
   const path = document.createElementNS(SVG, "path");
-  path.setAttribute("d", icons[name]);
+  path.setAttribute("d", d);
   svg.append(path);
   return svg;
 }

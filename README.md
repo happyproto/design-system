@@ -135,6 +135,9 @@ that theme.
 `logotype.svg` draws the wordmark in `currentColor` instead, for the
 `Logotype` component (see Astro components), so one file follows the theme.
 
+HappyView's favicon, the face, is exported as `happyview/favicon.ico` (16, 32
+and 48px) and `happyview/favicon.png` (32px).
+
 Class names are public API on the same terms as token names (below). A test
 fails the build if `components.css` writes a literal colour or names a token
 that does not exist.
@@ -187,6 +190,10 @@ Latin and Latin Extended woff2 files it names. Copy both from a pinned version.
 | `hv-gate` | A page before the app: `hv-gate-column`, `-logo`, `-title`, `-purpose`, `-form`, `-label`, `-field` with an `-affix`, `-status`, `-consent` and `-note` |
 | `hv-state` | Empty, error and loading states, and the `hv-skeleton` |
 | `hv-logotype` | The logotype; pair `hv-logotype-on-light` and `hv-logotype-on-dark` |
+| `hv-shell` | The app frame: `hv-skip-link`, the `hv-sidebar`, an `hv-scrim`, and an `hv-main-column` holding the `hv-topbar` and `hv-main`. `data-sidebar="hidden"` hides the sidebar on a wide screen; `data-drawer="open"` opens it as a drawer up to 960px. |
+| `hv-sidebar` | `hv-sidebar-head`, `hv-sidebar-context`, `hv-sidebar-nav`, and `hv-sidebar-foot` |
+| `hv-nav-group` | A sidebar group: an `hv-nav-group-heading` holding an `hv-nav-group-toggle` or an `hv-nav-group-label`, then an `hv-nav-list` of `hv-nav-item`s (`hv-nav-soon`, `hv-nav-trailing`); `hv-nav-list--top` comes before the groups |
+| `hv-topbar` | The app's top bar: `hv-menu-toggle`, `hv-breadcrumb-slot` holding an `hv-breadcrumb`, and `hv-topbar-end` |
 
 HappyUI is gated at **WCAG AA**: text at 4.5:1 on every ground in both themes,
 and control edges and the focus ring at 3:1 (`tests/happyui.test.ts`). The
@@ -226,14 +233,14 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 
 | Component | What it renders |
 | --- | --- |
-| `SiteHeader` | The sticky site bar: skip link, a `brand` slot, an optional tag, nav links with `aria-current`, and an `actions` slot. Below 640px the links wrap to a scrolling row. |
+| `SiteHeader` | The sticky site bar: a skip link (`skipLabel`), a `brand` slot, an optional tag, nav links with `aria-current`, and an `actions` slot. Below 640px the links wrap to a scrolling row. Its height, border included, is `--hv-topbar-h`. |
 | `SiteFooter` | Labelled columns of links (each with an optional `note`, or `mono`), then the default slot as the base row |
-| `SiteSection` | A ruled band of a page; `split` puts the heading beside the content from 1120px |
-| `PageIntro` | `Crumbs`, the page's `h1` (`mono` for identifiers) and a lede |
-| `SectionIntro` | A section's `h2` (or `h3` with `level={3}`) with an optional icon, and a line from the default slot |
-| `Crumbs` | A breadcrumb `nav` with `//` between crumbs; a trailing crumb without a link is the current page |
-| `Callout` | A note beside the content; `tone` is `note`, `tip`, `caution` or `danger` |
-| `Icon` | A 16px line glyph from the typed set in `behaviors/icons.ts` |
+| `SiteSection` | A ruled band of a page; `split` puts the heading beside the content from 1120px, `4/8` (or `true`) or `5/7` |
+| `PageIntro` | `Crumbs`, the page's `h1` (`mono` for identifiers) and a lede, padded by `--hv-page-intro-padding` |
+| `SectionIntro` | A section's `h2` (or `h3` with `level={3}`) with an optional icon and `eyebrow`, and a line from the default slot, which can hold paragraphs. `class` and `lineClass` pass through. |
+| `Crumbs` | A breadcrumb `nav` with `//` between crumbs; a trailing crumb without a link is the current page. `variant="bar"` is the app top bar's `hv-breadcrumb`, whose last crumb is always the page. |
+| `Callout` | A note beside the content, with an optional `title`; `tone` is `note`, `tip`, `caution` or `danger`, and names an untitled one |
+| `Icon` | A 16px glyph from `behaviors/icons.ts`. `name` picks from `icons`, drawn on a 16-unit grid at a 1.3 stroke. With `grid={24}` it picks from `icons24`, the dashboard's set, drawn on a 24-unit grid at 1.75. Components that take an `icon` take either: a name from `icons`, or `{ grid: 24, name }`. |
 | `Logotype` | A product's mark, drawn inline from its SVG markup (`svg`, as an `?raw` import gives it) and named by `alt`. What it draws in `currentColor` follows the theme. An empty `alt` hides it from assistive tech, for when a link or heading around it already has the name. |
 | `ScrollFade` | A horizontal scroller whose edges fade while there's more to see; give it a `label` to make it a focusable region |
 | `ThemeScript` | The script that paints a stored theme before first paint; goes in `<head>` |
@@ -252,6 +259,11 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 | `Dialog` | A native `<dialog>`: `variant="dialog"` asks a question with Cancel and `confirm`; `variant="sheet"` holds content and an `actions` slot. `dismiss` is `any`, `escape` or `none`. |
 | `Menu` | A menu button (`appearance` is `button`, `primary`, `well` or `icon`) and its items, with links, radio items, details and separators |
 | `Toaster` | Where `toast()` shows its notes and failures, and the live regions that read them out |
+| `AppShell` | The dashboard's frame. Slots: `switcher` and `context` at the head of the sidebar, `sidebar` for its nav, `brand` at its foot, `crumbs` and `end` in the top bar, `banner` above the page, the page itself, and `overlay` for pieces outside the main column, such as the `Toaster`. `storageKey` (default `hv.sidebar.hidden`) keeps a wide screen's choice to hide the sidebar. Up to 960px the sidebar is a drawer with its own close button. `skipLabel`, `menuLabel`, `hideSidebarLabel`, `showSidebarLabel`, and `closeLabel` name the skip link and the buttons. |
+| `Sidebar` | The sidebar's nav: `top` links, then `groups`, then its slot. `current` is the page's path; the group item it sits on or under is marked `aria-current`. `storageKey` (default `hv-nav-collapsed`) keeps the collapsed groups. Its icons come from `icons24`. `soonLabel` and `newTabLabel` pass to its items. |
+| `NavGroup` | A group of `NavItem`s, named by `name`: `collapsible`, plain, or `headless` (its label for screen readers only) |
+| `NavItem` | A sidebar link with an icon: `current`, `external` (a new tab, said so with `newTabLabel`), or without `href`, a page not built yet (marked with `soonLabel`) |
+| `AccountMenu` | The top bar's `Menu` for who is signed in: `identity` and its `items` |
 
 The frame classes go on the page itself: `hv-site` on `<body>` makes a
 full-height column, `hv-site-main` is the content between the header and the
@@ -280,8 +292,8 @@ same markup, so it looks and behaves the same as the component would:
   list.append(fill(row, { name: item.name, state: item.state }));
   ```
 
-- **Icons** come from `icon(name)`, which builds the same `<svg>` the `Icon`
-  component renders.
+- **Icons** come from `icon(name)` or `icon({ grid: 24, name })`, which build
+  the same `<svg>` the `Icon` component renders.
 
 There are no per-component render functions: they would hold a second copy of
 each component's markup, and the two would drift.
@@ -303,7 +315,7 @@ components, and a git dependency needs no build step.
 | --- | --- |
 | `onPage(setup)` | Runs `setup` once the page has parsed and after each `ClientRouter` navigation, and the cleanup it returns before the next swap. The same function registered twice runs once. A setup or cleanup that throws is reported, and the rest still run. |
 | `tabs(root?)` | ARIA tabs for every `[data-hv-tabs]`: click, arrow keys, Home and End. Fires `hv-tab-change`. `selectTab(tab)` selects one from code. |
-| `scrollFade(root?)` | Sets `data-start` and `data-end` on `[data-hv-scroll-fade]` while there's more to scroll |
+| `scrollFade(root?)` | Sets `data-start` and `data-end` on `[data-hv-scroll-fade]` while there's more to scroll: sideways, or down when its value is `block` |
 | `themeSwitch(root?)` | Keeps `[data-hv-theme-switch]` radios in step with the stored theme |
 | `getTheme(key?)`, `setTheme(choice, key?)` | Read and change the stored theme: `system`, `light` or `dark` |
 | `switches(root?)` | Flips a `[data-hv-switch]` on click unless it's disabled or busy. Fires `hv-switch-change` with `{ checked }`. |
@@ -313,7 +325,9 @@ components, and a git dependency needs no build step.
 | `toast(text, tone?)` | Shows a `done` note or an `error` in the `Toaster` and returns a function that takes it away. The same text twice is one toast; past three, notes go before failures. Notes leave after `TOAST_MS`, not counting time the pointer or focus spends in the toaster; failures stay until dismissed. |
 | `toaster(root?)` | Renders the toasts, fills the live regions a frame later, dismisses on Escape, and sits inside an open dialog above its footer. A dismiss from the keyboard moves focus to the next toast; one from the pointer leaves focus where it was. |
 | `tooltips(root?)` | Shows `[data-tooltip]` on hover and keyboard focus. It stays while the pointer is over the control or the tooltip, and goes `TOOLTIP_HIDE_MS` after it leaves both; Escape hides it. |
-| `fill(template, values)`, `icon(name)` | Browser rendering, above |
+| `appShell(root?)` | The `[data-hv-shell-toggle]` button hides and shows the sidebar on a wide screen, stores the choice under the shell's `data-key`, and fires `hv-sidebar-change` with `{ hidden }`. Up to `DRAWER_QUERY` it opens a drawer: focus moves in, the main column and the skip link go inert, the page stops scrolling, and Escape, a press on `[data-hv-shell-close]`, or a wider screen closes it. Focus goes back to the toggle without scrolling. Fires `hv-drawer-change` with `{ open }`. |
+| `navGroups(root?)` | A `[data-hv-nav-group]` button collapses its list and stores the collapsed names under its `[data-hv-nav]`'s `data-key`. Fires `hv-nav-group-change` with `{ name, expanded }`. |
+| `fill(template, values)`, `icon(ref)`, `glyph(ref)` | Browser rendering, above. `glyph()` gives an icon's `<svg>` attributes and path; `iconProps(ref)` gives the `Icon` props for an `IconRef`. |
 
 The components work with or without Astro's `ClientRouter`. A behaviour
 delegates its events from `root` (the document by default) and keys on
@@ -342,9 +356,9 @@ export default defineConfig({
 ### Content Security Policy
 
 Every component script is a module that Vite emits as its own file, and the
-theme script is an external classic script. Astro inlines a processed script
-smaller than `vite.build.assetsInlineLimit`, so an app served with
-`script-src 'self'` sets that limit to `0`:
+theme and shell scripts are external classic scripts. Astro inlines a
+processed script smaller than `vite.build.assetsInlineLimit`, so an app served
+with `script-src 'self'` sets that limit to `0`:
 
 ```js
 export default defineConfig({ vite: { build: { assetsInlineLimit: 0 } } });
@@ -352,6 +366,15 @@ export default defineConfig({ vite: { build: { assetsInlineLimit: 0 } } });
 
 The logotype files colour their paths with `fill` attributes, not `style`, so
 `style-src` doesn't apply to them.
+
+### The app shell
+
+`AppShell` loads `behaviors/shell-init.js`, an external classic script like the
+theme's, before the sidebar, and `Sidebar` loads it again after its nav. Each
+run applies what has been parsed so far: the stored hidden sidebar, then the
+collapsed groups. It runs again on each `astro:after-swap`, so neither shows
+open first. A page that renders the shell's markup itself loads the script in
+the same two places.
 
 ### Theme
 
@@ -370,12 +393,13 @@ The dashboard's plan (HAP-803) asked nine questions. In short:
    root, as well as inside each component's `<script>`.
 3. **The interim**: today's `hv-*` classes keep working; a rename or removal
    is a major version.
-4. **Scope and order**: this release has the site pieces, the theme, and the
+4. **Scope and order**: this release has the site pieces, the theme, the
    dashboard's primitives (button, field, switch, segmented, tabs, state,
-   pager, dialog and sheet, menu, toast, and tooltip) with their current class
-   names. The app shell and the dashboard's icons come next, then the save
-   bar, list input, typeahead, code block, and chart tokens. Pieces only one
-   product needs stay in that product.
+   pager, dialog and sheet, menu, toast, and tooltip), the app shell (frame,
+   sidebar, nav groups, top bar, crumbs, and account menu), and the
+   dashboard's icons, all with their current class names. The save bar, list
+   input, typeahead, code block, and chart tokens come next. Pieces only one
+   product needs stay in that product, in the shell's slots.
 5. **CSP**: external modules; set `assetsInlineLimit` to `0`.
 6. **Theme**: yes, `ThemeScript` and `ThemeSwitch`.
 7. **Charts**: they stay in each app for now; their colours become tokens.

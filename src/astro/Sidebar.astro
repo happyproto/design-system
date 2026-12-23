@@ -1,0 +1,63 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import NavGroup from "./NavGroup.astro";
+import NavItem from "./NavItem.astro";
+import { currentHref, type SidebarGroup, type SidebarLink } from "./nav.js";
+import { DEFAULT_NAV_KEY } from "../behaviors/shell.js";
+import init from "../behaviors/shell-init.js?url&no-inline";
+
+interface Props extends HTMLAttributes<"nav"> {
+  groups?: SidebarGroup[];
+  /** Links above the groups, such as Docs. */
+  top?: SidebarLink[];
+  /** The page's path: the group item it sits on or under is current. */
+  current?: string;
+  label?: string;
+  /** Where the collapsed groups are kept. */
+  storageKey?: string;
+  /** Marks an item with no `href`. */
+  soonLabel?: string;
+  /** Read after an external item's name. */
+  newTabLabel?: string;
+}
+
+const {
+  groups = [],
+  top = [],
+  current,
+  label = "Sections",
+  storageKey = DEFAULT_NAV_KEY,
+  soonLabel,
+  newTabLabel,
+  class: extra,
+  ...rest
+} = Astro.props;
+const labels = { soonLabel, newTabLabel };
+const lit = current === undefined ? undefined : currentHref(groups, current);
+---
+
+<nav class:list={["hv-sidebar-nav", extra]} aria-label={label} data-hv-nav data-key={storageKey} data-hv-scroll-fade="block" {...rest}>
+  {
+    top.length > 0 && (
+      <ul class="hv-nav-list hv-nav-list--top">
+        {top.map((link) => <NavItem {...link} {...labels} />)}
+      </ul>
+    )
+  }
+  {
+    groups.map(({ items, ...group }) => (
+      <NavGroup {...group}>
+        {items.map((link) => <NavItem {...link} {...labels} current={lit !== undefined && link.href === lit} />)}
+      </NavGroup>
+    ))
+  }
+  <slot />
+</nav>
+<script is:inline src={init}></script>
+
+<script>
+  import { navGroups, onPage, scrollFade } from "../behaviors/index.js";
+
+  onPage(navGroups);
+  onPage(scrollFade);
+</script>

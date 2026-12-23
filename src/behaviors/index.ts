@@ -1,6 +1,20 @@
 export { onPage, once, listen, all, type Cleanup, type Setup } from "./lifecycle.js";
 export { fill, type SlotValue } from "./dom.js";
-export { icon, icons, ICON_ATTRS, type IconName } from "./icons.js";
+export {
+  glyph,
+  icon,
+  iconProps,
+  icons,
+  icons24,
+  ICON_ATTRS,
+  type Glyph24,
+  type Icon24,
+  type Icon24Name,
+  type IconAttrs,
+  type IconName,
+  type IconProps,
+  type IconRef,
+} from "./icons.js";
 export { tabs, selectTab } from "./tabs.js";
 export { scrollFade } from "./scroll-fade.js";
 export { themeSwitch, getTheme, setTheme, DEFAULT_THEME_KEY, type ThemeChoice } from "./theme.js";
@@ -10,3 +24,13 @@ export { dialogs, openDialog, type DialogClose } from "./dialog.js";
 export { menus, type MenuSelect } from "./menu.js";
 export { toaster, toast, toasts, dismissToast, TOAST_MS, type Toast, type ToastTone } from "./toast.js";
 export { tooltips, TOOLTIP_HIDE_MS } from "./tooltip.js";
+export {
+  appShell,
+  navGroups,
+  DEFAULT_NAV_KEY,
+  DEFAULT_SIDEBAR_KEY,
+  DRAWER_QUERY,
+  type DrawerChange,
+  type NavGroupChange,
+  type SidebarChange,
+} from "./shell.js";

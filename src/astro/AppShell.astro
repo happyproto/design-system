@@ -1,0 +1,79 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "./Icon.astro";
+import { DEFAULT_SIDEBAR_KEY, SHELL_LABELS } from "../behaviors/shell.js";
+import init from "../behaviors/shell-init.js?url&no-inline";
+
+interface Props extends HTMLAttributes<"div"> {
+  /** Where a wide screen's choice to hide the sidebar is kept. */
+  storageKey?: string;
+  label?: string;
+  skipLabel?: string;
+  /** The menu button's name while the sidebar is a drawer. */
+  menuLabel?: string;
+  hideSidebarLabel?: string;
+  showSidebarLabel?: string;
+  /** The drawer's close button. */
+  closeLabel?: string;
+}
+
+const {
+  storageKey = DEFAULT_SIDEBAR_KEY,
+  label = "Sidebar",
+  skipLabel = "Skip to content",
+  menuLabel = SHELL_LABELS.menu,
+  hideSidebarLabel = SHELL_LABELS.hide,
+  showSidebarLabel = SHELL_LABELS.show,
+  closeLabel = "Close the menu",
+  class: extra,
+  ...rest
+} = Astro.props;
+const sidebarId = "hv-sidebar";
+---
+
+<div class:list={["hv-root hv-shell", extra]} data-hv-shell data-key={storageKey} {...rest}>
+  <a class="hv-skip-link" href="#hv-main">{skipLabel}</a>
+  <script is:inline src={init}></script>
+  <aside id={sidebarId} class="hv-sidebar" aria-label={label}>
+    <div class="hv-sidebar-head">
+      <slot name="switcher" />
+      <button type="button" class="hv-icon-button hv-icon-button--ghost hv-drawer-close" aria-label={closeLabel} data-hv-shell-close>
+        <Icon grid={24} name="close" />
+      </button>
+    </div>
+    {Astro.slots.has("context") && <div class="hv-sidebar-context"><slot name="context" /></div>}
+    <slot name="sidebar" />
+    <div class="hv-sidebar-foot"><slot name="brand" /></div>
+  </aside>
+  <div class="hv-scrim" aria-hidden="true" data-hv-shell-close></div>
+  <div class="hv-main-column">
+    <header class="hv-topbar">
+      <button
+        type="button"
+        class="hv-icon-button hv-icon-button--ghost hv-menu-toggle"
+        aria-label={hideSidebarLabel}
+        aria-expanded="true"
+        aria-controls={sidebarId}
+        data-hv-shell-toggle
+        data-label-menu={menuLabel}
+        data-label-hide={hideSidebarLabel}
+        data-label-show={showSidebarLabel}
+      >
+        <Icon grid={24} name="menu" />
+      </button>
+      <div class="hv-breadcrumb-slot"><slot name="crumbs" /></div>
+      <div class="hv-topbar-end"><slot name="end" /></div>
+    </header>
+    <main id="hv-main" class="hv-main" tabindex="-1">
+      {Astro.slots.has("banner") && <div class="hv-banner-slot"><slot name="banner" /></div>}
+      <slot />
+    </main>
+  </div>
+  <slot name="overlay" />
+</div>
+
+<script>
+  import { appShell, onPage } from "../behaviors/index.js";
+
+  onPage(appShell);
+</script>

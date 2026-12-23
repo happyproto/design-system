@@ -34,6 +34,7 @@ const { title, current } = Astro.props;
       links={[
         { key: "site", href: "/", label: "Site" },
         { key: "app", href: "/app/", label: "App" },
+        { key: "shell", href: "/shell/", label: "Shell" },
       ]}
     >
       <Logotype slot="brand" svg={logotype} alt="HappyProto" />
@@ -42,7 +43,7 @@ const { title, current } = Astro.props;
     <main id="main" class="hv-site-main" tabindex="-1"><slot /></main>
     <SiteFooter
       columns={[
-        { label: "Pages", links: [{ href: "/", label: "Site" }, { href: "/app/", label: "App" }] },
+        { label: "Pages", links: [{ href: "/", label: "Site" }, { href: "/app/", label: "App" }, { href: "/shell/", label: "Shell" }] },
         { label: "Source", links: [{ href: "https://github.com/happyproto/design-system", label: "design-system", mono: true }] },
       ]}
     >

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { fill, getTheme, icon, onPage, once, scrollFade, selectTab, setTheme, tabs, themeSwitch } from "../../src/behaviors/index.js";
+import { fill, getTheme, glyph, icon, icons, onPage, once, scrollFade, selectTab, setTheme, tabs, themeSwitch, type IconName, type IconRef } from "../../src/behaviors/index.js";
 
 const pageLoad = () => document.dispatchEvent(new Event("astro:page-load"));
 const beforeSwap = () => document.dispatchEvent(new Event("astro:before-swap"));
@@ -218,6 +218,29 @@ test("fill sets text, swaps nodes and drops empty slots", () => {
   expect(li.querySelector('[data-hv-slot="name"]')!.textContent).toBe("<x>");
   expect(li.querySelector("svg.hv-icon")).not.toBeNull();
   expect(li.querySelector("i")).toBeNull();
+});
+
+test("icon builds the Icon component's svg from either set", () => {
+  const refs: IconRef[] = ["check", "menu", { grid: 24, name: "menu" }, { grid: 24, name: "more" }, { grid: 24, name: "caret" }];
+  for (const ref of refs) {
+    const svg = icon(ref);
+    const { attrs, d } = glyph(ref);
+    expect(svg.getAttribute("class")).toBe("hv-icon");
+    for (const [key, value] of Object.entries(attrs)) expect(svg.getAttribute(key)).toBe(value);
+    expect(svg.querySelector("path")!.getAttribute("d")).toBe(d);
+  }
+  expect(icon("menu").getAttribute("viewBox")).toBe("0 0 16 16");
+  expect(icon("menu").querySelector("path")!.getAttribute("d")).toBe(icons.menu);
+  expect(icon({ grid: 24, name: "menu" }).getAttribute("viewBox")).toBe("0 0 24 24");
+  expect(icon({ grid: 24, name: "menu" }).getAttribute("stroke-width")).toBe("1.75");
+  expect(icon({ grid: 24, name: "more" }).getAttribute("stroke-width")).toBe("3");
+  expect(icon({ grid: 24, name: "caret" }).getAttribute("fill")).toBe("currentColor");
+  expect(icon({ grid: 24, name: "caret" }).getAttribute("stroke")).toBe("none");
+});
+
+test("icons keeps 1.6.0's shape: every value a 16-grid path", () => {
+  const asString: (name: IconName) => string = (name) => icons[name];
+  for (const name of Object.keys(icons) as IconName[]) expect(typeof asString(name)).toBe("string");
 });
 
 test("scrollFade marks the edges that have more to scroll", () => {

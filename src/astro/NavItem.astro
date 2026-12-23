@@ -1,0 +1,33 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "./Icon.astro";
+import type { SidebarLink } from "./nav.js";
+
+type Props = HTMLAttributes<"li"> & SidebarLink & { current?: boolean; soonLabel?: string | undefined; newTabLabel?: string | undefined };
+
+const { label, icon, href, external = false, current = false, soonLabel = "Soon", newTabLabel = "(opens in a new tab)", ...rest } = Astro.props;
+---
+
+<li {...rest}>
+  {
+    href === undefined ? (
+      <span class="hv-nav-item" aria-disabled="true">
+        <Icon grid={24} name={icon} />
+        <span>{label}</span>
+        <span class="hv-nav-soon">{soonLabel}</span>
+      </span>
+    ) : external ? (
+      <a class="hv-nav-item" href={href} target="_blank" rel="noreferrer">
+        <Icon grid={24} name={icon} />
+        <span>{label}</span>
+        <Icon grid={24} name="external" class="hv-nav-trailing" />
+        <span class="hv-visually-hidden">{newTabLabel}</span>
+      </a>
+    ) : (
+      <a class="hv-nav-item" href={href} aria-current={current ? "page" : undefined}>
+        <Icon grid={24} name={icon} />
+        <span>{label}</span>
+      </a>
+    )
+  }
+</li>

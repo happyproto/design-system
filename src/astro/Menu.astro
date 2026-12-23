@@ -1,7 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import Icon from "./Icon.astro";
-import type { IconName } from "../behaviors/icons.js";
+import { iconProps, type IconRef } from "../behaviors/icons.js";
 import { uid } from "./uid.js";
 
 export interface MenuItem {
@@ -17,7 +17,7 @@ export interface MenuItem {
   /** A quieter second line. */
   detail?: string;
   muted?: boolean;
-  icon?: IconName;
+  icon?: IconRef;
 }
 
 export interface MenuSeparator {
@@ -32,7 +32,7 @@ export type MenuAppearance = "button" | "primary" | "well" | "icon";
 interface Props extends HTMLAttributes<"div"> {
   label: string;
   items: MenuEntry[];
-  icon?: IconName;
+  icon?: IconRef;
   appearance?: MenuAppearance;
   /** Full width, as a form field showing its choice. */
   fill?: boolean;
@@ -67,17 +67,17 @@ const named = appearance === "icon" ? label : undefined;
   >
     {
       appearance === "icon" ? (
-        <Icon name={icon ?? "menu"} />
+        <Icon {...iconProps(icon ?? "menu")} />
       ) : appearance === "well" ? (
         <>
-          {icon && <Icon name={icon} />}
+          {icon && <Icon {...iconProps(icon)} />}
           <span class="hv-well-label">{label}</span>
           <Icon name="chevron-down" />
         </>
       ) : (
         <>
           <span class="hv-button-body">
-            {icon && <Icon name={icon} />}
+            {icon && <Icon {...iconProps(icon)} />}
             <span>{label}</span>
           </span>
           <span class="hv-button-split" aria-hidden="true">
@@ -103,7 +103,7 @@ const named = appearance === "icon" ? label : undefined;
               aria-disabled={entry.disabled ? "true" : undefined}
               class:list={["hv-menu-item", { "hv-menu-item--danger": entry.tone === "danger", "hv-menu-item--muted": entry.muted }]}
             >
-              {entry.icon && <Icon name={entry.icon} />}
+              {entry.icon && <Icon {...iconProps(entry.icon)} />}
               {entry.detail ? (
                 <span class="hv-menu-item-text">
                   <span>{entry.label}</span>
