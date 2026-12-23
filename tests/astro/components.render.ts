@@ -12,12 +12,15 @@ import SiteFooter from "../../src/astro/SiteFooter.astro";
 import SiteHeader from "../../src/astro/SiteHeader.astro";
 import SiteSection from "../../src/astro/SiteSection.astro";
 import ThemeSwitch from "../../src/astro/ThemeSwitch.astro";
-import { glyph, ICON_ATTRS, icons, icons24 } from "../../src/behaviors/icons.js";
+import { glyph, ICON_ATTRS, icons, icons24, type Icon24Name } from "../../src/behaviors/icons.js";
 
 let container: AstroContainer;
 beforeAll(async () => {
   container = await AstroContainer.create();
 });
+
+/** HappyProto's page glyphs, ported from its dashboard. */
+const pageGlyphs = ["stack", "bars", "globe", "deploy", "card", "bell", "line"] as const satisfies readonly Icon24Name[];
 
 const render = (component: Parameters<AstroContainer["renderToString"]>[0], options?: Parameters<AstroContainer["renderToString"]>[1]) =>
   container.renderToString(component, options);
@@ -107,6 +110,15 @@ test("PageHeader puts a list page's glyph in its h1, and its actions beside the 
   expect(html).not.toContain("hv-page-header-subtitle");
 });
 
+test("PageHeader draws each of HappyProto's page glyphs before its title", async () => {
+  for (const name of pageGlyphs) {
+    const html = await render(PageHeader, { props: { title: "Page", icon: { grid: 24, name } } });
+    const heading = html.match(/<h1 class="hv-page-header-title">(.*?)<\/h1>/s)?.[1] ?? "";
+    expect(heading).toMatch(/^<svg class="hv-icon"[^>]* viewBox="0 0 24 24"/);
+    expect(heading).toContain(`<path d="${icons24[name]}"></path></svg>Page`);
+  }
+});
+
 test("PageHeader's detail page has a mono title, a subtitle with what follows it, and what goes under them", async () => {
   const html = await render(PageHeader, {
     props: { variant: "detail", title: "Score", subtitle: "games.example.score", titleProps: { "data-slot": "title" }, hidden: true, "data-page": "lexicon" },
@@ -186,6 +198,15 @@ describe("icons on their own grid", () => {
     expect(await render(Icon, { props: { grid: 24, name: "more" } })).toContain('stroke-width="3"');
     const solid = await render(Icon, { props: { grid: 24, name: "caret" } });
     expect(solid).toContain('fill="currentColor" stroke="none"');
+  });
+
+  test("HappyProto's page glyphs draw on the 24 grid at its 1.75 stroke", async () => {
+    for (const name of pageGlyphs) {
+      const html = await render(Icon, { props: { grid: 24, name } });
+      expect(html).toContain('viewBox="0 0 24 24"');
+      expect(html).toContain('fill="none" stroke="currentColor" stroke-width="1.75"');
+      expect(html).toContain(`<path d="${icons24[name]}">`);
+    }
   });
 
   test("a name in both sets draws the set it comes from", async () => {
