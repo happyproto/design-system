@@ -1,6 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import CopyButton from "./CopyButton.astro";
+import { uid } from "./uid.js";
 
 export type LineMark = "error" | "warning";
 
@@ -17,12 +18,13 @@ interface Props extends HTMLAttributes<"figure"> {
 const { code, label, marks = {}, copyLabel, class: extra, ...rest } = Astro.props;
 const text = code.replace(/\n$/, "");
 const lines = text.split("\n");
+const labelId = uid("code");
 ---
 
 <figure class:list={["hv-code", extra]} {...rest}>
   <figcaption class="hv-code-head">
-    <span>{label}</span>
+    <span id={labelId}>{label}</span>
     {copyLabel && <CopyButton value={text} label={copyLabel} />}
   </figcaption>
-  <pre tabindex="0"><code>{lines.map((line, i) => <span class="hv-code-line" data-mark={marks[i + 1]}><span class="hv-code-gutter" aria-hidden="true">{i + 1}</span>{line}</span>)}</code></pre>
+  <pre tabindex="0" aria-labelledby={labelId}><code>{lines.map((line, i) => <span class="hv-code-line" data-mark={marks[i + 1]}><span class="hv-code-gutter" aria-hidden="true">{i + 1}</span>{line}</span>)}</code></pre>
 </figure>

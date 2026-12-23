@@ -2,6 +2,7 @@
 import type { HTMLAttributes } from "astro/types";
 import Icon from "./Icon.astro";
 import type { ViewMode } from "../behaviors/view-toggle.js";
+import init from "../behaviors/view-toggle-init.js?url&no-inline";
 
 interface Props extends Omit<HTMLAttributes<"button">, "type"> {
   /** Names the list, and keys its kept view. */
@@ -45,6 +46,7 @@ const name = value === "table" ? cardsLabel : tableLabel;
   <Icon grid={24} name="table" data-icon="list" />
   <Icon grid={24} name="cards" data-icon="table" />
 </button>
+<script is:inline src={init}></script>
 
 <script>
   import { onPage, tooltips, viewToggles } from "../behaviors/index.js";

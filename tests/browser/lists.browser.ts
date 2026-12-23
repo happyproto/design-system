@@ -106,7 +106,7 @@ for (const colorScheme of ["dark", "light"] as const) {
         const td = document.querySelector(".hv-table--stack td");
         return td ? [getComputedStyle(td).display, getComputedStyle(td, "::before").content] : [];
       });
-      expect(cell).toEqual(["grid", '"nsid"']);
+      expect(cell).toEqual(["grid", '"nsid" / ""']);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
     });
 
@@ -133,4 +133,37 @@ test("the theme switch shows the stored choice as soon as it's parsed", async ({
   await page.route("**/*.js", (route) => (route.request().url().includes("theme-switch-init") ? route.continue() : route.abort()));
   await page.goto("/");
   await expect(page.locator('[data-hv-theme-switch] input[value="light"]').first()).toBeChecked();
+});
+
+test("the view toggle shows the kept view before the page's scripts run", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => localStorage.setItem("hv.view.lexicons", "table"));
+  await page.route("**/*.js", (route) => (route.request().url().includes("view-toggle-init") ? route.continue() : route.abort()));
+  await page.goto("/shell/lexicons/");
+  await expect(page.locator("#lexicon-view")).toHaveAttribute("data-view", "table");
+  await expect(page.locator("[data-hv-view-toggle]")).toHaveAttribute("aria-label", "Show lexicons as cards");
+});
+
+test("a site's own rule still places the header's actions between 640 and 800px", async ({ page }) => {
+  await page.setViewportSize({ width: 720, height: 800 });
+  await page.goto("/");
+  await page.addStyleTag({ content: ".hv-root .hv-site-nav + .hv-site-actions { margin-left: auto; }" });
+  const gap = await page.evaluate(() => {
+    const inner = document.querySelector(".hv-site-header-inner");
+    const actions = document.querySelector(".hv-site-actions");
+    if (!inner || !actions) return NaN;
+    return Math.round(inner.getBoundingClientRect().right - parseFloat(getComputedStyle(inner).paddingRight) - actions.getBoundingClientRect().right);
+  });
+  expect(gap).toBe(0);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector(".hv-site-actions") ?? document.body).marginLeft)).not.toBe("0px");
+});
+
+test("a stacked table reads its labels once", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem("hv.view.lexicons", "table"));
+  await page.goto("/shell/lexicons/");
+  const cell = page.getByRole("cell", { name: "query" }).first();
+  await expect(cell).toBeVisible();
+  const snapshot = await page.locator(".hv-table--stack tbody tr").first().ariaSnapshot();
+  expect(snapshot).not.toContain("nsid");
 });

@@ -22,6 +22,8 @@ interface Props extends Omit<HTMLAttributes<"dialog">, "title"> {
   cancel?: string | false;
   /** A danger confirm, and the dialog opens on Cancel so Enter can't destroy by reflex. */
   tone?: "default" | "danger";
+  /** What describes a dialog: its body, or nothing, for a form that would otherwise be read out whole. */
+  description?: "body" | "none";
 }
 
 const {
@@ -34,19 +36,21 @@ const {
   confirm,
   cancel = "Cancel",
   tone = "default",
+  description = "body",
   class: extra,
   ...rest
 } = Astro.props;
 const titleId = `${id}-title`;
 const bodyId = `${id}-body`;
 const body = variant === "dialog" && Astro.slots.has("default");
+const described = body && description === "body";
 ---
 
 <dialog
   id={id}
   class:list={["hv-dialog", { "hv-dialog--wide": size === "wide" }, extra]}
   aria-labelledby={titleId}
-  aria-describedby={body ? bodyId : undefined}
+  aria-describedby={described ? bodyId : undefined}
   data-hv-dialog={variant}
   data-hv-static={dismiss === "any" ? undefined : ""}
   closedby={dismiss === "none" ? "none" : undefined}

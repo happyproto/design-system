@@ -38,6 +38,7 @@ describe("ViewToggle", () => {
       /^<button type="button" class="hv-icon-button hv-icon-button--secondary" aria-label="Show lexicons as a table" aria-controls="lexicon-list" data-tooltip="Show lexicons as a table" data-hv-view-toggle="lexicons" data-view="list" data-label-list="Show lexicons as a table" data-label-table="Show lexicons as cards">/,
     );
     expect(html).toMatch(/<svg[^>]*data-icon="list"[^>]*>.*<svg[^>]*data-icon="table"/);
+    expect(html).toMatch(/<\/button><script src="[^"]*view-toggle-init\.js[^"]*"><\/script>/);
   });
 
   test("starts as a table when told to", async () => {
@@ -97,9 +98,10 @@ describe("ListFilters", () => {
 describe("CodeBlock", () => {
   test("numbers its lines, marks the ones it's told to, and escapes the code", async () => {
     const html = await render(CodeBlock, { props: { label: "lexicon.json", code: '{\n  "a": "<b>"\n}\n', marks: { 2: "error" } } });
-    expect(html).toMatch(/^<figure class="hv-code"><figcaption class="hv-code-head"><span>lexicon.json<\/span><\/figcaption>/);
+    const id = /<span id="(code-[^"]+)">lexicon.json<\/span>/.exec(html)?.[1];
+    expect(html).toMatch(/^<figure class="hv-code"><figcaption class="hv-code-head"><span id="code-[^"]+">lexicon.json<\/span><\/figcaption>/);
     expect(html).toContain(
-      '<pre tabindex="0"><code><span class="hv-code-line"><span class="hv-code-gutter" aria-hidden="true">1</span>{</span><span class="hv-code-line" data-mark="error"><span class="hv-code-gutter" aria-hidden="true">2</span>  &quot;a&quot;: &quot;&lt;b&gt;&quot;</span><span class="hv-code-line"><span class="hv-code-gutter" aria-hidden="true">3</span>}</span></code></pre>',
+      `<pre tabindex="0" aria-labelledby="${id}"><code><span class="hv-code-line"><span class="hv-code-gutter" aria-hidden="true">1</span>{</span><span class="hv-code-line" data-mark="error"><span class="hv-code-gutter" aria-hidden="true">2</span>  &quot;a&quot;: &quot;&lt;b&gt;&quot;</span><span class="hv-code-line"><span class="hv-code-gutter" aria-hidden="true">3</span>}</span></code></pre>`,
     );
   });
 
@@ -113,5 +115,6 @@ describe("CodeBlock", () => {
 test("CopyButton carries its value, its name, and a live region for Copied", async () => {
   const html = await render(CopyButton, { props: { value: "did:plc:x", label: "Copy the DID" } });
   expect(html).toMatch(/^<span class="hv-copy"><button type="button" class="hv-icon-button hv-icon-button--ghost hv-icon-button--sm" aria-label="Copy the DID" data-tooltip="Copy the DID" data-hv-copy="did:plc:x">/);
-  expect(html).toContain('<span class="hv-visually-hidden" aria-live="polite" data-hv-copy-said data-copied-text="Copied"></span>');
+  expect(html).toContain(`<span class="hv-visually-hidden" aria-live="polite" data-hv-copy-said data-copied-text="Copied" data-failed-text="Couldn't copy"></span>`);
+  expect(html).toMatch(/<svg[^>]*data-icon="failed"/);
 });

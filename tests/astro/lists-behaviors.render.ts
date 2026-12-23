@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, test, vi } from "vitest";
+import "../../src/behaviors/view-toggle-init.js";
+import viewInit from "../../src/behaviors/view-toggle-init.js?raw";
 import {
   activeFilters,
   applyList,
@@ -109,6 +111,23 @@ describe("viewToggles", () => {
       { list: "jobs", view: "table" },
       { list: "jobs", view: "list" },
     ]);
+  });
+
+  test("its init script shows the kept view as soon as it runs, and again after a swap", () => {
+    localStorage.setItem("hv.view.jobs", "table");
+    render();
+    const listen = vi.spyOn(document, "addEventListener");
+    new Function(viewInit)();
+    expect($("toggle").dataset["view"]).toBe("table");
+    expect($("list").dataset["view"]).toBe("table");
+    expect($("toggle").getAttribute("aria-label")).toBe("Show jobs as cards");
+    expect(listen).not.toHaveBeenCalled();
+    localStorage.setItem("hv.view.jobs", "list");
+    render();
+    $("toggle").dataset["view"] = "table";
+    document.dispatchEvent(new Event("astro:after-swap"));
+    expect($("toggle").dataset["view"]).toBe("list");
+    expect($("list").dataset["view"]).toBe("list");
   });
 
   test("shows the kept view when it binds, and ignores a value it doesn't know", () => {
@@ -275,6 +294,34 @@ describe("copyButtons", () => {
     await vi.advanceTimersByTimeAsync(COPIED_MS);
     expect($("copy").hasAttribute("data-copied")).toBe(false);
     expect($("said").textContent).toBe("");
+    vi.unstubAllGlobals();
+  });
+
+  const failing = `<span class="hv-copy"><button type="button" id="copy" data-hv-copy="x"></button><span id="said" aria-live="polite" data-hv-copy-said data-copied-text="Copied" data-failed-text="Couldn't copy"></span></span>`;
+
+  test("shows that it failed and says so when the clipboard refuses", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("navigator", { clipboard: { writeText: () => Promise.reject(new Error("denied")) } });
+    document.body.innerHTML = failing;
+    bind(copyButtons());
+    $("copy").click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect($("copy").hasAttribute("data-failed")).toBe(true);
+    expect($("copy").hasAttribute("data-copied")).toBe(false);
+    expect($("said").textContent).toBe("Couldn't copy");
+    await vi.advanceTimersByTimeAsync(COPIED_MS);
+    expect($("copy").hasAttribute("data-failed")).toBe(false);
+    expect($("said").textContent).toBe("");
+    vi.unstubAllGlobals();
+  });
+
+  test("shows that it failed where there's no clipboard", () => {
+    vi.stubGlobal("navigator", {});
+    document.body.innerHTML = failing;
+    bind(copyButtons());
+    $("copy").click();
+    expect($("copy").hasAttribute("data-failed")).toBe(true);
+    expect($("said").textContent).toBe("Couldn't copy");
     vi.unstubAllGlobals();
   });
 });

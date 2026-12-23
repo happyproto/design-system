@@ -54,16 +54,27 @@ export function onPage(setup: Setup): void {
   if (state.loaded) run(state, setup);
 }
 
-const visible = new Map<string, Map<(element: Element) => Cleanup | void, Setup>>();
+type VisibleSetup = (element: Element) => Cleanup | void;
+
+const VISIBLE = Symbol.for("happyui:visible");
+
+function visible(): Map<string, Map<VisibleSetup, Setup>> {
+  const existing: unknown = Reflect.get(globalThis, VISIBLE);
+  if (existing instanceof Map) return existing;
+  const created = new Map<string, Map<VisibleSetup, Setup>>();
+  Reflect.set(globalThis, VISIBLE, created);
+  return created;
+}
 
 /**
  * Runs `setup` for each element matching `selector` the first time it comes
  * into view, on every page as `onPage` does, and its cleanup before the next
  * swap. Without IntersectionObserver it runs at once.
  */
-export function onVisible(selector: string, setup: (element: Element) => Cleanup | void, options?: IntersectionObserverInit): void {
-  const bySetup = visible.get(selector) ?? new Map<(element: Element) => Cleanup | void, Setup>();
-  visible.set(selector, bySetup);
+export function onVisible(selector: string, setup: VisibleSetup, options?: IntersectionObserverInit): void {
+  const bySelector = visible();
+  const bySetup = bySelector.get(selector) ?? new Map<VisibleSetup, Setup>();
+  bySelector.set(selector, bySetup);
   const existing = bySetup.get(setup);
   if (existing) return onPage(existing);
   const page: Setup = () => {

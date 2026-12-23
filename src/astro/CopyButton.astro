@@ -6,17 +6,19 @@ interface Props {
   /** Its name: what it copies. */
   label: string;
   copiedText?: string;
+  failedText?: string;
 }
 
-const { value, label, copiedText = "Copied" } = Astro.props;
+const { value, label, copiedText = "Copied", failedText = "Couldn't copy" } = Astro.props;
 ---
 
 <span class="hv-copy">
   <button type="button" class="hv-icon-button hv-icon-button--ghost hv-icon-button--sm" aria-label={label} data-tooltip={label} data-hv-copy={value}>
     <Icon grid={24} name="copy" data-icon="copy" />
     <Icon grid={24} name="check" data-icon="copied" />
+    <Icon grid={24} name="alert" data-icon="failed" />
   </button>
-  <span class="hv-visually-hidden" aria-live="polite" data-hv-copy-said data-copied-text={copiedText}></span>
+  <span class="hv-visually-hidden" aria-live="polite" data-hv-copy-said data-copied-text={copiedText} data-failed-text={failedText}></span>
 </span>
 
 <script>
