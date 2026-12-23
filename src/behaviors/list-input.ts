@@ -26,7 +26,6 @@ export const listItems = (list: HTMLElement): string[] => inputsOf(list).map((in
 const separatorsOf = (list: HTMLElement) =>
   (list.dataset["split"] ?? "newline comma space").split(" ").filter((s): s is ListSeparator => s in PATTERNS);
 
-/** Names, placeholders and remove buttons follow each row's place and value. */
 function label(list: HTMLElement): void {
   const inputs = inputsOf(list);
   const name = list.dataset["name"];

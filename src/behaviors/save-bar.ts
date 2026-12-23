@@ -135,7 +135,6 @@ function show(bar: Bar, next: SaveState): void {
   }
 }
 
-/** Recounts a form's changes against its saved values. */
 function track(bar: Bar): void {
   const form = formOf(bar);
   if (!form) return;
