@@ -67,21 +67,25 @@ test("a container-stacked table stacks by its column's width, not the viewport's
 });
 
 for (const [parent, style] of [
+  ["a block", "display: block"],
   ["a flex row", "display: flex"],
   ["a column aligned to the start", "display: flex; flex-direction: column; align-items: start"],
 ] as const) {
-  test(`a container-stacked table's wrap fills ${parent}`, async ({ page }) => {
+  test(`a container-stacked table's wrap fills ${parent}, inside its own margins`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
     const widths = await page.evaluate((style) => {
-      const wrap = document.querySelector(".hv-table--stack-container")?.parentElement;
+      const wrap = document.querySelector<HTMLElement>(".hv-table--stack-container")?.parentElement;
       const box = document.createElement("div");
       box.style.cssText = style;
       wrap?.before(box);
-      if (wrap) box.append(wrap);
+      if (wrap) {
+        wrap.style.marginInline = "12px";
+        box.append(wrap);
+      }
       return [wrap, box].map((el) => Math.round(el?.getBoundingClientRect().width ?? NaN));
     }, style);
-    expect(widths[0]).toBe(widths[1]);
+    expect(widths[0]).toBe(widths[1]! - 24);
     expect(await page.evaluate(() => getComputedStyle(document.querySelector(".hv-table--stack-container td") ?? document.body).display)).toBe("table-cell");
   });
 }

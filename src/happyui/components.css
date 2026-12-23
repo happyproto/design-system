@@ -546,10 +546,26 @@
 
 /* The same, when the table's hv-table-wrap, or another container named
  * hv-table, is 40rem wide or less. A container doesn't size to its content,
- * so the wrap takes its parent's width. */
+ * so the wrap fills its parent, margins included. */
 .hv-table-wrap:has(> .hv-table--stack-container) {
   container: hv-table / inline-size;
   inline-size: 100%;
+}
+/* Each in its own block, so a minifier can't fold them into the last. */
+@supports (inline-size: -webkit-fill-available) {
+  .hv-table-wrap:has(> .hv-table--stack-container) {
+    inline-size: -webkit-fill-available;
+  }
+}
+@supports (inline-size: -moz-available) {
+  .hv-table-wrap:has(> .hv-table--stack-container) {
+    inline-size: -moz-available;
+  }
+}
+@supports (inline-size: stretch) {
+  .hv-table-wrap:has(> .hv-table--stack-container) {
+    inline-size: stretch;
+  }
 }
 @container hv-table (max-width: 40rem) {
   .hv-table--stack-container thead {
