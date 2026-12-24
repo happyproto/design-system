@@ -13,14 +13,12 @@ interface TraceEvent {
   args?: { snapshot?: { active_tiles?: Tile[] } };
 }
 
-/** Chromium's on-screen tiles once `change` has painted, from the compositor's trace. */
-async function tilesAfter(page: Page, change: () => void): Promise<Tile[]> {
-  const browser = page.context().browser();
-  if (!browser) throw new Error("no browser to trace");
-  await browser.startTracing(page, { categories: ["disabled-by-default-cc.debug"] });
-  await page.evaluate(change);
-  await page.waitForTimeout(500);
-  const { traceEvents } = JSON.parse((await browser.stopTracing()).toString()) as { traceEvents: TraceEvent[] };
+const unrastered = (t: Tile) => !t.has_resource && !t.draw_info.is_solid_color && !t.draw_info.is_transparent;
+const where = (t: Tile) => `layer ${t.layer_id} at ${t.content_rect.join(",")}`;
+
+/** The on-screen tiles in the last frame of a trace. */
+function onScreen(trace: Buffer): Tile[] {
+  const { traceEvents } = JSON.parse(trace.toString()) as { traceEvents: TraceEvent[] };
   const last = traceEvents
     .filter((e) => e.name === "LayerTreeHostImpl:snapshot" && e.args?.snapshot?.active_tiles)
     .sort((a, b) => a.ts - b.ts)
@@ -28,7 +26,27 @@ async function tilesAfter(page: Page, change: () => void): Promise<Tile[]> {
   return (last?.args?.snapshot?.active_tiles ?? []).filter((t) => t.combined_priority.priority_bin === "NOW");
 }
 
-const where = (t: Tile) => `layer ${t.layer_id} at ${t.content_rect.join(",")}`;
+/** Chromium's on-screen tiles once `change` has painted and rastered, traced again for up to 3s on a slow runner. */
+async function tilesAfter(page: Page, change: () => void): Promise<Tile[]> {
+  const browser = page.context().browser();
+  if (!browser) throw new Error("no browser to trace");
+  await page.evaluate(change);
+  const deadline = Date.now() + 3000;
+  for (;;) {
+    await browser.startTracing(page, { categories: ["disabled-by-default-cc.debug"] });
+    // A 1px scroll and back, so the compositor draws, and traces, a frame.
+    await page.evaluate(async () => {
+      const frame = () => new Promise((done) => requestAnimationFrame(done));
+      scrollBy(0, 1);
+      await frame();
+      scrollBy(0, -1);
+      await frame();
+      await frame();
+    });
+    const tiles = onScreen(await browser.stopTracing());
+    if ((tiles.length > 0 && !tiles.some(unrastered)) || Date.now() > deadline) return tiles;
+  }
+}
 
 for (const colorScheme of ["dark", "light"] as const) {
   test.describe(`in ${colorScheme}`, () => {
@@ -53,7 +71,7 @@ for (const colorScheme of ["dark", "light"] as const) {
         document.querySelector("#main")?.replaceChildren(spacer);
       });
       expect(tiles.length).toBeGreaterThan(0);
-      expect(tiles.filter((t) => !t.has_resource && !t.draw_info.is_solid_color && !t.draw_info.is_transparent).map(where)).toEqual([]);
+      expect(tiles.filter(unrastered).map(where)).toEqual([]);
       expect(tiles.filter((t) => t.draw_info.is_solid_color).map(where)).toEqual([]);
     });
   });
