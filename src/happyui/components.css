@@ -1155,7 +1155,8 @@ svg.hv-logotype {
   place-items: center;
   min-height: 100vh;
   padding: var(--hv-space-8) var(--hv-space-4);
-  background: var(--hv-bg);
+  /* As .hv-root's (base.css). */
+  background: var(--hv-bg) linear-gradient(transparent, transparent);
 }
 .hv-gate-column {
   display: grid;
