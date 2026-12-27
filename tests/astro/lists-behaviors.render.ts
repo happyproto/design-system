@@ -301,9 +301,64 @@ describe("copyButtons", () => {
 
   const failing = `<span class="hv-copy"><button type="button" id="copy" data-hv-copy="x"></button><span id="said" aria-live="polite" data-hv-copy-said data-copied-text="Copied" data-failed-text="Couldn't copy"></span></span>`;
 
-  test("shows that it failed and says so when the clipboard refuses", async () => {
+  const answer = (value: Promise<string>) =>
+    document.addEventListener("hv-copy", (event) => (event.detail.value = value), { once: true });
+
+  const selecting = (copies: boolean) => {
+    const copied: (string | undefined)[] = [];
+    const execCommand = vi.fn((command: string) => {
+      copied.push(command === "copy" ? document.querySelector<HTMLTextAreaElement>(".hv-copy textarea")?.value : undefined);
+      return copies;
+    });
+    Object.defineProperty(document, "execCommand", { value: execCommand, configurable: true });
+    bound.push(() => Reflect.deleteProperty(document, "execCommand"));
+    return copied;
+  };
+
+  test("copies from a selection when the clipboard refuses, keeping focus on the button", async () => {
     vi.useFakeTimers();
     vi.stubGlobal("navigator", { clipboard: { writeText: () => Promise.reject(new Error("denied")) } });
+    const copied = selecting(true);
+    document.body.innerHTML = failing;
+    bind(copyButtons());
+    $("copy").focus();
+    $("copy").click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(copied).toEqual(["x"]);
+    expect(document.querySelector("textarea")).toBeNull();
+    expect(document.activeElement).toBe($("copy"));
+    expect($("copy").hasAttribute("data-copied")).toBe(true);
+    expect($("said").textContent).toBe("Copied");
+    vi.unstubAllGlobals();
+  });
+
+  test("copies from a selection within the press when there is no clipboard", () => {
+    vi.stubGlobal("navigator", {});
+    const copied = selecting(true);
+    document.body.innerHTML = failing;
+    bind(copyButtons());
+    $("copy").click();
+    expect(copied).toEqual(["x"]);
+    expect($("copy").hasAttribute("data-copied")).toBe(true);
+    vi.unstubAllGlobals();
+  });
+
+  test("without a clipboard, fails promised text rather than copy it late", async () => {
+    vi.stubGlobal("navigator", {});
+    const copied = selecting(true);
+    document.body.innerHTML = failing;
+    bind(copyButtons());
+    answer(Promise.resolve("# Install"));
+    $("copy").click();
+    expect(copied).toEqual([]);
+    expect($("copy").hasAttribute("data-failed")).toBe(true);
+    vi.unstubAllGlobals();
+  });
+
+  test("shows that it failed and says so when the clipboard and the selection both refuse", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("navigator", { clipboard: { writeText: () => Promise.reject(new Error("denied")) } });
+    selecting(false);
     document.body.innerHTML = failing;
     bind(copyButtons());
     $("copy").click();
@@ -316,9 +371,6 @@ describe("copyButtons", () => {
     expect($("said").textContent).toBe("");
     vi.unstubAllGlobals();
   });
-
-  const answer = (value: Promise<string>) =>
-    document.addEventListener("hv-copy", (event) => (event.detail.value = value), { once: true });
 
   test("copies what an hv-copy listener promises, as a ClipboardItem within the press", async () => {
     vi.useFakeTimers();

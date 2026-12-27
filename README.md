@@ -320,7 +320,7 @@ import ThemeScript from "@happyview/design-system/astro/ThemeScript.astro";
 | `ListControls` | A list's sort field, its direction, and Filters, for `id`: `sorts`, `sort`, `descending`, and `filters`. The labels are props. |
 | `ListFilters` | The panel Filters opens, for the same `id`: a menu for each `choice` filter, and two ends for each `dates` or `numbers` range, then Clear filters |
 | `CodeBlock` | Read-only code with numbered lines under a head naming it, which also names the scrolling code. `marks` marks lines by number; `copyLabel` adds a copy button. |
-| `CopyButton` | An icon button that copies its `value`, then shows a check and says Copied (`copiedText`). For text the page has to fetch, leave `value` out and answer its `hv-copy` event; it shows a spinner while it waits, for `wait` milliseconds at most (10 seconds unless set). With nothing to copy, with text that comes later than that, or where the clipboard refuses or there is none, it shows a warning and says Couldn't copy (`failedText`). |
+| `CopyButton` | An icon button that copies its `value`, then shows a check and says Copied (`copiedText`). For text the page has to fetch, leave `value` out and answer its `hv-copy` event; it shows a spinner while it waits, for `wait` milliseconds at most (10 seconds unless set). Where the clipboard refuses its `value` or there is none, it copies from a selection instead. With nothing to copy, with text that comes later than that, or where that fails too, it shows a warning and says Couldn't copy (`failedText`). |
 
 The frame classes go on the page itself: `hv-site` on `<body>` makes a
 full-height column, `hv-site-main` is the content between the header and the
@@ -348,6 +348,11 @@ same markup, so it looks and behaves the same as the component would:
   import { fill } from "@happyview/design-system/behaviors";
   list.append(fill(row, { name: item.name, state: item.state }));
   ```
+
+  A component with a behaviour, such as `CopyButton`, brings the script that
+  binds it inside its markup. Cloned from a `<template>`, that script doesn't
+  run in Firefox after a `ClientRouter` navigation, so bind the behaviour on the
+  page as well: `onPage(copyButtons)`.
 
 - **Icons** come from `icon(name)` or `icon({ grid: 24, name })`, which build
   the same `<svg>` the `Icon` component renders.
@@ -412,7 +417,7 @@ components, and a git dependency needs no build step.
 | `viewToggles(root?)` | A `[data-hv-view-toggle]` press switches its list between `list` and `table`, keeps the choice under `viewKey(list)` (`hv.view.<list>`), sets `data-view` on the element it controls, and fires `hv-view-change` with `{ list, view }`. |
 | `listControls(root?)` | Each change to a list's sort, direction, or filters updates their labels and fires `hv-list-change` on the controls with `{ list, state }`. `readList(id)` reads the state; `setListState(id, state)` puts one in without firing. |
 | `applyList(items, state, sorts, filters, tieBreak)` | The items that pass every filter, sorted, with missing values last; `passes()` and `activeFilters()` are its parts. |
-| `copyButtons(root?)` | A `[data-hv-copy]` press copies its value, then shows `data-copied`, or `data-failed` if the copy fails, for `COPIED_MS`. It first sends a bubbling `hv-copy` event; a listener that sets `event.detail.value` to a `Promise<string>` has that copied instead, with the button `aria-busy` until it settles. It waits `data-hv-copy-wait` milliseconds at most, or `COPY_WAIT_MS` (10 seconds), and a slower source fails at that limit. An empty value, fixed or promised, fails rather than emptying the clipboard. |
+| `copyButtons(root?)` | A `[data-hv-copy]` press copies its value, then shows `data-copied`, or `data-failed` if the copy fails, for `COPIED_MS`. It first sends a bubbling `hv-copy` event; a listener that sets `event.detail.value` to a `Promise<string>` has that copied instead, with the button `aria-busy` until it settles. It waits `data-hv-copy-wait` milliseconds at most, or `COPY_WAIT_MS` (10 seconds), and a slower source fails at that limit. An empty value, fixed or promised, fails rather than emptying the clipboard. A fixed value the clipboard refuses, or that has no clipboard to go to, is copied from a selection instead. |
 | `pickMenuItem(menu, value)` | Checks a menu's radio item by value, as a choice from its list would. |
 | `fill(template, values)`, `icon(ref)`, `glyph(ref)` | Browser rendering, above. `glyph()` gives an icon's `<svg>` attributes and path; `iconProps(ref)` gives the `Icon` props for an `IconRef`. |
 
