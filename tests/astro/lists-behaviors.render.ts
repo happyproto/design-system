@@ -343,6 +343,22 @@ describe("copyButtons", () => {
     vi.unstubAllGlobals();
   });
 
+  test("selects all of the text to copy, then puts the page's selection back", () => {
+    vi.stubGlobal("navigator", {});
+    const copied = selecting(true);
+    const selected = vi.spyOn(HTMLTextAreaElement.prototype, "setSelectionRange");
+    document.body.innerHTML = `${failing}<p id="text">Selected words</p>`;
+    bind(copyButtons());
+    const range = document.createRange();
+    range.selectNodeContents($("text"));
+    document.getSelection()?.addRange(range);
+    $("copy").click();
+    expect(copied).toEqual(["x"]);
+    expect(selected).toHaveBeenCalledWith(0, 1);
+    expect(document.getSelection()?.toString()).toBe("Selected words");
+    vi.unstubAllGlobals();
+  });
+
   test("without a clipboard, fails promised text rather than copy it late", async () => {
     vi.stubGlobal("navigator", {});
     const copied = selecting(true);

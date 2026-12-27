@@ -88,7 +88,7 @@ test.describe("a code block", () => {
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("# getGame");
   });
 
-  test("without the clipboard API, copies from a selection within the press", async ({ page, context }) => {
+  test("without the clipboard API, copies from a selection within the press, keeping its tooltip", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/shell/scripts/");
     await page.evaluate(() => {
@@ -98,8 +98,22 @@ test.describe("a code block", () => {
     await page.click("[data-hv-copy]");
     await expect(page.locator("[data-hv-copy-said]")).toHaveText("Copied");
     await expect(page.locator("[data-hv-copy]")).toBeFocused();
+    await expect(page.locator(".hv-tooltip")).toBeVisible();
     const copied = await page.evaluate(() => (Reflect.get(window, "kept") as Clipboard).readText());
     expect(copied.startsWith("local game")).toBe(true);
+  });
+
+  test("keeps a hovered button's tooltip when focus leaves it", async ({ page }) => {
+    await page.goto("/shell/scripts/");
+    await page.hover("[data-hv-copy]");
+    await expect(page.locator(".hv-tooltip")).toBeVisible();
+    await page.evaluate(() => {
+      document.querySelector<HTMLElement>("[data-hv-copy]")?.focus();
+      const elsewhere = document.createElement("input");
+      document.body.append(elsewhere);
+      elsewhere.focus({ preventScroll: true });
+    });
+    await expect(page.locator(".hv-tooltip")).toBeVisible();
   });
 
   test("with nothing to copy, says it couldn't and leaves the clipboard alone", async ({ page, context }) => {
