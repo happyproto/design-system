@@ -61,12 +61,15 @@ async function write(clipboard: Clipboard, value: Promise<string>, wait: number)
 
 function copySelected(button: HTMLElement, text: string): Copy {
   const focused = document.activeElement instanceof HTMLElement ? document.activeElement : button;
+  const selection = document.getSelection();
+  const ranges = selection ? Array.from({ length: selection.rangeCount }, (_, i) => selection.getRangeAt(i)) : [];
   const area = document.createElement("textarea");
   area.value = text;
   area.readOnly = true;
   area.className = "hv-visually-hidden";
   button.after(area);
   area.select();
+  area.setSelectionRange(0, text.length);
   try {
     return document.execCommand("copy") ? "copied" : "failed";
   } catch {
@@ -74,6 +77,8 @@ function copySelected(button: HTMLElement, text: string): Copy {
   } finally {
     area.remove();
     focused.focus({ preventScroll: true });
+    selection?.removeAllRanges();
+    for (const range of ranges) selection?.addRange(range);
   }
 }
 

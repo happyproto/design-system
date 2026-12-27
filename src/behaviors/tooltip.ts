@@ -80,7 +80,7 @@ export function tooltips(root: Document | HTMLElement = document): Cleanup {
         },
         focusout(event) {
           const target = tooltipped(event);
-          if (target) hide(target);
+          if (target && !target.matches(":hover")) hide(target);
         },
       }),
       listen(
