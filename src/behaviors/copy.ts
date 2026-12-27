@@ -53,11 +53,28 @@ const inTime = (text: Promise<string>, wait: number): Promise<string> =>
   });
 
 // Safari copies only during the press, so later text goes in as a promised ClipboardItem.
-async function write(clipboard: Clipboard, value: CopyRequest["value"], wait: number): Promise<void> {
-  if (typeof value === "string") return clipboard.writeText(value);
+async function write(clipboard: Clipboard, value: Promise<string>, wait: number): Promise<void> {
   const text = inTime(value, wait).then(filled);
   if (typeof ClipboardItem !== "function") return clipboard.writeText(await text);
   return clipboard.write([new ClipboardItem({ "text/plain": text.then((t) => new Blob([t], { type: "text/plain" })) })]);
+}
+
+function copySelected(button: HTMLElement, text: string): Copy {
+  const focused = document.activeElement instanceof HTMLElement ? document.activeElement : button;
+  const area = document.createElement("textarea");
+  area.value = text;
+  area.readOnly = true;
+  area.className = "hv-visually-hidden";
+  button.after(area);
+  area.select();
+  try {
+    return document.execCommand("copy") ? "copied" : "failed";
+  } catch {
+    return "failed";
+  } finally {
+    area.remove();
+    focused.focus({ preventScroll: true });
+  }
 }
 
 /**
@@ -65,9 +82,10 @@ async function write(clipboard: Clipboard, value: CopyRequest["value"], wait: nu
  * what an `hv-copy` listener promises instead, on the clipboard, then shows
  * its check and says so for `COPIED_MS`. A button waiting on a promise is
  * `aria-busy` for its `data-hv-copy-wait` in milliseconds at most, or
- * `COPY_WAIT_MS`. Where there's nothing to copy, the clipboard refuses, the
- * promise fails or runs out of time, or there is no clipboard, it shows that
- * it failed and says so.
+ * `COPY_WAIT_MS`. Fixed text the clipboard refuses, or that has no clipboard
+ * to go to, is copied from a selection instead. Where there's nothing to copy,
+ * that fails too, or the promise fails or runs out of time, it shows that it
+ * failed and says so.
  */
 export function copyButtons(root: Document | HTMLElement = document): Cleanup {
   return once(root, "copy", () =>
@@ -78,13 +96,22 @@ export function copyButtons(root: Document | HTMLElement = document): Cleanup {
         const value = button?.dataset["hvCopy"];
         if (!button || value === undefined || button.getAttribute("aria-busy") === "true") return;
         const clipboard: Clipboard | undefined = navigator.clipboard;
-        if (!clipboard) return settle(button, "failed");
         const request: CopyRequest = { value };
         button.dispatchEvent(new CustomEvent<CopyRequest>("hv-copy", { bubbles: true, detail: request }));
-        if (request.value === "") return settle(button, "failed");
-        if (typeof request.value !== "string") button.setAttribute("aria-busy", "true");
+        const text = request.value;
+        if (text === "") return settle(button, "failed");
+        if (typeof text === "string") {
+          if (!clipboard) return settle(button, copySelected(button, text));
+          clipboard.writeText(text).then(
+            () => settle(button, "copied"),
+            () => settle(button, copySelected(button, text)),
+          );
+          return;
+        }
+        if (!clipboard) return settle(button, "failed");
+        button.setAttribute("aria-busy", "true");
         const wait = Number(button.dataset["hvCopyWait"]);
-        write(clipboard, request.value, wait > 0 ? wait : COPY_WAIT_MS).then(
+        write(clipboard, text, wait > 0 ? wait : COPY_WAIT_MS).then(
           () => settle(button, "copied"),
           () => settle(button, "failed"),
         );

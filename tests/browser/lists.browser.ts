@@ -88,6 +88,20 @@ test.describe("a code block", () => {
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("# getGame");
   });
 
+  test("without the clipboard API, copies from a selection within the press", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/shell/scripts/");
+    await page.evaluate(() => {
+      Reflect.set(window, "kept", navigator.clipboard);
+      Object.defineProperty(Navigator.prototype, "clipboard", { get: () => undefined, configurable: true });
+    });
+    await page.click("[data-hv-copy]");
+    await expect(page.locator("[data-hv-copy-said]")).toHaveText("Copied");
+    await expect(page.locator("[data-hv-copy]")).toBeFocused();
+    const copied = await page.evaluate(() => (Reflect.get(window, "kept") as Clipboard).readText());
+    expect(copied.startsWith("local game")).toBe(true);
+  });
+
   test("with nothing to copy, says it couldn't and leaves the clipboard alone", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/shell/scripts/");
