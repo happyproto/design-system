@@ -47,7 +47,7 @@
   --hv-chrome: #08090a; /* the top bar and the sidebar */
   --hv-divider: #26292d; /* sidebar dividers, settings row rules */
   --hv-badge: #000000; /* type badges */
-  --hv-badge-fg: #f5f5f5; /* color/fg */
+  --hv-badge-fg: var(--hv-muted); /* DECISION (Trezy, Dec 28): color/fg outweighed danger */
   /* DECISION (Dec 28): the accent badge is a tint like the status badges, so
    * no tone outweighs a more severe one. */
   --hv-badge-accent: #0a242d;
