@@ -47,7 +47,11 @@
   --hv-chrome: #08090a; /* the top bar and the sidebar */
   --hv-divider: #26292d; /* sidebar dividers, settings row rules */
   --hv-badge: #000000; /* type badges */
-  --hv-badge-fg: #f5f5f5; /* color/fg: badges stay black pills in both themes */
+  --hv-badge-fg: #f5f5f5; /* color/fg */
+  /* DECISION (Dec 28): the accent badge is a tint like the status badges, so
+   * no tone outweighs a more severe one. */
+  --hv-badge-accent: #0a242d;
+  --hv-badge-accent-fg: var(--hv-accent);
   --hv-switch-thumb: #2b2b2b;
   /* DECISION (a11y, WCAG 1.4.11): form-control borders need 3:1 against
    * their surface; color/border is 1.3:1. Inputs, selects and textareas only.
@@ -179,6 +183,10 @@
   --hv-danger-surface: #fbe7e5; /* DECISION */
   --hv-success-surface: #e3f2e7; /* DECISION */
   --hv-warning-surface: #fbf0d9; /* DECISION */
+  --hv-badge: #e8eaec; /* DECISION: tints, as the status badges are */
+  --hv-badge-fg: var(--hv-muted);
+  --hv-badge-accent: #dcf1f9;
+  --hv-badge-accent-fg: var(--hv-accent);
   --hv-shadow-pop: 0 8px 24px rgb(0 0 0 / 0.12);
   --hv-chart-1: oklch(0.272 0.049 223.1);
   --hv-chart-2: oklch(0.36 0.075 69.1);
@@ -219,6 +227,10 @@
     --hv-danger-surface: #fbe7e5;
     --hv-success-surface: #e3f2e7;
     --hv-warning-surface: #fbf0d9;
+    --hv-badge: #e8eaec;
+    --hv-badge-fg: var(--hv-muted);
+    --hv-badge-accent: #dcf1f9;
+    --hv-badge-accent-fg: var(--hv-accent);
     --hv-shadow-pop: 0 8px 24px rgb(0 0 0 / 0.12);
     --hv-chart-1: oklch(0.272 0.049 223.1);
     --hv-chart-2: oklch(0.36 0.075 69.1);

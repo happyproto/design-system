@@ -89,6 +89,7 @@ const PAIRS: [string, string][] = [
   ["--hv-primary-fg", "--hv-primary"],
   ["--hv-primary-hover-fg", "--hv-primary-hover"],
   ["--hv-badge-fg", "--hv-badge"],
+  ["--hv-badge-accent-fg", "--hv-badge-accent"],
   ["--hv-success-text", "--hv-success-surface"],
   ["--hv-warning-text", "--hv-warning-surface"],
   ["--hv-danger-text", "--hv-danger-surface"],
@@ -128,6 +129,17 @@ describe("HappyUI contrast (AA)", () => {
           expect(ratio(resolve(theme, series), resolve(theme, bg))).toBeGreaterThanOrEqual(3);
         });
       }
+    }
+  }
+});
+
+describe("HappyUI badge tones", () => {
+  const FILLS = ["--hv-badge", "--hv-badge-accent", "--hv-success-surface", "--hv-warning-surface", "--hv-danger-surface"];
+  for (const [name, theme] of Object.entries(themes)) {
+    for (const fill of FILLS) {
+      test(`${name}: ${fill} is a tint, under 1.3:1 against --hv-surface`, () => {
+        expect(ratio(resolve(theme, fill), resolve(theme, "--hv-surface"))).toBeLessThan(1.3);
+      });
     }
   }
 });
