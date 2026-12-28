@@ -138,6 +138,20 @@ that theme.
 HappyView's favicon, the face, is exported as `happyview/favicon.ico` (16, 32
 and 48px) and `happyview/favicon.png` (32px).
 
+HappyView's logotype, the arched wordmark, is outlined, so it needs no font.
+`happyview/logotype.svg` draws it in `currentColor`, for the `Logotype`
+component, and `happyview/logotype.dark.svg` and `happyview/logotype.light.svg`
+draw it in black and in white, for images:
+
+```astro
+---
+import Logotype from "@happyview/design-system/astro/Logotype.astro";
+import logotype from "@happyview/design-system/happyview/logotype.svg?raw";
+---
+
+<Logotype svg={logotype} alt="HappyView" />
+```
+
 Class names are public API on the same terms as token names (below). A test
 fails the build if `components.css` writes a literal colour or names a token
 that does not exist.

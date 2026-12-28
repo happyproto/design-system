@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import "../../src/happyui.css";
 import onLight from "../../src/assets/logotype.dark.svg";
 import onDark from "../../src/assets/logotype.light.svg";
+import happyviewOnLight from "../../src/assets/happyview/logotype.dark.svg";
+import happyviewOnDark from "../../src/assets/happyview/logotype.light.svg";
 
 const meta: Meta = {
   title: "HappyUI",
@@ -274,6 +276,15 @@ export const Gate: StoryObj = {
         <Button variant="primary">Continue</Button>
       </form>
       <p className="hv-gate-note">A Bluesky account works.</p>
+    </div>
+  ),
+};
+
+export const HappyViewLogotype: StoryObj = {
+  render: () => (
+    <div className="hv-gate-logo">
+      <img className="hv-logotype hv-logotype-on-light" src={happyviewOnLight} alt="HappyView" width="1000" height="684" />
+      <img className="hv-logotype hv-logotype-on-dark" src={happyviewOnDark} alt="HappyView" width="1000" height="684" />
     </div>
   ),
 };

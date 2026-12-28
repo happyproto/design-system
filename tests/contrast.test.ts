@@ -416,12 +416,40 @@ describe("brand mark", () => {
   });
 });
 
+const HAPPYVIEW_LOGOTYPES = {
+  "happyview/logotype.svg": "currentColor",
+  "happyview/logotype.dark.svg": "#000",
+  "happyview/logotype.light.svg": "#fff",
+} as const satisfies Record<string, string>;
+
+const asset = (file: string): string => readFileSync(new URL(`../src/assets/${file}`, import.meta.url), "utf8");
+const pathData = (svg: string): string[] => [...svg.matchAll(/\sd="([^"]+)"/g)].map((m) => m[1]!);
+
 describe("logotype files", () => {
   test("colour every path with a fill attribute, not a style", () => {
-    for (const file of ["logotype.light.svg", "logotype.dark.svg", "logotype.svg"]) {
-      const svg = readFileSync(new URL(`../src/assets/${file}`, import.meta.url), "utf8");
+    for (const file of ["logotype.light.svg", "logotype.dark.svg", "logotype.svg", ...Object.keys(HAPPYVIEW_LOGOTYPES)]) {
+      const svg = asset(file);
       expect(svg, file).not.toContain("style=");
       expect(svg.match(/<path\b[^>]*\sfill="/g)?.length, file).toBe(svg.match(/<path\b/g)?.length);
+    }
+  });
+
+  test("HappyView's draw one outline in one ink each, with no editor metadata or live text", () => {
+    const shapes = pathData(asset("happyview/logotype.svg"));
+    expect(shapes.length).toBeGreaterThan(0);
+    for (const [file, ink] of Object.entries(HAPPYVIEW_LOGOTYPES)) {
+      const svg = asset(file);
+      expect(svg, file).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="\d+(\.\d+)?" height="\d+(\.\d+)?" viewBox="0 0 [\d.]+ [\d.]+">/);
+      expect(svg, file).not.toMatch(/inkscape|sodipodi|<text|<metadata|font-family|transform=|\sid="/);
+      expect(new Set([...svg.matchAll(/\sfill="([^"]+)"/g)].map((m) => m[1])), file).toEqual(new Set([ink]));
+      expect(pathData(svg), file).toEqual(shapes);
+    }
+  });
+
+  test("HappyView's width and height keep the viewBox's proportions", () => {
+    for (const file of Object.keys(HAPPYVIEW_LOGOTYPES)) {
+      const [, w, h, vw, vh] = asset(file).match(/width="([\d.]+)" height="([\d.]+)" viewBox="0 0 ([\d.]+) ([\d.]+)"/)!.map(Number);
+      expect(w! / h!, file).toBeCloseTo(vw! / vh!, 3);
     }
   });
 });

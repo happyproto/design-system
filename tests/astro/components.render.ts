@@ -4,6 +4,7 @@ import Callout from "../../src/astro/Callout.astro";
 import Crumbs from "../../src/astro/Crumbs.astro";
 import Icon from "../../src/astro/Icon.astro";
 import Logotype from "../../src/astro/Logotype.astro";
+import happyviewLogotype from "../../src/assets/happyview/logotype.svg?raw";
 import PageHeader from "../../src/astro/PageHeader.astro";
 import PageIntro from "../../src/astro/PageIntro.astro";
 import ScrollFade from "../../src/astro/ScrollFade.astro";
@@ -249,6 +250,12 @@ test("Logotype draws its mark inline, named by alt", async () => {
   const html = await render(Logotype, { props: { svg, alt: 'A "B" & <C>', class: "wide" } });
   expect(html).toBe('<svg class="hv-logotype wide" role="img" aria-label="A &#34;B&#34; &#38; &#60;C>" viewBox="0 0 10 10"><path fill="currentColor" d="M0 0h10v10z"/></svg>');
   expect(await render(Logotype, { props: { svg, alt: "" } })).toContain('<svg class="hv-logotype" aria-hidden="true" viewBox');
+});
+
+test("Logotype draws HappyView's logotype in currentColor, named HappyView", async () => {
+  const html = await render(Logotype, { props: { svg: happyviewLogotype, alt: "HappyView" } });
+  expect(html).toMatch(/^<svg class="hv-logotype" role="img" aria-label="HappyView" xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="[\d.]+" height="[\d.]+" viewBox="0 0 [\d.]+ [\d.]+">/);
+  expect(html).not.toMatch(/fill="(?!currentColor")/);
 });
 
 test("ThemeSwitch offers System, Light and Dark under its storage key, as its own radio group", async () => {
