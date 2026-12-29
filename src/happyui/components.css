@@ -225,8 +225,8 @@
   white-space: nowrap;
 }
 .hv-badge--accent {
-  background: var(--hv-accent-surface);
-  color: var(--hv-accent-surface-fg);
+  background: var(--hv-badge-accent);
+  color: var(--hv-badge-accent-fg);
 }
 .hv-badge--success {
   background: var(--hv-success-surface);
