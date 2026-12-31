@@ -1491,7 +1491,7 @@ svg.hv-logotype {
   margin-left: auto;
 }
 /* Without the script the links stay a scrolling row; with it they fold into the menu. */
-@media (max-width: 639px) {
+@media (max-width: 839px) {
   .hv-top-bar .hv-site-header-inner {
     position: relative;
     height: auto;

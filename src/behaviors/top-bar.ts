@@ -22,7 +22,7 @@ export const TOP_BAR_LINKS: readonly TopBarLink[] = [
 export const SIGNED_IN_COOKIE = "hp_signed_in";
 export const ACCOUNT_LABELS = { logIn: "Log in", dashboard: "Dashboard" } as const;
 /** Up to this width the links fold into the menu. */
-export const TOP_BAR_MENU_QUERY = "(max-width: 639px)";
+export const TOP_BAR_MENU_QUERY = "(max-width: 839px)";
 
 export interface TopBarMenuChange {
   open: boolean;

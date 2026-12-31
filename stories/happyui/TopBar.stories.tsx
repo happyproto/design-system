@@ -34,7 +34,7 @@ const Glyph = ({ name }: { name: IconName }) => (
   </svg>
 );
 
-const TopBar = ({ current, tag, theme = false, signedIn = false, menu = "closed", section }: TopBarProps) => {
+const TopBar = ({ current, tag, theme = true, signedIn = false, menu = "closed", section }: TopBarProps) => {
   const panel = useId();
   useEffect(() => topBars(document), []);
   return (
@@ -126,7 +126,7 @@ export const HappyProto: Story = { args: { current: "docs" } };
 
 export const SignedIn: Story = { args: { signedIn: true } };
 
-export const WithSection: Story = { args: { tag: "conformance", theme: true, section: conformance } };
+export const WithSection: Story = { args: { tag: "conformance", section: conformance } };
 
 export const Phone: Story = {
   args: { tag: "conformance", section: conformance },
@@ -134,6 +134,6 @@ export const Phone: Story = {
 };
 
 export const PhoneMenuOpen: Story = {
-  args: { tag: "conformance", theme: true, menu: "open", section: conformance },
+  args: { tag: "conformance", menu: "open", section: conformance },
   globals: { viewport: { value: "mobile1", isRotated: false } },
 };

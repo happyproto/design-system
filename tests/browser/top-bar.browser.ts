@@ -93,3 +93,15 @@ test.describe("at 320px", () => {
     });
   }
 });
+
+for (const width of [700, 839, 840, 960]) {
+  test.describe(`at ${width}px`, () => {
+    test.use({ viewport: { width, height: 640 } });
+
+    test("the bar with a section fits on one row without scrolling sideways", async ({ page }) => {
+      await page.goto("/top-bar/section/");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
+      await expect(page.getByRole("button", { name: "Menu" })).toBeVisible({ visible: width < 840 });
+    });
+  });
+}

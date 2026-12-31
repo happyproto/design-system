@@ -56,10 +56,10 @@ describe("TopBar", () => {
     expect(html).toContain('<header class="hv-site-header hv-top-bar" data-hv-top-bar>');
   });
 
-  test("shows the theme switch only when asked", async () => {
-    expect(await render()).not.toContain("hv-theme-switch");
-    const html = await render({ theme: true, themeKey: "site-theme" });
-    expect(html).toContain('data-key="site-theme"');
+  test("shows the theme switch unless told not to", async () => {
+    expect(await render()).toContain('data-key="hv-theme"');
+    expect(await render({ themeKey: "site-theme" })).toContain('data-key="site-theme"');
+    expect(await render({ theme: false })).not.toContain("hv-theme-switch");
   });
 
   test("adds a section row with its own label, current link, and actions", async () => {
