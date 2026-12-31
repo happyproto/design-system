@@ -213,6 +213,7 @@ describe("icons on their own grid", () => {
     expect(await render(Icon, { props: { grid: 24, name: "more" } })).toContain('stroke-width="3"');
     const solid = await render(Icon, { props: { grid: 24, name: "caret" } });
     expect(solid).toContain('fill="currentColor" stroke="none"');
+    expect(await render(Icon, { props: { grid: 24, name: "bolt" } })).toContain('fill="currentColor" stroke="none"');
   });
 
   test("HappyProto's page glyphs draw on the 24 grid at its 1.75 stroke", async () => {
