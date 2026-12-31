@@ -105,3 +105,24 @@ for (const width of [700, 839, 840, 960]) {
     });
   });
 }
+
+for (const width of [390, 320]) {
+  test.describe(`a section at ${width}px`, () => {
+    test.use({ viewport: { width, height: 844 } });
+
+    test("its links stay visible and uncovered with the menu open or closed", async ({ page }) => {
+      await page.goto("/top-bar/section/");
+      const uncovered = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>(".hv-top-bar-section-nav a")].map((link) => {
+            const box = link.getBoundingClientRect();
+            const hit = document.elementFromPoint(box.left + Math.min(box.width / 2, 20), box.top + box.height / 2);
+            return hit === link || link.contains(hit);
+          }),
+        );
+      expect(await uncovered()).toEqual([true, true, true]);
+      await page.getByRole("button", { name: "Menu" }).click();
+      expect(await uncovered()).toEqual([true, true, true]);
+    });
+  });
+}
