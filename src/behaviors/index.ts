@@ -18,6 +18,20 @@ export {
 export { tabs, selectTab } from "./tabs.js";
 export { scrollFade } from "./scroll-fade.js";
 export { themeSwitch, getTheme, setTheme, DEFAULT_THEME_KEY, type ThemeChoice } from "./theme.js";
+export {
+  topBars,
+  labelAccounts,
+  signedIn,
+  ACCOUNT_LABELS,
+  HAPPYPROTO_DASHBOARD,
+  HAPPYPROTO_ORIGIN,
+  SIGNED_IN_COOKIE,
+  TOP_BAR_LINKS,
+  TOP_BAR_MENU_QUERY,
+  type TopBarKey,
+  type TopBarLink,
+  type TopBarMenuChange,
+} from "./top-bar.js";
 export { switches, type SwitchChange } from "./switch.js";
 export { segmented, type SegmentChange } from "./segmented.js";
 export { dialogs, openDialog, type DialogClose } from "./dialog.js";

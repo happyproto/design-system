@@ -1439,6 +1439,132 @@ svg.hv-logotype {
   }
 }
 
+/* ---- Top bar --------------------------------------------------------- */
+
+.hv-site:has(.hv-top-bar-section) {
+  --hv-topbar-h: 102px;
+}
+.hv-top-bar .hv-site-header-inner {
+  height: 56px;
+}
+.hv-top-bar-toggle {
+  display: none;
+}
+.hv-top-bar-panel,
+.hv-top-bar-nav,
+.hv-top-bar-buttons {
+  display: flex;
+  align-items: center;
+  gap: var(--hv-space-2);
+}
+.hv-top-bar-panel {
+  margin-left: auto;
+}
+.hv-top-bar-nav {
+  gap: var(--hv-space-1);
+}
+.hv-top-bar-section {
+  border-top: 1px solid var(--hv-border);
+}
+.hv-top-bar-section-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--hv-space-2);
+  width: min(100%, var(--hv-site-width) + 2 * var(--hv-space-6));
+  height: 44px;
+  margin-inline: auto;
+  padding-inline: var(--hv-site-gutter);
+}
+.hv-top-bar-section-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--hv-space-1);
+  min-width: 0;
+  margin-inline-start: calc(-1 * var(--hv-space-3));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.hv-top-bar-section-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--hv-space-2);
+  margin-left: auto;
+}
+/* Without the script the links stay a scrolling row; with it they fold into the menu. */
+@media (max-width: 639px) {
+  .hv-top-bar .hv-site-header-inner {
+    position: relative;
+    height: auto;
+    min-height: 56px;
+  }
+  .hv-top-bar:not([data-menu]) .hv-top-bar-panel {
+    order: 3;
+    width: calc(100% + 2 * var(--hv-site-gutter));
+    min-height: 44px;
+    margin-inline: calc(-1 * var(--hv-site-gutter));
+    padding-inline: var(--hv-space-1);
+    border-top: 1px solid var(--hv-border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .hv-top-bar[data-menu] .hv-top-bar-toggle {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-inline: auto calc(-1 * var(--hv-space-3));
+    padding: 0;
+    border: 0;
+    border-radius: var(--hv-radius-button);
+    background: transparent;
+    color: var(--hv-fg);
+    cursor: pointer;
+  }
+  .hv-top-bar-toggle:hover {
+    background: var(--hv-raised);
+  }
+  .hv-top-bar-toggle > svg {
+    width: 16px;
+    height: 16px;
+  }
+  .hv-top-bar[data-menu="closed"] .hv-top-bar-panel {
+    display: none;
+  }
+  .hv-top-bar[data-menu="open"] .hv-top-bar-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    flex-direction: column;
+    align-items: stretch;
+    margin: 0;
+    padding: var(--hv-space-2) var(--hv-site-gutter) var(--hv-space-4);
+    border-top: 1px solid var(--hv-border);
+    border-bottom: 1px solid var(--hv-border);
+    background: var(--hv-bg);
+  }
+  .hv-top-bar[data-menu="open"] .hv-top-bar-nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .hv-top-bar[data-menu="open"] .hv-top-bar-nav .hv-site-link {
+    padding-inline: 0;
+  }
+  .hv-top-bar[data-menu="open"] .hv-theme-switch {
+    align-self: flex-start;
+  }
+  .hv-top-bar[data-menu="open"] .hv-top-bar-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .hv-top-bar[data-menu="open"] .hv-top-bar-buttons .hv-button {
+    justify-content: center;
+  }
+}
+
 /* ---- Site footer ----------------------------------------------------- */
 
 .hv-site-footer {

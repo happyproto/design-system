@@ -1,0 +1,19 @@
+---
+import TopBarPage from "../../layouts/TopBarPage.astro";
+---
+
+<TopBarPage
+  title="Top bar with a section"
+  tag="conformance"
+  home="/top-bar/section/"
+  theme
+  section={{
+    label: "Conformance",
+    current: "results",
+    links: [
+      { key: "results", href: "/top-bar/section/", label: "Results" },
+      { key: "spec", href: "/top-bar/section/#spec", label: "Spec coverage" },
+      { key: "about", href: "/top-bar/section/#about", label: "About" },
+    ],
+  }}
+/>
