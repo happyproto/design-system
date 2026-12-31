@@ -1,0 +1,102 @@
+---
+import Icon from "./Icon.astro";
+import Logotype from "./Logotype.astro";
+import ThemeSwitch from "./ThemeSwitch.astro";
+import type { SiteLink } from "./SiteHeader.astro";
+import logotype from "../assets/logotype.svg?raw";
+import { uid } from "./uid.js";
+import { ACCOUNT_LABELS, HAPPYPROTO_DASHBOARD, HAPPYPROTO_ORIGIN, TOP_BAR_LINKS, type TopBarKey } from "../behaviors/top-bar.js";
+import init from "../behaviors/top-bar-init.js?url&no-inline";
+
+export interface TopBarSection<K extends string = string> {
+  label: string;
+  links: SiteLink<K>[];
+  current?: K;
+}
+
+interface Props {
+  /** Where the HappyProto links point; happyproto.at itself passes "". */
+  origin?: string;
+  links?: readonly TopBarKey[];
+  current?: TopBarKey;
+  home?: string;
+  tag?: string;
+  dashboard?: string;
+  join?: string;
+  theme?: boolean;
+  themeKey?: string;
+  section?: TopBarSection;
+  label?: string;
+  skipTo?: string;
+  skipLabel?: string;
+}
+
+const {
+  origin = HAPPYPROTO_ORIGIN,
+  links = TOP_BAR_LINKS.map((link) => link.key),
+  current,
+  home = `${origin}/`,
+  tag,
+  dashboard = HAPPYPROTO_DASHBOARD,
+  join = dashboard,
+  theme = true,
+  themeKey,
+  section,
+  label = "HappyProto",
+  skipTo = "#main",
+  skipLabel = "Skip to content",
+} = Astro.props;
+
+const shown = TOP_BAR_LINKS.filter((link) => links.includes(link.key));
+const panel = uid("hv-top-bar-menu");
+---
+
+<header class="hv-site-header hv-top-bar" data-hv-top-bar>
+  <a class="hv-site-skip" href={skipTo}>{skipLabel}</a>
+  <div class="hv-site-header-inner">
+    <a class="hv-site-home" href={home}>
+      <Logotype svg={logotype} alt="HappyProto" />
+      {tag && <span class="hv-site-tag">{tag}</span>}
+    </a>
+    <button class="hv-top-bar-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls={panel} data-hv-top-bar-toggle>
+      <Icon name="menu" />
+    </button>
+    <div class="hv-top-bar-panel" id={panel}>
+      <nav class="hv-top-bar-nav" aria-label={label}>
+        {shown.map((link) => (
+          <a class="hv-site-link" href={`${origin}${link.path}`} aria-current={link.key === current ? "page" : undefined}>
+            {link.label}
+          </a>
+        ))}
+      </nav>
+      {theme && <ThemeSwitch storageKey={themeKey} />}
+      <div class="hv-top-bar-buttons">
+        <a class="hv-button hv-top-bar-account" href={dashboard}><span class="hv-button-body" data-hv-account>{ACCOUNT_LABELS.logIn}</span></a>
+        <a class="hv-button hv-button--primary hv-top-bar-join" href={join} aria-label="Start free trial: go to sign up"><span class="hv-button-body">Start free trial</span></a>
+      </div>
+    </div>
+  </div>
+  {
+    section && (
+      <div class="hv-top-bar-section">
+        <div class="hv-top-bar-section-inner">
+          <nav class="hv-top-bar-section-nav" aria-label={section.label}>
+            {section.links.map((link) => (
+              <a class="hv-site-link" href={link.href} aria-current={link.key === section.current ? "page" : undefined}>
+                {link.label}
+              </a>
+            ))}
+          </nav>
+          {Astro.slots.has("section-actions") && <div class="hv-top-bar-section-actions"><slot name="section-actions" /></div>}
+        </div>
+      </div>
+    )
+  }
+</header>
+<script is:inline src={init}></script>
+
+<script>
+  import { onPage, topBars } from "../behaviors/index.js";
+
+  onPage(topBars);
+</script>
